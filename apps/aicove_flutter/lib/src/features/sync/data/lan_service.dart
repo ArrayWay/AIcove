@@ -15,6 +15,7 @@ import '../domain/lan_contract.dart';
 import '../domain/lan_sync_port.dart';
 import 'cloud_document.dart';
 import 'cloud_local_store.dart';
+import 'lan_diagnostics.dart';
 import 'lan_discovery.dart';
 import 'lan_media.dart';
 import 'lan_repository.dart';
@@ -29,7 +30,7 @@ class LanService implements LanSyncPort {
     bool loopback = false,
     this.automatic = true,
     this.scheduleTimer = Timer.new,
-  }) {
+  }) : diagnostics = LanDiagnosticLogBuffer() {
     transport = LanTransport(
       repository.deviceId,
       peers,
@@ -38,10 +39,16 @@ class LanService implements LanSyncPort {
       loopback: loopback,
       recentChanges: true,
       onPeerAvailable: _peerAvailable,
+      diagnostics: diagnostics,
     );
     final discovery = this.discovery;
     if (discovery is LanDiscoveryLifecycle) {
       (discovery as LanDiscoveryLifecycle).onStopped = _recover;
+    }
+    if (discovery is LanDiscoveryDiagnostics) {
+      (discovery as LanDiscoveryDiagnostics).onDiagnostic = (message) {
+        diagnostics.record('discovery', message);
+      };
     }
     media = LanMedia(repository.local, repository.codec.media, transport.rpc);
   }
@@ -50,6 +57,7 @@ class LanService implements LanSyncPort {
   final LanDiscovery discovery;
   final bool automatic;
   final Timer Function(Duration, void Function()) scheduleTimer;
+  final LanDiagnosticLogBuffer diagnostics;
   late final LanTransport transport;
   late final LanMedia media;
   final _changes = StreamController<LanSyncState>.broadcast();
@@ -148,6 +156,7 @@ class LanService implements LanSyncPort {
 
   void _peerAvailable(LanPeer peer) {
     if (!automatic || !_active || peers.peers[peer.id] != peer) return;
+    _retryAttempts = 0;
     unawaited(synchronize());
   }
 
@@ -164,6 +173,7 @@ class LanService implements LanSyncPort {
 
   void _queueChange({bool external = false}) {
     if (!automatic || !_active) return;
+    _retryAttempts = 0;
     _externalChanged = _externalChanged || external;
     _debounce ??= Timer(const Duration(milliseconds: 300), () {
       _debounce = null;
@@ -449,21 +459,44 @@ class LanService implements LanSyncPort {
               id,
               endpoints,
             ) {
-              _nearby[id] = endpoints;
+              var ordered = prioritizeLanEndpoints(endpoints);
+              final existingFirst = peers.peers[id]?.endpoints.firstOrNull;
+              if (existingFirst != null &&
+                  !existingFirst.host.startsWith('169.254.') &&
+                  ordered.any(
+                    (e) =>
+                        e.host == existingFirst.host &&
+                        e.port == existingFirst.port,
+                  )) {
+                ordered = [
+                  existingFirst,
+                  ...ordered.where(
+                    (e) =>
+                        e.host != existingFirst.host ||
+                        e.port != existingFirst.port,
+                  ),
+                ];
+              }
+              _nearby[id] = ordered;
               final peer = peers.peers[id];
               if (peer == null || !_active) return;
               final same = listEquals(
                 peer.endpoints.map((e) => (e.host, e.port)).toList(),
-                endpoints.map((e) => (e.host, e.port)).toList(),
+                ordered.map((e) => (e.host, e.port)).toList(),
               );
               if (same && peer.online && peer.error == null) return;
-              peer.endpoints = endpoints;
+              peer.endpoints = ordered;
               unawaited(peers.save().catchError((Object _) {}));
+              _retryAttempts = 0;
               if (automatic) unawaited(synchronize());
             });
             _advertised = advertised;
             _notice = '两端连接同一 Wi-Fi 或热点，配对后自动保持连接';
-          } catch (_) {
+          } catch (error) {
+            diagnostics.record(
+              'discovery',
+              '启动自动发现失败 (${error.runtimeType}): $error',
+            );
             _recoveryNeeded = true;
             _notice = '自动发现暂不可用，仍可通过配对码连接；地址变化后需要重新配对';
           }
@@ -529,6 +562,10 @@ class LanService implements LanSyncPort {
         _advertised == (repository.deviceId, transport.port) &&
         (!automatic || _dbChanges != null)) {
       return;
+    }
+    if (active) _retryAttempts = 0;
+    if (_foreground != active) {
+      diagnostics.record('lifecycle', active ? '应用切回前台，恢复局域网监听' : '应用进入后台，按策略暂停监听');
     }
     _foreground = active;
     await _reconcile();
@@ -934,7 +971,13 @@ class LanService implements LanSyncPort {
     Future<void> Function() transferred,
   ) async {
     var ok = true;
+    var attempted = false;
     for (final hash in (item['hashes'] as List).cast<String>()) {
+      if (!_active || (attempted && !peer.online)) {
+        ok = false;
+        break;
+      }
+      attempted = true;
       LanRevision? revision;
       final clock = Stopwatch()..start();
       try {
@@ -986,19 +1029,26 @@ class LanService implements LanSyncPort {
     var done = 0;
     await _metadata('正在接收聊天与设置（已接收 $_roundPulled 条）', startProgress);
     var ok = true;
+    var attempted = false;
     for (final item in items) {
+      if (!_active || (attempted && !peer.online)) {
+        ok = false;
+        break;
+      }
       final wanted = (item['hashes'] as List)
           .where(missing.contains)
           .toSet()
           .toList();
-      if (wanted.isNotEmpty &&
-          !await _pullItem(peer, {...item as Map, 'hashes': wanted}, () {
-            done++;
-            final p =
-                startProgress + (endProgress - startProgress) * (done / total);
-            return _metadata('正在接收聊天与设置（已接收 $_roundPulled 条）', p);
-          })) {
-        ok = false;
+      if (wanted.isNotEmpty) {
+        attempted = true;
+        if (!await _pullItem(peer, {...item as Map, 'hashes': wanted}, () {
+          done++;
+          final p =
+              startProgress + (endProgress - startProgress) * (done / total);
+          return _metadata('正在接收聊天与设置（已接收 $_roundPulled 条）', p);
+        })) {
+          ok = false;
+        }
       }
       missing.removeAll(wanted);
     }
@@ -1068,8 +1118,14 @@ class LanService implements LanSyncPort {
   }) async {
     if (hashes.isEmpty) return true;
     var ok = true;
+    var attempted = false;
     await _metadata('正在发送聊天与设置（已发送 $_roundPushed 条）', startProgress);
     for (var index = 0; index < hashes.length; index++) {
+      if (!_active || (attempted && !peer.online)) {
+        ok = false;
+        break;
+      }
+      attempted = true;
       try {
         if (!await _pushRevision(peer, hashes[index])) ok = false;
       } catch (_) {
@@ -1324,7 +1380,13 @@ class LanService implements LanSyncPort {
             }
           } while (_active);
           await _metadata('正在同步删除记录', 0.56);
-          await _drainDeletions(peer);
+          String? deletionError;
+          try {
+            await _drainDeletions(peer);
+          } on LanSyncFailure catch (e) {
+            complete = false;
+            deletionError = e.message;
+          }
           await _metadata('正在整理本机修改', 0.58);
           await repository.capture();
           final fullPushRecent = await repository.recentChanges();
@@ -1446,7 +1508,8 @@ class LanService implements LanSyncPort {
             }
           }
           peer.online = true;
-          peer.error = complete ? null : '部分记录未同步，将在下一轮重试';
+          peer.error =
+              deletionError ?? (complete ? null : '部分记录未同步，将在下一轮重试');
         } catch (e) {
           _roundComplete = false;
           _roundFailed++;
@@ -1545,6 +1608,45 @@ class LanService implements LanSyncPort {
         throw const LanSyncFailure('没有识别到配对二维码，请拍清晰些或粘贴配对码');
       }
     });
+  }
+
+  @override
+  Future<String> buildConnectionDiagnostics({
+    LanInterfaceEnumerator? interfaceEnumerator,
+    LanTcpProbe? tcpProbe,
+    DateTime? now,
+    String? operatingSystem,
+    Map<String, String>? environment,
+  }) {
+    final discoveryDiag = discovery is LanDiscoveryDiagnostics
+        ? discovery as LanDiscoveryDiagnostics
+        : null;
+    return buildLanConnectionDiagnosticReport(
+      deviceId: repository.deviceId,
+      deviceName: _name,
+      enabled: _enabled,
+      foreground: _foreground,
+      listening: transport.listening,
+      port: transport.port,
+      preferredPort: transport.preferredPort,
+      loopback: transport.loopback,
+      invitation: transport.invitation,
+      peers: peers.peers.values.toList(growable: false),
+      discoveryRunning: discovery.isRunning,
+      discoveryLastError: discoveryDiag?.lastError,
+      nearby: Map<String, List<LanEndpoint>>.unmodifiable({
+        for (final entry in _nearby.entries)
+          entry.key: List<LanEndpoint>.unmodifiable(entry.value),
+      }),
+      events: diagnostics.events,
+      serviceError: _error,
+      serviceNotice: _notice,
+      now: now,
+      operatingSystem: operatingSystem,
+      environment: environment,
+      interfaceEnumerator: interfaceEnumerator,
+      tcpProbe: tcpProbe,
+    );
   }
 
   @override
