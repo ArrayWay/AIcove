@@ -84,10 +84,16 @@ class LanMedia {
         if (id != null) ids.add(id);
         final path = node.startsWith('file://') ? node.substring(7) : node;
         if (p.isAbsolute(path)) paths.add(path);
+        // Windows writes received paths with backslashes while the store root
+        // keeps forward slashes; compare on a normalized form.
+        final unified = path.replaceAll('\\', '/');
         final localId = RegExp(
           r'/assets/([0-9a-f]{64})/original\.[a-z0-9]+$',
-        ).firstMatch(path);
-        if (localId != null && path.startsWith('${media.root.path}/')) {
+        ).firstMatch(unified);
+        if (localId != null &&
+            unified.startsWith(
+              '${media.root.path.replaceAll('\\', '/')}/',
+            )) {
           ids.add(localId[1]!);
         }
       }

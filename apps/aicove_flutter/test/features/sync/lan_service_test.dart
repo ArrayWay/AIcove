@@ -981,16 +981,24 @@ void main() {
     final directory = Directory('${root.path}/shell-output')..createSync();
     final store = await WorkspaceStore.open(directory);
     try {
-      final workspace = (await store.create(name: 'output regression')).id;
+      // Windows 上临时目录前缀已接近路径上限，固定短 id 才留得下 150 字符预算。
+      final workspace = (await store.create(
+        name: 'output regression',
+        id: 'output-regression',
+      )).id;
       final scope = ToolCallScope()
         ..outcome = GateOutcome.approved
         ..humanApproved = true;
+      // 输出 8MiB + 1 字节，超过截断阈值；各平台给出等价命令。
+      final command = Platform.isWindows
+          ? '[Console]::Out.Write(("x" * 1048576) * 8 + "y")'
+          : "head -c 8388609 /dev/zero | tr '\\000' x";
       final result = await scope.run(
         () => WorkspaceShell(
           store: store,
           workspace: workspace,
           runId: 'output',
-        ).run("head -c 8388609 /dev/zero | tr '\\000' x"),
+        ).run(command),
       );
       expect(result.isError, isFalse, reason: result.text);
       final structured = result.structured! as Map<String, dynamic>;
@@ -2324,7 +2332,8 @@ void main() {
         }
       });
       await file.delete();
-      await File(await b.media.originalDestination(record.asset.id)).delete();
+      final originalPath = await b.media.originalDestination(record.asset.id);
+      if (await File(originalPath).exists()) await File(originalPath).delete();
       final missingAsset = record.asset.toJson();
       final orphanAsset = {
         ...missingAsset,
