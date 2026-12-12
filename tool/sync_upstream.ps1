@@ -22,9 +22,18 @@ $nl = [Environment]::NewLine
 
 function Invoke-Git {
     param([string[]]$GitArgs, [switch]$AllowFail)
-    $out = & git @GitArgs 2>&1
-    if ($LASTEXITCODE -ne 0 -and -not $AllowFail) {
-        throw "git $($GitArgs -join ' ') 失败（退出码 $LASTEXITCODE）：$out"
+    # 注意：git 会把进度/提示写到 stderr，PowerShell 5.1 在 $ErrorActionPreference='Stop'
+    # 下会把 stderr 当成终止性错误。这里临时放宽，只按退出码判断成败。
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $out = & git @GitArgs 2>&1
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prev
+    }
+    if ($code -ne 0 -and -not $AllowFail) {
+        throw "git $($GitArgs -join ' ') 失败（退出码 $code）：$out"
     }
     return $out
 }
@@ -58,7 +67,7 @@ try {
     Write-Section '拉取上游'
     # 不拉 tags：本仓库是浅克隆，--tags 会触发大量历史传输，
     # 在 GitHub 上容易 SSL_ERROR_SYSCALL 中断。需要 tag 时单独 git fetch --tags。
-    $fetchArgs = @('-c', 'http.postBuffer=524288000', 'fetch', '--no-tags', 'upstream', 'main')
+    $fetchArgs = @('-c', 'http.postBuffer=524288000', 'fetch', '--no-tags', '--quiet', 'upstream', 'main')
     $fetched = $false
     for ($i = 1; $i -le 3 -and -not $fetched; $i++) {
         try {
