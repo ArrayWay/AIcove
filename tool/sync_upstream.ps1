@@ -56,7 +56,20 @@ try {
     }
 
     Write-Section '拉取上游'
-    Invoke-Git -GitArgs @('fetch', 'upstream', 'main', '--tags') | Out-Null
+    # 不拉 tags：本仓库是浅克隆，--tags 会触发大量历史传输，
+    # 在 GitHub 上容易 SSL_ERROR_SYSCALL 中断。需要 tag 时单独 git fetch --tags。
+    $fetchArgs = @('-c', 'http.postBuffer=524288000', 'fetch', '--no-tags', 'upstream', 'main')
+    $fetched = $false
+    for ($i = 1; $i -le 3 -and -not $fetched; $i++) {
+        try {
+            Invoke-Git -GitArgs $fetchArgs | Out-Null
+            $fetched = $true
+        } catch {
+            if ($i -eq 3) { throw }
+            Write-Host "  第 $i 次拉取失败，重试…" -ForegroundColor Yellow
+            Start-Sleep -Seconds 2
+        }
+    }
     Write-Host '  完成'
 
     $local = (Invoke-Git -GitArgs @('rev-parse', '--short', 'main'))
