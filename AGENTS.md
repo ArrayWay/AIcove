@@ -41,3 +41,17 @@
 - 可自行提交；不做 destructive reset；保护工作树里他人的改动；不部署、不碰生产环境。
 - 本地 main 含私人历史，禁止直接 push。公开仓库 `kuobibulaien/AIcove`，发布只用 `python3 apps/aicove_flutter/tool/publish_release.py <版本>`（见 DIAGNOSTICS.md「公开发布」）。
 - `memory.db*`、`需求日志.md`、`opusdocs/`、第三方预设与抓取资料只存本地（第三方预设公开即侵权），不 `git add -f`；提交前跑 `git ls-files -ci --exclude-standard`。
+
+## 上游同步
+
+本仓库是 `kuobibulaien/AIcove` 的 fork，群聊等功能是本地新增。上游更新**不能整包合并**，否则会覆盖群聊代码。
+
+- 拉取与查看：`powershell -NoProfile -ExecutionPolicy Bypass -File tool/sync_upstream.ps1 -Report scratch/upstream-sync.txt -Releases`。脚本只 fetch、列提交、打 `upstream/pending` 参考点，**不自动合并**。
+- 挑改动：逐条 `git show <短哈希>` 看，需要哪条就 `git cherry-pick -x <哈希>`。冲突按群聊基线的写法解决，不要为了过冲突删掉群聊逻辑。
+- 每次挑完必须复查这几处，上游改动最容易把它们改回上游值：
+  - `apps/aicove_flutter/lib/src/features/app_update/app_update_service.dart` 的 `kAppReleasesApi` 必须指向 `ArrayWay/AIcove`（安装包共用上游 AppId，装上游包会覆盖本 fork）。
+  - `apps/aicove_flutter/lib/src/features/chat/presentation/widgets/profile_content.dart` 的 `_githubUrl` 指向 `ArrayWay/AIcove`。
+  - `apps/aicove_flutter/pubspec.yaml` 的版本号、`apps/aicove_flutter/windows/installer/aicove.iss` 的版本号。
+- 版本号必须高于上游，例如上游 `0.5.6` 时本 fork 用 `0.5.7-fork.1`，否则应用内更新检查会认为上游更新。
+- 挑完跑测试，再 `powershell -NoProfile -ExecutionPolicy Bypass -File windows\build_release.ps1` 打包。
+- 脚本是 UTF-8 **带 BOM**，改完必须保持 BOM，否则 PowerShell 5.1 按 GBK 解析中文会报「字符串缺少终止符」。
