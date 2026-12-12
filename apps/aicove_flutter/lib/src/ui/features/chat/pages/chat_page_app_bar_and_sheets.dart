@@ -229,6 +229,11 @@ extension _ChatPageAppBarAndSheets on _ChatPageState {
           label: '详情',
           onTap: () => _openCharacterSettings(conv),
         ),
+        if (conv.isGroup)
+          MoePopupMenuItem(
+            label: '群成员管理',
+            onTap: () => GroupMemberManagementDialog.show(context, conv.id),
+          ),
         MoePopupMenuItem(
           label: '聊天界面',
           onTap: () => MoeWorkspace.open(
@@ -684,6 +689,7 @@ extension _ChatPageAppBarAndSheets on _ChatPageState {
       transientMessages: transientMessages,
       avatarUrl: conv.avatarUrl ?? conv.characterImage,
       displayName: conv.displayName,
+      isGroup: conv.isGroup,
       topOverlayHeight: listTopSpacing,
       bottomOverlayHeight: _composerOverlayHeight + _assistantPanelHeight,
       viewportController: _viewportController,

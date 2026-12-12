@@ -193,6 +193,36 @@ abstract interface class VoiceBriefStorePort {
   Future<void> saveVoiceBrief(ContextSnapshot snapshot, String summary);
 }
 
+/// 群聊记忆条目（只读投影）：成员在群内发言的原始摘要文本与时间。
+/// 读取方只做展示/注入，不参与 manual/auto 压缩链路的校验。
+class GroupMemoryEntry {
+  const GroupMemoryEntry({
+    required this.summary,
+    required this.createdAt,
+  });
+  final String summary;
+  final DateTime createdAt;
+}
+
+/// 群聊记忆读取端口（ADR0038 表、kind='group_memory' 字符串行）。
+///
+/// 独立于 [ContextSummaryStorePort]：发送链路用 `is` 探测能力，
+/// SQLite 之外的实现（如测试内存 store）不实现它也不影响既有链路。
+abstract interface class GroupMemoryStorePort {
+  /// 按 [ownerId] 读取最近的群聊记忆，时间升序（旧→新）返回。
+  ///
+  /// [limit] 为最多返回条数；结果只包含注入所需的字段。
+  Future<List<GroupMemoryEntry>> recentGroupMemories(
+    String ownerId, {
+    int limit,
+  });
+
+  /// 清理 [ownerId] 的群聊记忆，只保留最近 [keep] 条。
+  ///
+  /// 返回被删除的条数；无上限压力的实现可返回 0。
+  Future<int> trimGroupMemories(String ownerId, {required int keep});
+}
+
 /// 摘要管理独立于发送端口，避免要求现有只读适配器实现管理操作。
 abstract interface class ContextSummaryManagementStorePort {
   Future<List<ContextSummaryHistoryEntry>> listHistory(String ownerId);

@@ -65,7 +65,7 @@ void main() {
         isNot(contains(table)),
       );
     }
-    expect(db.schemaVersion, 26);
+    expect(db.schemaVersion, 29);
   });
 
   test('已有v26每次打开清理三张退役表，锁冲突重试且不改变版本和业务数据', () async {
@@ -95,7 +95,7 @@ void main() {
         (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
           'user_version',
         ),
-        26,
+        27,
       );
       await db.close();
     }
@@ -255,7 +255,7 @@ void main() {
       (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
         'user_version',
       ),
-      26,
+      27,
     );
   });
 

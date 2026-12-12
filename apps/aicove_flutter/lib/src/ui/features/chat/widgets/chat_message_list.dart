@@ -34,6 +34,7 @@ import '../../../../features/agent_context/domain/preset_tag_mapping.dart';
 import '../../../../features/agent_context/providers/preset_recipe_provider.dart';
 import '../../../../features/content_tags/domain/tag_presentation.dart';
 import '../../../../features/chat/presentation/widgets/message_bubble.dart';
+import '../../../../features/chat/presentation/providers/group_member_roster_provider.dart';
 import '../../../../features/chat/presentation/widgets/message_action_sheet.dart';
 import '../../../../ui/theme/tokens.dart';
 import '../../../../ui/shared/widgets/meotalk_dialog.dart';
@@ -123,6 +124,7 @@ class ChatMessageList extends ConsumerStatefulWidget {
   final bool showTimeDividers;
   final String? avatarUrl;
   final String displayName;
+  final bool isGroup;
   final ChatMessageSelection? selection;
 
   /// Space above the oldest message, inside the scrolling viewport.
@@ -172,6 +174,7 @@ class ChatMessageList extends ConsumerStatefulWidget {
     this.showTimeDividers = true,
     this.avatarUrl,
     required this.displayName,
+    this.isGroup = false,
     this.selection,
     this.topOverlayHeight = 0,
     this.bottomOverlayHeight = 0,

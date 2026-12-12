@@ -25,6 +25,7 @@ import '../../agent_context/domain/silly_tavern_world_book.dart';
 import '../../agent_context/providers/preset_recipe_provider.dart';
 import '../application/conversation_model.dart';
 import '../domain/conversation.dart';
+import '../domain/group_speaker_context.dart';
 import '../domain/chat_context_preview.dart';
 import '../../context/domain/context_summary.dart';
 import '../../context/providers/context_providers.dart';
@@ -64,10 +65,18 @@ import '../../../core/api/providers/provider_adapter.dart'
     show ProviderChatRequestOptions;
 import '../../../core/api/providers/provider_adapter_factory.dart';
 import '../../../core/api/thinking/thinking_level_resolver.dart';
+import '../../../core/database/database.dart' show GroupMember;
+import '../../../core/database/converters/database_converters.dart'
+    show MessageConverter, ConversationConverter;
+import '../../../core/database/repositories/repositories.dart'
+    show ConversationRepository;
+import '../../../core/database/database_provider.dart';
+import 'package:drift/drift.dart' show OrderingTerm;
 import '../../../core/services/system_reminder_service.dart';
 import 'chat_output_tag_reminder.dart';
 import 'chat_plugin_context_builder.dart';
 import 'chat_plugin_context_policy.dart';
+import 'group_memory_prompt.dart';
 import 'chat_request_config.dart';
 import 'chat_request_message_builder.dart';
 import 'api_runner.dart';
@@ -162,6 +171,10 @@ class ChatSendBackendService {
   /// [deferReminders] 为 true 时插件提醒（时间感知等）不插进消息，改由
   /// [ApiConfig.reminders] 在每次发送时按当时时刻现算，由调用方放到位置上（通话）。
   /// [forceInlineImageRoute] 让已启用的绘图使用内联标签，不改变绘图权限。
+  ///
+  /// [speaker] 非空时为群聊发言上下文：`conv` 必须是群的 Conversation，
+  /// 人设/语音/插件/模型等“角色配置”从 `speaker.speakerConversationId` 加载的
+  /// 成员 Conversation（configConv）解析；历史/上下文起点/摘要仍用群的 conv。
   Future<ApiConfig> prepareApiConfig({
     required Conversation conv,
     required List<Message> history,
@@ -169,6 +182,7 @@ class ChatSendBackendService {
     TraceLogger? trace,
     String? overrideModel,
     String? conversationId,
+    GroupSpeakerContext? speaker,
     TraceContext? traceContext,
     int compactionPass = 0,
     DateTime? requestTime,
@@ -182,6 +196,7 @@ class ChatSendBackendService {
     trace: trace,
     overrideModel: overrideModel,
     conversationId: conversationId,
+    speaker: speaker,
     traceContext: traceContext,
     compactionPass: compactionPass,
     requestTime: requestTime,
@@ -245,6 +260,7 @@ class ChatSendBackendService {
     TraceLogger? trace,
     String? overrideModel,
     String? conversationId,
+    GroupSpeakerContext? speaker,
     TraceContext? traceContext,
     int compactionPass = 0,
     _ContextPreviewCollector? preview,
@@ -256,6 +272,21 @@ class ChatSendBackendService {
     final resolvedConversationId = (conversationId?.trim().isNotEmpty ?? false)
         ? conversationId!.trim()
         : conv.id;
+    // ── 群聊双源取数（设计文档 §2.2）──────────────────────────────
+    // speaker != null 时：
+    //   - configConv（人设/语音/插件/模型/思考档位/recipe/workspace 授权）
+    //     从 speakerConversationId 加载成员自己的 Conversation；
+    //   - contextConv（历史/上下文起点/摘要边界）= 群的 conv（传入参数）。
+    //   - resolvedConversationId 必须是群 id（guard 在下方校验）。
+    // speaker == null 时：configConv = conv，现行为不变。
+    final Conversation configConv = speaker == null
+        ? conv
+        : await _loadSpeakerConversation(speaker!, conv);
+    // 群聊发言模式：加载成员显示名映射（senderId → 群昵称或角色 displayName），
+    // 用于历史视角转换（其他成员消息加 [名字]: 前缀）和群规则 system 块。
+    final Map<String, String> memberDisplayNames = speaker == null
+        ? const <String, String>{}
+        : await _loadGroupMemberDisplayNames(speaker!);
     final configTrace = trace?.startChild('读取配置');
 
     await ensurePluginConfigsLoaded(_ref);
@@ -265,14 +296,14 @@ class ChatSendBackendService {
       consumeKeyRotation: preview == null,
       modelRef: (overrideModel?.trim().isNotEmpty ?? false)
           ? overrideModel
-          : conversationPrimaryModel(settings, conv),
+          : conversationPrimaryModel(settings, configConv),
     );
     final resolvedProvider = ProviderAdapterFactory.resolveProvider(
       requestConfig.providerId,
       customConfig: requestConfig.customConfig,
       apiBaseUrl: requestConfig.providerApiBase,
     );
-    final boundRecipeId = conv.recipeId?.trim();
+    final boundRecipeId = configConv.recipeId?.trim();
     // 按请求 owner 的明确绑定／默认预设一次性读取。后续切角色或改开关不污染本轮。
     final boundPreset = await _ref
         .read(tavernCompatibilityPortProvider)
@@ -282,7 +313,7 @@ class ChatSendBackendService {
     final effectiveThinking = resolveEffectiveThinkingLevel(
       providerType: resolvedProvider,
       modelId: _rawModelId(requestConfig.modelFullId),
-      sessionLevel: conv.thinkingLevels[requestConfig.modelRef],
+      sessionLevel: configConv.thinkingLevels[requestConfig.modelRef],
       modelDefaultLevel: requestConfig.modelThinkingLevel,
       presetReasoningEffort: boundPreset?.reasoningEffort,
     );
@@ -353,8 +384,17 @@ class ChatSendBackendService {
         !settings.isModelToolCallingDisabled(modelRef);
     final modelAllowsTools =
         modelSupportsTools && boundPreset?.functionCalling != false;
-    if (resolvedConversationId != conv.id) {
-      throw StateError('请求联系人与角色上下文不一致');
+    // 守卫（设计文档 §2.2 第 3 点）：
+    //   - 普通发送：resolvedConversationId 必须 == conv.id；
+    //   - 群聊发言：speaker != null 且 resolvedConversationId 必须 == speaker.groupId。
+    if (speaker == null) {
+      if (resolvedConversationId != conv.id) {
+        throw StateError('请求联系人与角色上下文不一致');
+      }
+    } else {
+      if (resolvedConversationId != speaker.groupId) {
+        throw StateError('群聊发言的 conversationId 必须是群 ID');
+      }
     }
     // 边界缺摘要时会先补整理；重放旧轮次时不倒灌之后的摘要。
     final handoff = preview == null
@@ -373,16 +413,17 @@ class ChatSendBackendService {
       handoff?.prompt ?? '',
       automaticHandoff?.prompt ?? '',
     ].where((part) => part.isNotEmpty).join('\n\n');
-    final personaParts = PersonaPromptCodec.parse(conv.personaPrompt);
+    final personaParts = PersonaPromptCodec.parse(configConv.personaPrompt);
     final imageEnabled =
         settings.imageGenerationEnabled &&
-        (conv.enabledPlugins == null || conv.enabledPlugins!.contains('image'));
+        (configConv.enabledPlugins == null ||
+            configConv.enabledPlugins!.contains('image'));
     // 表情包、时间感知的说明仍是全局一份（ADR0054）；语音、绘图改由预设绑定的提示词包提供（ADR0092）。
     final pluginPrompts = await _ref.read(pluginPromptsProvider.future);
     // 旧数据先收进提示词包，角色生图偏好在本次解析时覆盖预设旧节。
     await _ref.read(promptPackMigratorProvider).ensurePacks();
     final promptPacks = await _ref.read(promptPackProvider.notifier).library;
-    final drawingPersona = conv.personaPrompt;
+    final drawingPersona = configConv.personaPrompt;
     final drawingPreset = imageEnabled
         ? await _ref
               .read(drawingPresetCatalogProvider.notifier)
@@ -434,10 +475,10 @@ class ChatSendBackendService {
     // 旧选择已经在预设迁移中收成值，不能在执行时再覆盖快照。
     const String? boundImageToolPresetName = null;
     const String? boundImageArtistPresetName = null;
-    final enabledPluginIds = conv.enabledPlugins?.toSet();
+    final enabledPluginIds = configConv.enabledPlugins?.toSet();
     var voiceRequest = await _ref
         .read(voicePresetApplicationProvider)
-        .forRole(conv);
+        .forRole(configConv);
     final ttsWanted =
         _ref.read(ttsPluginConfigProvider).enabled &&
         (enabledPluginIds == null || enabledPluginIds.contains('tts'));
@@ -489,8 +530,8 @@ class ChatSendBackendService {
       inputs: requestInputs(supportsTools: true),
     );
     final roleWorkspaceGrants = WorkspaceGrants.forRole(
-      conv.id,
-      conv.enabledPlugins,
+      configConv.id,
+      configConv.enabledPlugins,
     );
     final hasWorkspaceGrant =
         roleWorkspaceGrants.isNotEmpty &&
@@ -506,7 +547,7 @@ class ChatSendBackendService {
           ],
         ).isNotEmpty;
     final hasActiveBackendCapability =
-        conv.hasAssistantCapability ||
+        configConv.hasAssistantCapability ||
         activeBackendPluginIds.isNotEmpty ||
         hasWorkspaceGrant;
     final hasActiveTriggerCapability = await _isRequestPluginActive(
@@ -533,14 +574,14 @@ class ChatSendBackendService {
       }
       pluginRuntime.install(tavernCompatAgentPlugin());
       if (canDelegateTasks) {
-        final activeTasks = await _ref.read(agentTaskStoreProvider).activeByConversation(conv.id);
+        final activeTasks = await _ref.read(agentTaskStoreProvider).activeByConversation(resolvedConversationId);
         pluginRuntime.install(
           delegateTaskAgentPlugin(_ref.read(delegateTaskPortProvider), activeTasks: activeTasks),
         );
       }
-      if (conv.hasAssistantCapability) {
+      if (configConv.hasAssistantCapability) {
         pluginRuntime.install(
-          assistantRouterAgentPlugin(conversationId: conv.id),
+          assistantRouterAgentPlugin(conversationId: resolvedConversationId),
         );
       }
       final selectedPluginIds = [
@@ -580,6 +621,8 @@ class ChatSendBackendService {
         supportsVision: supportsVision,
         pluginPolicy: contextPolicy,
         inlineImagePrompts: !shouldUseStableImageRoute,
+        groupSpeaker: speaker,
+        memberDisplayNames: memberDisplayNames,
       );
 
       reqMessages = contextPolicy.filterMessages(reqMessages);
@@ -590,11 +633,41 @@ class ChatSendBackendService {
         reqMessages,
       );
       final systemParts = <String>[];
+      if (speaker != null) {
+        final groupRules = buildGroupRulesSystemBlock(
+          speakerDisplayName: speaker.speakerDisplayName,
+          roster: [
+            for (final entry in memberDisplayNames.values) entry,
+          ],
+        );
+        systemParts.add(contextPolicy.filterText(groupRules));
+      }
       if (boundPreset == null && personaParts.rolePrompt.isNotEmpty) {
         systemParts.add(contextPolicy.filterText(personaParts.rolePrompt));
       }
       if (handoffPrompt.isNotEmpty) {
         systemParts.add(contextPolicy.filterText(handoffPrompt));
+      }
+      // 角色记忆同一性：一对一时注入成员的群聊记忆（群聊记忆只进一对一，
+      // 群聊发言时上下文本身就是群历史，不需要重复注入）。
+      if (speaker == null) {
+        final groupMemoryPrompt = await _loadGroupMemoryPrompt(
+          configConv.id,
+        );
+        if (groupMemoryPrompt != null) {
+          systemParts.add(contextPolicy.filterText(groupMemoryPrompt));
+        }
+      }
+      // 记忆同一性（反向链路）：群聊发言时注入成员与用户的一对一往事，
+      // 让角色在群里也能延续和用户的私人关系。
+      if (speaker != null) {
+        final privateMemoryPrompt = await _loadPrivateMemoryForGroup(
+          speaker!,
+          personaParts.rolePrompt,
+        );
+        if (privateMemoryPrompt != null) {
+          systemParts.add(contextPolicy.filterText(privateMemoryPrompt));
+        }
       }
       // 插件提示词先于提醒构建：长期记忆在这里检索，本轮话题相关的往事随后进提醒。
       final pluginRequestContext = PluginRequestContext(
@@ -736,7 +809,7 @@ class ChatSendBackendService {
       List<Map<String, dynamic>> truncatedMessages;
       if (boundPreset != null) {
         final mvuView = await _readMvuState(
-          conv: conv,
+          conv: configConv,
           conversationId: resolvedConversationId,
           preset: boundPreset,
           userName: promptUserName,
@@ -750,12 +823,12 @@ class ChatSendBackendService {
           presetVariableSnapshot.values,
         );
         final regexMacroValues = <String, String>{
-          'char': conv.displayName.trim().isEmpty
-              ? conv.title
-              : conv.displayName,
+          'char': configConv.displayName.trim().isEmpty
+              ? configConv.title
+              : configConv.displayName,
           'user': promptUserName,
           'description': contextPolicy.filterText(personaParts.rolePrompt),
-          'scenario': conv.description?.trim() ?? '',
+          'scenario': configConv.description?.trim() ?? '',
         };
         final regexMessageVariables = mvuState == null
             ? null
@@ -783,12 +856,12 @@ class ChatSendBackendService {
                       4)
                   .clamp(1024, 65536),
           macroValues: {
-            'char': conv.displayName.trim().isEmpty
-                ? conv.title
-                : conv.displayName,
+            'char': configConv.displayName.trim().isEmpty
+                ? configConv.title
+                : configConv.displayName,
             'user': promptUserName,
             'description': contextPolicy.filterText(personaParts.rolePrompt),
-            'scenario': conv.description?.trim() ?? '',
+            'scenario': configConv.description?.trim() ?? '',
           },
           entrySkips: mvuWorldEntrySkips(
             boundPreset.worldBooks,
@@ -812,14 +885,14 @@ class ChatSendBackendService {
           preset: boundPreset,
           historyMessages: reqMessages,
           context: SillyTavernAssemblyContext(
-            characterName: conv.displayName.trim().isEmpty
-                ? conv.title
-                : conv.displayName,
+            characterName: configConv.displayName.trim().isEmpty
+                ? configConv.title
+                : configConv.displayName,
             userName: promptUserName,
             characterDescription: contextPolicy.filterText(
               personaParts.rolePrompt,
             ),
-            scenario: conv.description?.trim() ?? '',
+            scenario: configConv.description?.trim() ?? '',
             // 酒馆仅在主提示词/越狱提示词被外部 override 时为
             // {{original}} 提供被覆盖前文本；AIcove 当前没有该 override 层。
             original: '',
@@ -962,6 +1035,7 @@ class ChatSendBackendService {
           trace: trace,
           overrideModel: overrideModel,
           conversationId: conversationId,
+          speaker: speaker,
           traceContext: traceContext,
           compactionPass: compactionPass + 1,
           requestTime: requestTime,
@@ -1186,12 +1260,12 @@ class ChatSendBackendService {
           toolsAllowed: modelAllowsTools,
           modelSupportsTools: modelSupportsTools,
           macros: {
-            'char': conv.displayName.trim().isEmpty
-                ? conv.title
-                : conv.displayName,
+            'char': configConv.displayName.trim().isEmpty
+                ? configConv.title
+                : configConv.displayName,
             'user': promptUserName,
             'description': contextPolicy.filterText(personaParts.rolePrompt),
-            'scenario': conv.description?.trim() ?? '',
+            'scenario': configConv.description?.trim() ?? '',
           },
         ),
         runtimeContext: runtimeContext,
@@ -1402,6 +1476,210 @@ class ChatSendBackendService {
     }
     if (history.any((m) => summary.sourceIds.contains(m.id))) return null;
     return summary;
+  }
+
+  /// 加载群聊发言成员自己的 `Conversation`（configConv）。
+  ///
+  /// 成员会话必须存在；不存在时回退到群的 conv（防御性降级，不崩），
+  /// 但会记 warning 以便排查数据不一致。
+  Future<Conversation> _loadSpeakerConversation(
+    GroupSpeakerContext speaker,
+    Conversation groupConv,
+  ) async {
+    try {
+      final memberConv = await _ref
+          .read(conversationRepositoryProvider)
+          .getById(speaker.speakerConversationId);
+      if (memberConv != null) {
+        // repo 返回的是 drift 行（db.Conversation），configConv 需要的是
+        // domain Conversation，这里做一次轻量转换（不含消息列表）。
+        return ConversationConverter.fromDb(memberConv);
+      }
+      AppLogger.warning(
+        _logTag,
+        '群聊发言成员会话不存在，回退到群 Conversation',
+        metadata: {
+          'groupId': speaker.groupId,
+          'speakerConversationId': speaker.speakerConversationId,
+          'speaker': speaker.speakerDisplayName,
+        },
+      );
+    } catch (error) {
+      AppLogger.warning(
+        _logTag,
+        '加载群聊发言成员会话失败，回退到群 Conversation',
+        metadata: {
+          'groupId': speaker.groupId,
+          'speakerConversationId': speaker.speakerConversationId,
+          'errorType': error.runtimeType.toString(),
+        },
+      );
+    }
+    return groupConv;
+  }
+
+  /// 一对一发送时加载该角色的群聊记忆并整理成 system 块。
+  ///
+  /// 稳健性要求（记忆同一性设计）：
+  /// - 探测 store 是否具备群聊记忆能力，不具备则静默跳过；
+  /// - 任何读取/组装失败都降级为「不注入」，不阻断正常发送；
+  /// - 条数与 token 预算在 [buildGroupMemoryPrompt] 内控制。
+  Future<String?> _loadGroupMemoryPrompt(String ownerId) async {
+    try {
+      final store = asGroupMemoryStore(_ref.read(contextSummaryStoreProvider));
+      if (store == null) return null;
+      final entries = await store.recentGroupMemories(
+        ownerId,
+        limit: kGroupMemoryInjectLimit,
+      );
+      return buildGroupMemoryPrompt(entries);
+    } catch (error) {
+      AppLogger.warning(
+        _logTag,
+        '读取群聊记忆失败，本轮不注入',
+        metadata: {
+          'conversationId': ownerId,
+          'errorType': error.runtimeType.toString(),
+        },
+      );
+      return null;
+    }
+  }
+
+  /// 群聊发言时加载成员与用户的一对一往事并整理成 system 块。
+  ///
+  /// 稳健性与 [_loadGroupMemoryPrompt] 相同：探测、try-catch 降级、
+  /// 不阻断发送。读取量用条数上限控制，不走全量加载。
+  Future<String?> _loadPrivateMemoryForGroup(    GroupSpeakerContext speaker,
+    String rolePrompt,
+  ) async {
+    try {
+      // 用户 Agent 角色没有人设历史，注入私人往事反而误导模型。
+      final isUserRole = _personaLooksLikeUserRole(rolePrompt);
+      if (isUserRole) return null;
+      // 轻量读取：只取最近几条原文（DESC → 反转成时间升序），
+      // 避免为长对话做全量 IO。
+      final msgRepo = _ref.read(messageRepositoryProvider);
+      final recentDesc = await msgRepo.getByConversation(
+        speaker.speakerConversationId,
+        limit: kGroupChatPrivateMemoryLimit,
+      );
+      if (recentDesc.isEmpty) return null;
+      // DB 行 → domain Message：私人往事块只消费 role 与 displayText，
+      // 这里走无 blocks 的轻量转换，不做多模态块展开。
+      final recent = [
+        for (final row in recentDesc.reversed)
+          MessageConverter.fromDb(row),
+      ];
+      return buildPrivateMemoryForGroup(
+        recent,
+        memberDisplayName: speaker.speakerDisplayName,
+      );
+    } catch (error) {
+      AppLogger.warning(
+        _logTag,
+        '读取成员一对一记忆失败，本轮不注入',
+        metadata: {
+          'speakerConversationId': speaker.speakerConversationId,
+          'errorType': error.runtimeType.toString(),
+        },
+      );
+      return null;
+    }
+  }
+
+  /// 粗略识别用户 Agent 角色：人设以"在群聊中代表用户发言"起头。
+  ///
+  /// 这是纯启发式，宁可误判为 false（多注入一次无害）也不要漏判。
+  bool _personaLooksLikeUserRole(String rolePrompt) {
+    return rolePrompt.contains('在群聊中代表用户发言');
+  }
+
+  /// 加载群成员显示名映射：senderId（=成员角色 conversationId）→ 显示名。
+  ///
+  /// 优先用 GroupMembers.groupNickname，为空时回退到角色 Conversation 的
+  /// displayName，再回退到 title。加载失败的成员跳过（视角转换会回退用
+  /// senderId 原文，防御性降级不崩）。
+  Future<Map<String, String>> _loadGroupMemberDisplayNames(
+    GroupSpeakerContext speaker,
+  ) async {
+    try {
+      final db = _ref.read(databaseProvider);
+      final members = await (db.select(db.groupMembers)
+            ..where((t) => t.groupId.equals(speaker.groupId))
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.sortOrder),
+              (t) => OrderingTerm.asc(t.characterId),
+            ]))
+          .get();
+      final repo = _ref.read(conversationRepositoryProvider);
+      final names = <String, String>{};
+      for (final member in members) {
+        final name = await _resolveMemberDisplayName(repo, member);
+        names[member.characterId] = name;
+      }
+      // 保证当前说话人在映射中（即使 GroupMembers 表数据缺失也不影响视角
+      // 转换与群规则块对 speaker 的判断）。
+      names.putIfAbsent(
+        speaker.speakerConversationId,
+        () => speaker.speakerDisplayName,
+      );
+      return names;
+    } catch (error) {
+      AppLogger.warning(
+        _logTag,
+        '加载群成员显示名映射失败，视角转换将回退为 senderId',
+        metadata: {
+          'groupId': speaker.groupId,
+          'errorType': error.runtimeType.toString(),
+        },
+      );
+      return {speaker.speakerConversationId: speaker.speakerDisplayName};
+    }
+  }
+
+  Future<String> _resolveMemberDisplayName(
+    ConversationRepository repo,
+    GroupMember member,
+  ) async {
+    final nickname = member.groupNickname?.trim();
+    if (nickname != null && nickname.isNotEmpty) return nickname;
+    try {
+      final conv = await repo.getById(member.characterId);
+      final displayName = conv?.displayName.trim();
+      if (displayName != null && displayName.isNotEmpty) {
+        return displayName;
+      }
+      final title = conv?.title.trim();
+      if (title != null && title.isNotEmpty) return title;
+    } catch (_) {
+      // 加载失败 → 回退 characterId
+    }
+    return member.characterId;
+  }
+
+  /// 构建群聊规则 system 块（设计文档 §2.3）。
+  ///
+  /// 仅注入到模型请求，绝不落库。内容：成员名单 + "只以 X 的身份发言" +
+  /// "回复 1-3 句" + "@提及可用"。
+  ///
+  /// [roster] 为群内全部成员的显示名列表（含当前说话人）。
+  static String buildGroupRulesSystemBlock({
+    required String speakerDisplayName,
+    required List<String> roster,
+  }) {
+    final otherMembers =
+        roster.where((name) => name != speakerDisplayName).join('、');
+    final buffer = StringBuffer()
+      ..writeln('【群聊规则】')
+      ..writeln('你正在参与一个多人群聊。群成员：${roster.join('、')}。')
+      ..writeln('你只以「$speakerDisplayName」的身份发言，不要替其他成员说话。')
+      ..writeln('回复保持简洁，通常 1-3 句。')
+      ..writeln('可以用「@显示名」来指定回复对象。');
+    if (otherMembers.isNotEmpty) {
+      buffer.writeln('其他成员：$otherMembers。');
+    }
+    return buffer.toString().trimRight();
   }
 
   static String _rawModelId(String modelFullId) {

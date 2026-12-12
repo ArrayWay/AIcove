@@ -12,6 +12,7 @@ import 'package:path/path.dart' as p;
 import '../domain/chat_context_preview.dart';
 import '../domain/conversation.dart';
 import '../domain/conversation_context_window.dart';
+import '../domain/group_speaker_context.dart';
 import '../domain/message.dart';
 import '../id_gen.dart';
 import '../../settings/app_settings.dart';
@@ -203,6 +204,7 @@ class ChatSendService {
     TraceLogger? trace,
     String? overrideModel,
     String? conversationId,
+    GroupSpeakerContext? speaker,
     TraceContext? traceContext,
     DateTime? requestTime,
     bool persistSideEffects = true,
@@ -216,6 +218,7 @@ class ChatSendService {
         trace: trace,
         overrideModel: overrideModel,
         conversationId: conversationId,
+        speaker: speaker,
         traceContext: traceContext,
         requestTime: requestTime,
         persistSideEffects: persistSideEffects,

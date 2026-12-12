@@ -6,6 +6,7 @@ import '../../../../features/chat/presentation/widgets/contacts_list_content.dar
 import '../../../shared/widgets/index.dart';
 import '../../../theme/tokens.dart';
 import '../../character/pages/role_card_page.dart';
+import '../../chat/pages/create_group_dialog.dart';
 
 /// Chat list. Searching shows matching roles (including preset roles not
 /// chatted with yet) and chat records across all conversations.
@@ -36,6 +37,15 @@ class _ContactsPageState extends ConsumerState<ContactsPage> {
         ),
         bottomHeight: MoeSearchField.heightFor(context),
         actions: [
+          MoeIconButton(
+            icon: Icons.group_add,
+            tooltip: '新建群聊',
+            onTap: () async {
+              final groupId = await CreateGroupDialog.show(context);
+              if (groupId == null || !mounted) return;
+              MoeWorkspace.openLocation(context, '/chat/$groupId');
+            },
+          ),
           MoeIconButton(
             icon: Icons.add,
             tooltip: '新建聊天',

@@ -251,8 +251,8 @@ class TokenUsageLedger with WidgetsBindingObserver {
       'INSERT OR IGNORE INTO token_usage_entries '
       '(id,device_id,device_name,conversation_id,turn_id,round_index,purpose,provider_id,model,'
       'input_tokens,output_tokens,cached_input_tokens,cache_write_tokens,reasoning_tokens,'
-      'is_estimated,priced,currency,cost_micros,duration_ms,created_at) '
-      'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
+      'is_estimated,priced,currency,cost_micros,duration_ms,group_id,created_at) '
+      'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
   List<Object?> _entryValues(TokenUsageEntry e) => [
     e.requestId,
     e.deviceId,
@@ -273,6 +273,7 @@ class TokenUsageLedger with WidgetsBindingObserver {
     e.currency ?? 'USD',
     e.costMicros ?? 0,
     e.durationMs,
+    e.groupId,
     e.occurredAtMs,
   ];
   static const _archiveInsertSql =
@@ -386,6 +387,7 @@ class TokenUsageLedger with WidgetsBindingObserver {
             turnId: archive ? null : d['turn_id'] as String?,
             durationMs: archive ? null : d['duration_ms'] as int?,
             roundIndex: archive ? null : d['round_index'] as int?,
+            groupId: archive ? null : d['group_id'] as String?,
             requestCount: archive ? d['request_count'] as int : 1,
             estimatedCount: archive ? d['estimated_count'] as int : null,
             usage: TokenUsage(

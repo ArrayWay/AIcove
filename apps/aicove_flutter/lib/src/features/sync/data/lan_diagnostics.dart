@@ -155,7 +155,12 @@ String describeLanSocketError(Object error, {String? stage}) {
     final lower = '${error.message} ${error.osError?.message ?? ''}'
         .toLowerCase();
     final suffix = '[SocketException${code != null ? ' errno=$code' : ''}]';
-    if (lower.contains('refused') || code == 61 || code == 111 || code == 10061) {
+    if (lower.contains('refused') ||
+        lower.contains('actively refused') ||
+        code == 61 ||
+        code == 111 ||
+        code == 10061 ||
+        code == 1225) {
       return '连接被立即拒绝（网络可达，但对方应用未停留在前台或监听端口已变）$suffix';
     }
     if (lower.contains('operation not permitted') ||
@@ -169,6 +174,7 @@ String describeLanSocketError(Object error, {String? stage}) {
         code == 65 ||
         code == 101 ||
         code == 113 ||
+        code == 10013 ||
         code == 10051 ||
         code == 10065) {
       return '系统无路由或本地网络权限被拦截 $suffix';

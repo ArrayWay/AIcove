@@ -3,6 +3,7 @@ library;
 import '../../../core/app_logger.dart' show TraceLogger;
 import '../../observability/trace_models.dart' show TraceContext;
 import '../domain/conversation.dart';
+import '../domain/group_speaker_context.dart';
 import '../domain/message.dart';
 
 enum ChatTurnExecutionMode { nonStreaming, streaming }
@@ -16,6 +17,7 @@ class ChatTurnCommand {
     required this.traceContext,
     required this.executionMode,
     this.trace,
+    this.speaker,
   });
 
   const ChatTurnCommand.nonStreaming({
@@ -25,6 +27,7 @@ class ChatTurnCommand {
     required this.apiText,
     required this.traceContext,
     this.trace,
+    this.speaker,
   }) : executionMode = ChatTurnExecutionMode.nonStreaming;
 
   const ChatTurnCommand.streaming({
@@ -34,6 +37,7 @@ class ChatTurnCommand {
     required this.apiText,
     required this.traceContext,
     this.trace,
+    this.speaker,
   }) : executionMode = ChatTurnExecutionMode.streaming;
 
   final Conversation conversation;
@@ -43,6 +47,13 @@ class ChatTurnCommand {
   final TraceContext? traceContext;
   final ChatTurnExecutionMode executionMode;
   final TraceLogger? trace;
+
+  /// 群聊发言上下文；null = 普通一对一发送（现行为不变）。
+  ///
+  /// 非空时 [conversation] 必须是群的 Conversation，
+  /// 请求配置（人设/语音/插件/模型）改从 [GroupSpeakerContext.speakerConversationId]
+  /// 加载的成员 Conversation 解析。
+  final GroupSpeakerContext? speaker;
 
   bool get isStreaming => executionMode == ChatTurnExecutionMode.streaming;
 }

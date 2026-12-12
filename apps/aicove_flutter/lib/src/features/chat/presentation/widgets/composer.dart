@@ -41,6 +41,7 @@ import '../../../../core/api/thinking/thinking_level_labels.dart';
 import '../../../../core/api/providers/provider_adapter_factory.dart';
 import '../../../../core/api/thinking/thinking_level_resolver.dart';
 import '../../../agent_context/providers/preset_recipe_provider.dart';
+import '../../../../ui/features/chat/widgets/mention_picker.dart';
 
 export '../../application/composer_draft_store.dart'
     show
@@ -662,6 +663,8 @@ class _ComposerState extends ConsumerState<Composer> {
     final editOwner = ref.watch(
       activeConversationProvider.select((c) => c?.id),
     );
+    final conv = ref.watch(activeConversationProvider);
+    final isGroup = conv?.isGroup ?? false;
     if (editOwner != null) {
       ref.listen<DialogueOptionPick?>(dialogueOptionPickProvider(editOwner), (
         _,
@@ -720,7 +723,7 @@ class _ComposerState extends ConsumerState<Composer> {
       _reportHeightIfNeeded();
     });
 
-    return NotificationListener<SizeChangedLayoutNotification>(
+    final body = NotificationListener<SizeChangedLayoutNotification>(
       onNotification: (_) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           _reportHeightIfNeeded();
@@ -755,6 +758,14 @@ class _ComposerState extends ConsumerState<Composer> {
           ),
         ),
       ),
+    );
+
+    if (!isGroup || conv == null) return body;
+    return Stack(
+      children: [
+        body,
+        MentionPicker(controller: _ctrl, groupId: conv.id),
+      ],
     );
   }
 }

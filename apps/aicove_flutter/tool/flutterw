@@ -2,13 +2,20 @@
 # Project SDK entry point. Does not change the machine-wide Flutter installation.
 #
 # SDK choice: AICOVE_FLUTTER_SDK when set; otherwise the newest Flutter under
-# ~/dev-sdks (flutter, flutter-*) that meets the pubspec minimum. When that
-# SDK's cache is read-only (sandbox), a shadow copy under /tmp is used; the
-# shadow is built atomically and rebuilt whenever it is incomplete.
+# the global tools root (default /d/ai_tools/ai_sandbox/tools-global, or
+# ~/dev-sdks via AICOVE_SDK_ROOT for legacy setups) that meets the pubspec
+# minimum. When that SDK's cache is read-only (sandbox), a shadow copy under
+# /tmp is used; the shadow is built atomically and rebuilt whenever it is
+# incomplete.
 set -euo pipefail
 
 app_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-sdk_root="${AICOVE_SDK_ROOT:-$HOME/dev-sdks}"
+# On Windows (Git Bash) $HOME may be empty; default to the D-drive tools root.
+if [[ -z "${HOME:-}" || ! -d "$HOME/dev-sdks" ]]; then
+  sdk_root="${AICOVE_SDK_ROOT:-/d/ai_tools/ai_sandbox/tools-global}"
+else
+  sdk_root="${AICOVE_SDK_ROOT:-$HOME/dev-sdks}"
+fi
 min_version="$(sed -n "s/^  flutter: *'>=\([0-9.]*\)'.*/\1/p" "$app_dir/pubspec.yaml" | head -n 1)"
 min_version="${min_version:-0}"
 

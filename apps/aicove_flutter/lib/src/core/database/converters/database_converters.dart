@@ -56,6 +56,8 @@ class ConversationConverter {
       filterPunctuation: Value(c.filterPunctuation),
       chunkPunctuationSetId: Value(c.chunkPunctuationSetId),
       agentMode: Value(c.agentMode?.name),
+      kind: Value(c.kind),
+      groupSettingsJson: Value(c.groupSettingsJson),
       contextStartMessageId: Value(c.contextStartMessageId),
       lastMessage: Value(c.lastMessage),
       lastMessageTime: Value(c.lastMessageTime?.millisecondsSinceEpoch),
@@ -106,6 +108,8 @@ class ConversationConverter {
       filterPunctuation: c.filterPunctuation,
       chunkPunctuationSetId: c.chunkPunctuationSetId,
       agentMode: RoleAgentMode.fromValue(c.agentMode),
+      kind: c.kind,
+      groupSettingsJson: c.groupSettingsJson,
       contextStartMessageId: c.contextStartMessageId,
       lastMessage: c.lastMessage,
       lastMessageTime: c.lastMessageTime != null
@@ -132,6 +136,7 @@ class MessageConverter {
       status: Value(m.status ?? 'sent'),
       sourceMessageId: Value(m.sourceMessageId),
       rawPayload: Value(m.rawPayload != null ? jsonEncode(m.rawPayload) : null),
+      senderId: Value(m.senderId),
       createdAt: Value(m.createdAt.millisecondsSinceEpoch),
     );
   }
@@ -144,6 +149,7 @@ class MessageConverter {
       sourceMessageId: m.sourceMessageId,
       content: m.content,
       status: m.status,
+      senderId: m.senderId,
       blocks: blocks,
       rawPayload: m.rawPayload != null
           ? jsonDecode(m.rawPayload!) as Map<String, dynamic>
