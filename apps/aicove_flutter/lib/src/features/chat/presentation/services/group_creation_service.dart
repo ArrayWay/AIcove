@@ -2,13 +2,15 @@ library;
 
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/database/database.dart';
+import '../../../../core/database/converters/database_converters.dart';
+import '../../../../core/database/database.dart' show GroupMembersCompanion;
 import '../../../../core/database/database_provider.dart';
 import '../../conversation_providers.dart';
-import '../domain/conversation.dart';
-import '../domain/group_activity.dart';
+import '../../domain/conversation.dart';
+import '../../domain/group_activity.dart';
 import '../providers/group_member_roster_provider.dart';
 
 /// 建群时的成员输入。

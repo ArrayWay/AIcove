@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/avatar_helper.dart';
-import '../../../chat/domain/conversation.dart';
-import '../../../chat/domain/group_activity.dart';
-import '../../../chat/conversation_providers.dart';
-import '../../../chat/presentation/providers/group_member_roster_provider.dart';
-import '../../../chat/presentation/services/group_creation_service.dart';
+import '../../../../features/chat/domain/conversation.dart';
+import '../../../../features/chat/domain/group_activity.dart';
+import '../../../../features/chat/conversation_providers.dart';
+import '../../../../features/chat/presentation/providers/group_member_roster_provider.dart';
+import '../../../../features/chat/presentation/services/group_creation_service.dart';
 
 /// 群成员管理对话框：查看/添加/移除/编辑成员。
 class GroupMemberManagementDialog extends ConsumerStatefulWidget {

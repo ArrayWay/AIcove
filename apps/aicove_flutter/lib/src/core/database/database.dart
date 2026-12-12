@@ -717,8 +717,8 @@ CREATE TABLE IF NOT EXISTS proactive_calls (
       try {
         await action();
         return;
-      } on SqliteException catch (error) {
-        if ((error.resultCode != 5 && error.resultCode != 6) || attempt >= 6) {
+      } catch (error) {
+        if (!_isBusyFailure(error) || attempt >= 6) {
           rethrow;
         }
         await Future<void>.delayed(Duration(milliseconds: 50 * (1 << attempt)));
@@ -726,12 +726,25 @@ CREATE TABLE IF NOT EXISTS proactive_calls (
     }
   }
 
+  /// 后台 isolate 上执行的语句出错时，Drift 会把它包成 DriftRemoteException
+  /// 返回，按 SqliteException 捕获不会命中，因此按错误文本判断。
+  static bool _isBusyFailure(Object error) {
+    final text = error.toString().toLowerCase();
+    return text.contains('database is locked') ||
+        text.contains('database table is locked');
+  }
+
   Future<void> _safeAddColumn(String table, String columnDef) async {
+    final column = columnDef.trim().split(RegExp(r'\s+')).first;
+    final columns = await customSelect('PRAGMA table_info($table)').get();
+    if (columns.any((row) => row.data['name'] == column)) {
+      return;
+    }
     try {
       await customStatement('ALTER TABLE $table ADD COLUMN $columnDef');
-    } on SqliteException catch (error) {
-      // 另一连接或历史版本已补过同名列时可继续，其余失败必须中止迁移。
-      if (!error.message.toLowerCase().contains('duplicate column')) {
+    } catch (error) {
+      // 另一连接同时补过同名列时可继续，其余失败必须中止迁移。
+      if (!error.toString().toLowerCase().contains('duplicate column')) {
         rethrow;
       }
     }

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,11 +29,11 @@ void main() {
 
   File dbFile() => File('${root.path}/aicove.sqlite');
 
-  Future<int> _version(db.AppDatabase database) async =>
+  Future<int> versionOf(db.AppDatabase database) async =>
       (await database.customSelect('PRAGMA user_version').getSingle())
           .read<int>('user_version');
 
-  Future<Set<String>> _tables(db.AppDatabase database) async =>
+  Future<Set<String>> tableNames(db.AppDatabase database) async =>
       (await database
               .customSelect("SELECT name FROM sqlite_master WHERE type='table'")
               .get())
@@ -43,14 +43,14 @@ void main() {
   group('v26 → v27 → v28 → v29 migration', () {
     test('全新安装直接建齐 group_members 表，kind 默认 direct', () async {
       final database = db.AppDatabase.forTesting(NativeDatabase(dbFile()));
-      expect(await _version(database), 29);
-      expect(await _tables(database), contains('group_members'));
+      expect(await versionOf(database), 29);
+      expect(await tableNames(database), contains('group_members'));
       await database.close();
 
       // 关闭再打开仍正常
       final reopened = db.AppDatabase.forTesting(NativeDatabase(dbFile()));
-      expect(await _version(reopened), 29);
-      expect(await _tables(reopened), contains('group_members'));
+      expect(await versionOf(reopened), 29);
+      expect(await tableNames(reopened), contains('group_members'));
       await reopened.close();
     });
 
@@ -58,7 +58,7 @@ void main() {
       // 先用新版建库，塞入测试数据，再降版本到 26 模拟旧库
       final fresh = db.AppDatabase.forTesting(NativeDatabase(dbFile()));
       await fresh.into(fresh.conversations).insert(
-            ConversationsCompanion.insert(
+            db.ConversationsCompanion.insert(
               id: 'c1',
               title: '角色A',
               displayName: 'A',
@@ -67,7 +67,7 @@ void main() {
             ),
           );
       await fresh.into(fresh.messages).insert(
-            MessagesCompanion.insert(
+            db.MessagesCompanion.insert(
               id: 'm1',
               conversationId: 'c1',
               role: 'user',
@@ -84,7 +84,7 @@ void main() {
 
       // 新版打开，触发 v26→v27→v28→v29 迁移
       final database = db.AppDatabase.forTesting(NativeDatabase(dbFile()));
-      expect(await _version(database), 29);
+      expect(await versionOf(database), 29);
 
       // conversations.kind 有默认值 'direct'，旧行自动获得
       final convRow = await database
@@ -101,7 +101,7 @@ void main() {
       expect(msgRow.read<String?>('sender_id'), isNull);
 
       // group_members 表已建
-      expect(await _tables(database), contains('group_members'));
+      expect(await tableNames(database), contains('group_members'));
 
       // 原始数据完整保留
       expect(
@@ -161,13 +161,13 @@ void main() {
 
       // 第一次打开触发迁移
       final db1 = db.AppDatabase.forTesting(NativeDatabase(dbFile()));
-      expect(await _version(db1), 29);
+      expect(await versionOf(db1), 29);
       await db1.close();
 
       // 第二次打开——版本已是 29，不触发 onUpgrade
       final db2 = db.AppDatabase.forTesting(NativeDatabase(dbFile()));
-      expect(await _version(db2), 29);
-      expect(await _tables(db2), contains('group_members'));
+      expect(await versionOf(db2), 29);
+      expect(await tableNames(db2), contains('group_members'));
       await db2.close();
     });
 
@@ -181,7 +181,7 @@ void main() {
       await legacy.close();
 
       final database = db.AppDatabase.forTesting(NativeDatabase(dbFile()));
-      expect(await _version(database), 29);
+      expect(await versionOf(database), 29);
 
       // token_usage_entries.group_id 列存在
       final cols = await database
@@ -212,7 +212,7 @@ void main() {
       await legacy.close();
 
       final database = db.AppDatabase.forTesting(NativeDatabase(dbFile()));
-      expect(await _version(database), 29);
+      expect(await versionOf(database), 29);
 
       // group_members.activity_rates_json 列存在
       final cols = await database
@@ -226,6 +226,8 @@ void main() {
       await database.close();
     });
   });
+
+  group('域模型与表往返', () {
     test('ConversationConverter round-trips kind and groupSettingsJson', () async {
       final database = db.AppDatabase.forTesting(NativeDatabase.memory());
       final now = DateTime.fromMillisecondsSinceEpoch(1000);
@@ -285,12 +287,12 @@ void main() {
 
       // 先建一个群会话
       await database.into(database.conversations).insert(
-            ConversationsCompanion.insert(
+            db.ConversationsCompanion.insert(
               id: 'grp',
               title: '群',
               displayName: '群',
-              createdAt: now,
-              updatedAt: now,
+              createdAt: now.millisecondsSinceEpoch,
+              updatedAt: now.millisecondsSinceEpoch,
               kind: const Value('group'),
             ),
           );
@@ -298,26 +300,24 @@ void main() {
       // 用户消息（senderId = null）
       final userMsg = message_domain.Message(
         id: 'msg-user',
-        conversationId: 'grp',
         role: 'user',
         content: '大家好',
         createdAt: now,
       );
       await database.into(database.messages).insert(
-            MessageConverter.toCompanion(userMsg),
+            MessageConverter.toCompanion(userMsg, 'grp'),
           );
 
       // AI 消息带 senderId
       final aiMsg = message_domain.Message(
         id: 'msg-ai',
-        conversationId: 'grp',
         role: 'assistant',
         content: '你好！',
         createdAt: now,
         senderId: 'alice',
       );
       await database.into(database.messages).insert(
-            MessageConverter.toCompanion(aiMsg),
+            MessageConverter.toCompanion(aiMsg, 'grp'),
           );
 
       final storedUser = await (database.select(database.messages)
@@ -359,7 +359,6 @@ void main() {
 
       final msg = message_domain.Message(
         id: 'm',
-        conversationId: 'c',
         role: 'assistant',
         content: 'hi',
         createdAt: now,
@@ -376,12 +375,12 @@ void main() {
       final now = DateTime.fromMillisecondsSinceEpoch(1000);
 
       await database.into(database.conversations).insert(
-            ConversationsCompanion.insert(
+            db.ConversationsCompanion.insert(
               id: 'grp',
               title: '群',
               displayName: '群',
-              createdAt: now,
-              updatedAt: now,
+              createdAt: now.millisecondsSinceEpoch,
+              updatedAt: now.millisecondsSinceEpoch,
               kind: const Value('group'),
             ),
           );
@@ -393,7 +392,7 @@ void main() {
         ('carol', 2, 0.2, 30, true, null),
       ]) {
         await database.into(database.groupMembers).insert(
-              GroupMembersCompanion.insert(
+              db.GroupMembersCompanion.insert(
                 groupId: 'grp',
                 characterId: entry.$1,
                 sortOrder: Value(entry.$2),
@@ -430,7 +429,7 @@ void main() {
       // 主键约束：不能插入重复
       await expectLater(
         database.into(database.groupMembers).insert(
-              GroupMembersCompanion.insert(
+              db.GroupMembersCompanion.insert(
                 groupId: 'grp',
                 characterId: 'alice',
               ),

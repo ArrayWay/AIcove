@@ -5,12 +5,13 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/database/database.dart' show ConversationConverter;
+import '../../../../core/database/converters/database_converters.dart';
+import '../../../../core/database/database_provider.dart';
 import '../../../../core/utils/avatar_helper.dart';
-import '../../../chat/domain/conversation.dart';
-import '../../../chat/domain/group_activity.dart';
-import '../../../chat/conversation_providers.dart';
-import '../../../chat/presentation/services/group_creation_service.dart';
+import '../../../../features/chat/domain/conversation.dart';
+import '../../../../features/chat/domain/group_activity.dart';
+import '../../../../features/chat/conversation_providers.dart';
+import '../../../../features/chat/presentation/services/group_creation_service.dart';
 
 /// 建群对话框：选择成员 → 输入群名 → 创建。
 ///

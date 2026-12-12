@@ -847,7 +847,8 @@ class ConversationImporter {
       enabledPlugins: nullableString('enabled_plugins', plugins),
       recipeId: nullableString('recipe_id', (v) => v as String),
       thinkingLevels: nullableString('thinking_levels', levels),
-      kind: nullableString('kind', (v) => v as String),
+      kind: !data.containsKey('kind') || (merge && data['kind'] == null)
+          ? const Value.absent() : Value(data['kind'] as String),
       groupSettingsJson: nullableString('group_settings_json', (v) => v as String),
       chatBackgroundBlurSigma: !data.containsKey('chat_background_blur_sigma') || (merge && data['chat_background_blur_sigma'] == null)
           ? const Value.absent() : Value((data['chat_background_blur_sigma'] as num?)?.toDouble()),

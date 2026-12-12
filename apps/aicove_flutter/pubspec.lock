@@ -103,12 +103,11 @@ packages:
     source: hosted
     version: "7.0.0"
   bonsoir_windows:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: bonsoir_windows
-      sha256: aaabbb652fe68d3eb26a9b2cddefaae26cd9ca6ebe737d476ab9ed535c7c2516
-      url: "https://pub.flutter-io.cn"
-    source: hosted
+      path: "packages/bonsoir_windows"
+      relative: true
+    source: path
     version: "7.3.0"
   boolean_selector:
     dependency: transitive
@@ -577,12 +576,11 @@ packages:
     source: hosted
     version: "1.2.1"
   flutter_secure_storage_windows:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: flutter_secure_storage_windows
-      sha256: b20b07cb5ed4ed74fc567b78a72936203f587eba460af1df11281c9326cd3709
-      url: "https://pub.flutter-io.cn"
-    source: hosted
+      path: "packages/flutter_secure_storage_windows"
+      relative: true
+    source: path
     version: "3.1.2"
   flutter_slidable:
     dependency: "direct main"
@@ -1130,12 +1128,11 @@ packages:
     source: hosted
     version: "4.5.0"
   permission_handler_windows:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: permission_handler_windows
-      sha256: c508eefdb8525d975a89e4e17d889d0ec6b37540229a81557ae6feda6adf5244
-      url: "https://pub.flutter-io.cn"
-    source: hosted
+      path: "packages/permission_handler_windows"
+      relative: true
+    source: path
     version: "0.2.8"
   petitparser:
     dependency: transitive
