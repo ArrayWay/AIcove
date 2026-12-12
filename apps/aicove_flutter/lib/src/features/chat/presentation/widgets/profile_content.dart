@@ -16,7 +16,7 @@ import '../../../app_update/app_update_dialog.dart';
 import '../../../app_update/app_update_service.dart';
 import '../../../../ui/shared/widgets/moe_scroll_edge.dart';
 
-const _githubUrl = 'https://github.com/kuobibulaien/AIcove';
+const _githubUrl = 'https://github.com/ArrayWay/AIcove';
 
 /// 个人中心内容组件（无 AppBar，可复用）
 class ProfileContent extends ConsumerStatefulWidget {

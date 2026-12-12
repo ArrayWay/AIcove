@@ -18,8 +18,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/app_logger.dart';
 
 const kAppReleaseTag = String.fromEnvironment('AICOVE_RELEASE_TAG');
+// Releases of this fork, not of upstream: the Windows installer shares the
+// upstream AppId, so installing an upstream build would replace this one.
 const kAppReleasesApi =
-    'https://api.github.com/repos/kuobibulaien/AIcove/releases?per_page=20';
+    'https://api.github.com/repos/ArrayWay/AIcove/releases?per_page=20';
 const _skippedVersionKey = 'app_update_skipped_version';
 
 class AppRelease {
