@@ -64,6 +64,12 @@ class Conversations extends Table {
   // 角色工作模式：'chat' | 'tool'，null 为聊天模式（ADR0097）
   TextColumn get agentMode => text().nullable()();
 
+  // 群聊：会话类型 'direct'（默认，一对一）| 'group'（多 Agent 群聊）
+  TextColumn get kind =>
+      text().withDefault(const Constant('direct'))(); // 'direct' | 'group'
+  // 群聊设置 JSON（GroupSettings），仅 kind='group' 时有意义；见 GroupSettingsCodec
+  TextColumn get groupSettingsJson => text().nullable()();
+
   // 会话摘要缓存
   TextColumn get lastMessage => text().nullable()();
   IntColumn get lastMessageTime => integer().nullable()(); // unix ms
@@ -107,6 +113,9 @@ class Messages extends Table {
   TextColumn get replacedBy => text().nullable()();
   TextColumn get sourceMessageId => text().nullable()();
   TextColumn get rawPayload => text().nullable()();
+
+  // 群聊发送者：null=用户（一对一消息或用户消息），群内 AI 发言=成员角色 conversationId
+  TextColumn get senderId => text().nullable()();
 
   // 冲突字段
   TextColumn get conflictOf => text().nullable()();
@@ -190,19 +199,46 @@ class Providers extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// 群聊成员表：引用既有角色会话（characterId = 角色的 conversation.id）。
+/// 人设/语音/插件/记忆留在角色自己的会话上，群侧只存调度所需的轻量配置。
+/// 一期不入云同步（见 cloud_tracking.dart 的 cloudTables）；换设备后群成员
+/// 需重建，但群聊天历史本身仍会随 conversations/messages 同步。
+class GroupMembers extends Table {
+  TextColumn get groupId => text()(); // 群 conversationId
+  TextColumn get characterId => text()(); // 成员角色 conversationId
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  // 发言意愿 0~1，默认 0.5；Director 概率插话用（兼容旧数据，textRate 优先）
+  RealColumn get talkativeness => real().withDefault(const Constant(0.5))();
+  // 冷却秒数：上次发言后至少间隔多久才会再次被点名
+  IntColumn get cooldownSeconds => integer().withDefault(const Constant(0))();
+  BoolColumn get muted => boolean().withDefault(const Constant(false))();
+  // 群昵称：null 时用角色 displayName
+  TextColumn get groupNickname => text().nullable()();
+  // 多模态活动频率 JSON：{"text":0.5,"image":0.1,"sticker":0.2,"voice":0.0,"call":0.0}
+  // null 时回退到 talkativeness（仅文本发言）
+  TextColumn get activityRatesJson => text().nullable()();
+  // 是否为用户的 Agent 角色（用户创建的 AI 代理，非 NPC 角色）
+  // true = 用户代理角色；false = AI NPC 角色
+  BoolColumn get isUserRole => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {groupId, characterId};
+}
+
 @DriftDatabase(tables: [
   Conversations,
   Messages,
   MessageProjectionMappings,
   MessageBlocks,
   Providers,
+  GroupMembers,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 26;
+  int get schemaVersion => 29;
 
   @override
   MigrationStrategy get migration {
@@ -215,6 +251,7 @@ class AppDatabase extends _$AppDatabase {
         await _ensureVoiceCallTables();
         await _ensureAgentTaskTables();
         await _ensureTokenUsageTables();
+        await _ensureGroupMembersTable();
       },
       onUpgrade: (Migrator m, int from, int to) async {
         // v1 -> v2 的旧记忆表已随 v18 退役（ADR0038），不再创建。
@@ -323,6 +360,32 @@ class AppDatabase extends _$AppDatabase {
               'filter_punctuation INTEGER CHECK (filter_punctuation IN (0, 1))');
           await _safeAddColumn(
               'conversations', 'chunk_punctuation_set_id TEXT');
+        }
+        // v26 -> v27: 多 Agent 群聊（群聊 ADR）
+        // conversations 新增 kind（direct|group）与群设置 JSON；messages 新增
+        // sender_id（群内 AI 发言归属）；新增 group_members 表。
+        if (from < 27) {
+          await _safeAddColumn(
+              'conversations',
+              'kind TEXT NOT NULL DEFAULT \'direct\'');
+          await _safeAddColumn('conversations', 'group_settings_json TEXT');
+          await _safeAddColumn('messages', 'sender_id TEXT');
+          await _ensureGroupMembersTable();
+        }
+        // v27→v28：token_usage_entries 增加 group_id 维度（群聊自主聊天台账）
+        if (from < 28) {
+          await _safeAddColumn('token_usage_entries', 'group_id TEXT');
+          await customStatement(
+              'CREATE INDEX IF NOT EXISTS token_usage_entries_group_time '
+              'ON token_usage_entries(group_id,created_at)');
+        }
+        // v28→v29：group_members 增加多模态活动频率 JSON 和用户角色标记
+        if (from < 29) {
+          await _safeAddColumn('group_members', 'activity_rates_json TEXT');
+          await _safeAddColumn(
+              'group_members',
+              'is_user_role INTEGER NOT NULL DEFAULT 0 '
+              'CHECK (is_user_role IN (0, 1))');
         }
       },
       // 打开时维护本机表、索引与清理触发器，不改变user_version。
@@ -612,7 +675,7 @@ CREATE TABLE IF NOT EXISTS proactive_calls (
         reasoning_tokens INTEGER NOT NULL DEFAULT 0,
         is_estimated INTEGER NOT NULL DEFAULT 0, priced INTEGER NOT NULL DEFAULT 0,
         currency TEXT NOT NULL DEFAULT 'USD', cost_micros INTEGER NOT NULL DEFAULT 0,
-        duration_ms INTEGER, created_at INTEGER NOT NULL
+        duration_ms INTEGER, group_id TEXT, created_at INTEGER NOT NULL
       )''');
       await customStatement('CREATE INDEX IF NOT EXISTS token_usage_entries_time '
           'ON token_usage_entries(created_at)');
@@ -620,6 +683,8 @@ CREATE TABLE IF NOT EXISTS proactive_calls (
           'ON token_usage_entries(provider_id,model,created_at)');
       await customStatement('CREATE INDEX IF NOT EXISTS token_usage_entries_conv_time '
           'ON token_usage_entries(conversation_id,created_at)');
+      await customStatement('CREATE INDEX IF NOT EXISTS token_usage_entries_group_time '
+          'ON token_usage_entries(group_id,created_at)');
       await customStatement('''CREATE TABLE IF NOT EXISTS token_usage_archives (
         bucket_key TEXT PRIMARY KEY NOT NULL, device_id TEXT NOT NULL,
         device_name TEXT NOT NULL, period TEXT NOT NULL, period_start_ms INTEGER NOT NULL,
@@ -671,6 +736,37 @@ CREATE TABLE IF NOT EXISTS proactive_calls (
       }
     }
   }
+
+  /// 群聊成员表（群聊 ADR）：仅本机维护，一期不入云同步。
+  /// 由 Drift 表定义生成访问代码；此处在迁移与首次建库时以 raw SQL 兜底，
+  /// 保证旧库升级也能拿到表结构。
+  Future<void> _ensureGroupMembersTable() => _runWithBusyRetry(
+        () => transaction(() async {
+          await customStatement('''
+CREATE TABLE IF NOT EXISTS group_members (
+  group_id TEXT NOT NULL,
+  character_id TEXT NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  talkativeness REAL NOT NULL DEFAULT 0.5,
+  cooldown_seconds INTEGER NOT NULL DEFAULT 0,
+  muted INTEGER NOT NULL DEFAULT 0,
+  group_nickname TEXT,
+  activity_rates_json TEXT,
+  is_user_role INTEGER NOT NULL DEFAULT 0 CHECK (is_user_role IN (0, 1)),
+  PRIMARY KEY (group_id, character_id)
+)''');
+          await customStatement(
+            'CREATE INDEX IF NOT EXISTS group_members_group_order '
+            'ON group_members(group_id, sort_order)',
+          );
+          // 兜底：旧库可能缺新列（beforeOpen 场景）
+          await _safeAddColumn('group_members', 'activity_rates_json TEXT');
+          await _safeAddColumn(
+              'group_members',
+              'is_user_role INTEGER NOT NULL DEFAULT 0 '
+              'CHECK (is_user_role IN (0, 1))');
+        }),
+      );
 }
 
 LazyDatabase _openConnection() {

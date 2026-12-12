@@ -5,14 +5,17 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../ui/shared/widgets/moe_avatar.dart';
 import '../../../../ui/theme/tokens.dart';
 import '../../../../ui/shared/effects/smooth_clip.dart';
+import 'group_avatar_collage.dart';
+import '../providers/group_member_roster_provider.dart';
 
 import '../../domain/conversation.dart';
 
 /// 消息列表卡片组件 - MoeTalk 风格
-class CharacterListItem extends StatelessWidget {
+class CharacterListItem extends ConsumerWidget {
   final Conversation conversation;
   final bool isActive;
   final VoidCallback onTap;
@@ -51,8 +54,34 @@ class CharacterListItem extends StatelessWidget {
     }
   }
 
+  /// 构建头像：群聊用拼贴，普通会话用 MoeAvatar。
+  Widget _buildAvatar(WidgetRef ref) {
+    if (!conversation.isGroup) {
+      return MoeAvatar(
+        name: conversation.displayName,
+        avatarUrl: conversation.avatarUrl,
+        characterImage: conversation.characterImage,
+      );
+    }
+    final roster = ref.watch(groupMemberRosterProvider(conversation.id)).valueOrNull;
+    if (roster == null || roster.members.isEmpty) {
+      // 群成员尚未加载：用群自己的 avatarUrl 或占位
+      return MoeAvatar(
+        name: conversation.displayName,
+        avatarUrl: conversation.avatarUrl,
+        characterImage: conversation.characterImage,
+      );
+    }
+    return GroupAvatarCollage(
+      avatarUrls: roster.avatarUrls,
+      displayNames: roster.displayNames,
+      size: 56,
+      borderRadius: 28, // 圆形
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.moeColors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -84,11 +113,8 @@ class CharacterListItem extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 左侧头像
-              MoeAvatar(
-                  name: conversation.displayName,
-                  avatarUrl: conversation.avatarUrl,
-                  characterImage: conversation.characterImage),
+              // 左侧头像：群聊用拼贴，普通会话用 MoeAvatar
+              _buildAvatar(ref),
               const SizedBox(width: 12),
               // 中间：名称 + 最后一条消息
               Expanded(

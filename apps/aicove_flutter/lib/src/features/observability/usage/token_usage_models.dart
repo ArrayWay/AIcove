@@ -15,6 +15,7 @@ class TokenUsageEntry {
     this.turnId,
     this.durationMs,
     this.roundIndex,
+    this.groupId,
     this.requestCount = 1,
     this.priced = false,
     this.costMicros,
@@ -25,7 +26,7 @@ class TokenUsageEntry {
     this.estimatedCount,
   });
   final String requestId, deviceId, deviceName, providerId, model, purpose;
-  final String? conversationId, turnId, currency;
+  final String? conversationId, turnId, currency, groupId;
   final int occurredAtMs, requestCount;
   final int? estimatedCount;
   int get effectiveEstimatedCount =>
@@ -57,6 +58,7 @@ class TokenUsageEntry {
     String? currency,
     bool? isArchive,
     bool removeConversation = false,
+    String? groupId,
     List<TokenUsageEntry>? children,
     int? estimatedCount,
   }) => TokenUsageEntry(
@@ -75,6 +77,7 @@ class TokenUsageEntry {
     turnId: turnId,
     durationMs: durationMs,
     roundIndex: roundIndex,
+    groupId: groupId ?? this.groupId,
     requestCount: requestCount ?? this.requestCount,
     priced: priced ?? this.priced,
     costMicros: costMicros ?? this.costMicros,
@@ -104,6 +107,7 @@ class TokenUsageEntry {
     'archive': isArchive,
     'end': periodEndMs,
     'estimated_count': effectiveEstimatedCount,
+    if (groupId != null) 'group_id': groupId,
     if (children.isNotEmpty)
       'children': children.map((c) => c.toJson()).toList(),
   };
@@ -119,6 +123,7 @@ class TokenUsageEntry {
     turnId: j['turn'] as String?,
     durationMs: j['duration'] as int?,
     roundIndex: j['round'] as int?,
+    groupId: j['group_id'] as String?,
     requestCount: j['count'] as int? ?? 1,
     usage: TokenUsage.fromJson(Map<String, dynamic>.from(j['usage'] as Map)),
     priced: j['priced'] == true,

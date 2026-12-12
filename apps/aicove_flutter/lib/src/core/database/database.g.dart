@@ -12,349 +12,589 @@ class $ConversationsTable extends Conversations
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
-      'title', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _displayNameMeta =
-      const VerificationMeta('displayName');
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
   @override
   late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
-      'display_name', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _avatarUrlMeta =
-      const VerificationMeta('avatarUrl');
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _avatarUrlMeta = const VerificationMeta(
+    'avatarUrl',
+  );
   @override
   late final GeneratedColumn<String> avatarUrl = GeneratedColumn<String>(
-      'avatar_url', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _characterImageMeta =
-      const VerificationMeta('characterImage');
+    'avatar_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _characterImageMeta = const VerificationMeta(
+    'characterImage',
+  );
   @override
   late final GeneratedColumn<String> characterImage = GeneratedColumn<String>(
-      'character_image', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'character_image',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _chatBackgroundImageMeta =
       const VerificationMeta('chatBackgroundImage');
   @override
   late final GeneratedColumn<String> chatBackgroundImage =
-      GeneratedColumn<String>('chat_background_image', aliasedName, true,
-          type: DriftSqlType.string, requiredDuringInsert: false);
+      GeneratedColumn<String>(
+        'chat_background_image',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _chatBackgroundMaskOpacityMeta =
       const VerificationMeta('chatBackgroundMaskOpacity');
   @override
   late final GeneratedColumn<double> chatBackgroundMaskOpacity =
-      GeneratedColumn<double>('chat_background_mask_opacity', aliasedName, true,
-          type: DriftSqlType.double, requiredDuringInsert: false);
+      GeneratedColumn<double>(
+        'chat_background_mask_opacity',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _chatBackgroundBlurSigmaMeta =
       const VerificationMeta('chatBackgroundBlurSigma');
   @override
   late final GeneratedColumn<double> chatBackgroundBlurSigma =
-      GeneratedColumn<double>('chat_background_blur_sigma', aliasedName, true,
-          type: DriftSqlType.double, requiredDuringInsert: false);
+      GeneratedColumn<double>(
+        'chat_background_blur_sigma',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _chatBackgroundFramingMeta =
       const VerificationMeta('chatBackgroundFraming');
   @override
   late final GeneratedColumn<String> chatBackgroundFraming =
-      GeneratedColumn<String>('chat_background_framing', aliasedName, true,
-          type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _blurredBackgroundMeta =
-      const VerificationMeta('blurredBackground');
+      GeneratedColumn<String>(
+        'chat_background_framing',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _blurredBackgroundMeta = const VerificationMeta(
+    'blurredBackground',
+  );
   @override
   late final GeneratedColumn<String> blurredBackground =
-      GeneratedColumn<String>('blurred_background', aliasedName, true,
-          type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _selfAddressMeta =
-      const VerificationMeta('selfAddress');
+      GeneratedColumn<String>(
+        'blurred_background',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _selfAddressMeta = const VerificationMeta(
+    'selfAddress',
+  );
   @override
   late final GeneratedColumn<String> selfAddress = GeneratedColumn<String>(
-      'self_address', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _addressUserMeta =
-      const VerificationMeta('addressUser');
+    'self_address',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addressUserMeta = const VerificationMeta(
+    'addressUser',
+  );
   @override
   late final GeneratedColumn<String> addressUser = GeneratedColumn<String>(
-      'address_user', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _voiceFileMeta =
-      const VerificationMeta('voiceFile');
+    'address_user',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _voiceFileMeta = const VerificationMeta(
+    'voiceFile',
+  );
   @override
   late final GeneratedColumn<String> voiceFile = GeneratedColumn<String>(
-      'voice_file', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _personaPromptMeta =
-      const VerificationMeta('personaPrompt');
+    'voice_file',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _personaPromptMeta = const VerificationMeta(
+    'personaPrompt',
+  );
   @override
   late final GeneratedColumn<String> personaPrompt = GeneratedColumn<String>(
-      'persona_prompt', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(''));
-  static const VerificationMeta _defaultProviderMeta =
-      const VerificationMeta('defaultProvider');
+    'persona_prompt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _defaultProviderMeta = const VerificationMeta(
+    'defaultProvider',
+  );
   @override
   late final GeneratedColumn<String> defaultProvider = GeneratedColumn<String>(
-      'default_provider', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _sessionProviderMeta =
-      const VerificationMeta('sessionProvider');
+    'default_provider',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sessionProviderMeta = const VerificationMeta(
+    'sessionProvider',
+  );
   @override
   late final GeneratedColumn<String> sessionProvider = GeneratedColumn<String>(
-      'session_provider', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _isPinnedMeta =
-      const VerificationMeta('isPinned');
+    'session_provider',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isPinnedMeta = const VerificationMeta(
+    'isPinned',
+  );
   @override
   late final GeneratedColumn<bool> isPinned = GeneratedColumn<bool>(
-      'is_pinned', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("is_pinned" IN (0, 1))'),
-      defaultValue: const Constant(false));
-  static const VerificationMeta _isHiddenMeta =
-      const VerificationMeta('isHidden');
+    'is_pinned',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_pinned" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isHiddenMeta = const VerificationMeta(
+    'isHidden',
+  );
   @override
   late final GeneratedColumn<bool> isHidden = GeneratedColumn<bool>(
-      'is_hidden', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("is_hidden" IN (0, 1))'),
-      defaultValue: const Constant(false));
-  static const VerificationMeta _isFavoriteMeta =
-      const VerificationMeta('isFavorite');
+    'is_hidden',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_hidden" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isFavoriteMeta = const VerificationMeta(
+    'isFavorite',
+  );
   @override
   late final GeneratedColumn<bool> isFavorite = GeneratedColumn<bool>(
-      'is_favorite', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("is_favorite" IN (0, 1))'),
-      defaultValue: const Constant(false));
-  static const VerificationMeta _isMutedMeta =
-      const VerificationMeta('isMuted');
+    'is_favorite',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_favorite" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isMutedMeta = const VerificationMeta(
+    'isMuted',
+  );
   @override
   late final GeneratedColumn<bool> isMuted = GeneratedColumn<bool>(
-      'is_muted', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("is_muted" IN (0, 1))'),
-      defaultValue: const Constant(false));
-  static const VerificationMeta _notificationSoundMeta =
-      const VerificationMeta('notificationSound');
+    'is_muted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_muted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _notificationSoundMeta = const VerificationMeta(
+    'notificationSound',
+  );
   @override
   late final GeneratedColumn<bool> notificationSound = GeneratedColumn<bool>(
-      'notification_sound', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("notification_sound" IN (0, 1))'),
-      defaultValue: const Constant(true));
-  static const VerificationMeta _enabledPluginsMeta =
-      const VerificationMeta('enabledPlugins');
+    'notification_sound',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("notification_sound" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _enabledPluginsMeta = const VerificationMeta(
+    'enabledPlugins',
+  );
   @override
   late final GeneratedColumn<String> enabledPlugins = GeneratedColumn<String>(
-      'enabled_plugins', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _recipeIdMeta =
-      const VerificationMeta('recipeId');
+    'enabled_plugins',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _recipeIdMeta = const VerificationMeta(
+    'recipeId',
+  );
   @override
   late final GeneratedColumn<String> recipeId = GeneratedColumn<String>(
-      'recipe_id', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _thinkingLevelsMeta =
-      const VerificationMeta('thinkingLevels');
+    'recipe_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _thinkingLevelsMeta = const VerificationMeta(
+    'thinkingLevels',
+  );
   @override
   late final GeneratedColumn<String> thinkingLevels = GeneratedColumn<String>(
-      'thinking_levels', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _chatDisplayStyleMeta =
-      const VerificationMeta('chatDisplayStyle');
+    'thinking_levels',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chatDisplayStyleMeta = const VerificationMeta(
+    'chatDisplayStyle',
+  );
   @override
   late final GeneratedColumn<String> chatDisplayStyle = GeneratedColumn<String>(
-      'chat_display_style', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _imagePreviewScaleMeta =
-      const VerificationMeta('imagePreviewScale');
+    'chat_display_style',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _imagePreviewScaleMeta = const VerificationMeta(
+    'imagePreviewScale',
+  );
   @override
   late final GeneratedColumn<double> imagePreviewScale =
-      GeneratedColumn<double>('image_preview_scale', aliasedName, true,
-          type: DriftSqlType.double, requiredDuringInsert: false);
-  static const VerificationMeta _expandAudioTextMeta =
-      const VerificationMeta('expandAudioText');
+      GeneratedColumn<double>(
+        'image_preview_scale',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _expandAudioTextMeta = const VerificationMeta(
+    'expandAudioText',
+  );
   @override
   late final GeneratedColumn<bool> expandAudioText = GeneratedColumn<bool>(
-      'expand_audio_text', aliasedName, true,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("expand_audio_text" IN (0, 1))'));
-  static const VerificationMeta _hideUserAvatarMeta =
-      const VerificationMeta('hideUserAvatar');
+    'expand_audio_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("expand_audio_text" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _hideUserAvatarMeta = const VerificationMeta(
+    'hideUserAvatar',
+  );
   @override
   late final GeneratedColumn<bool> hideUserAvatar = GeneratedColumn<bool>(
-      'hide_user_avatar', aliasedName, true,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("hide_user_avatar" IN (0, 1))'));
-  static const VerificationMeta _chunkEnabledMeta =
-      const VerificationMeta('chunkEnabled');
+    'hide_user_avatar',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hide_user_avatar" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _chunkEnabledMeta = const VerificationMeta(
+    'chunkEnabled',
+  );
   @override
   late final GeneratedColumn<bool> chunkEnabled = GeneratedColumn<bool>(
-      'chunk_enabled', aliasedName, true,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("chunk_enabled" IN (0, 1))'));
-  static const VerificationMeta _filterPunctuationMeta =
-      const VerificationMeta('filterPunctuation');
+    'chunk_enabled',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("chunk_enabled" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _filterPunctuationMeta = const VerificationMeta(
+    'filterPunctuation',
+  );
   @override
   late final GeneratedColumn<bool> filterPunctuation = GeneratedColumn<bool>(
-      'filter_punctuation', aliasedName, true,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints: GeneratedColumn.constraintIsAlways(
-          'CHECK ("filter_punctuation" IN (0, 1))'));
+    'filter_punctuation',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("filter_punctuation" IN (0, 1))',
+    ),
+  );
   static const VerificationMeta _chunkPunctuationSetIdMeta =
       const VerificationMeta('chunkPunctuationSetId');
   @override
   late final GeneratedColumn<String> chunkPunctuationSetId =
-      GeneratedColumn<String>('chunk_punctuation_set_id', aliasedName, true,
-          type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _agentModeMeta =
-      const VerificationMeta('agentMode');
+      GeneratedColumn<String>(
+        'chunk_punctuation_set_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _agentModeMeta = const VerificationMeta(
+    'agentMode',
+  );
   @override
   late final GeneratedColumn<String> agentMode = GeneratedColumn<String>(
-      'agent_mode', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _lastMessageMeta =
-      const VerificationMeta('lastMessage');
+    'agent_mode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('direct'),
+  );
+  static const VerificationMeta _groupSettingsJsonMeta = const VerificationMeta(
+    'groupSettingsJson',
+  );
+  @override
+  late final GeneratedColumn<String> groupSettingsJson =
+      GeneratedColumn<String>(
+        'group_settings_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _lastMessageMeta = const VerificationMeta(
+    'lastMessage',
+  );
   @override
   late final GeneratedColumn<String> lastMessage = GeneratedColumn<String>(
-      'last_message', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _lastMessageTimeMeta =
-      const VerificationMeta('lastMessageTime');
+    'last_message',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastMessageTimeMeta = const VerificationMeta(
+    'lastMessageTime',
+  );
   @override
   late final GeneratedColumn<int> lastMessageTime = GeneratedColumn<int>(
-      'last_message_time', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _unreadCountMeta =
-      const VerificationMeta('unreadCount');
+    'last_message_time',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _unreadCountMeta = const VerificationMeta(
+    'unreadCount',
+  );
   @override
   late final GeneratedColumn<int> unreadCount = GeneratedColumn<int>(
-      'unread_count', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
+    'unread_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _parentConversationIdMeta =
       const VerificationMeta('parentConversationId');
   @override
   late final GeneratedColumn<String> parentConversationId =
-      GeneratedColumn<String>('parent_conversation_id', aliasedName, true,
-          type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _forkFromMessageIdMeta =
-      const VerificationMeta('forkFromMessageId');
+      GeneratedColumn<String>(
+        'parent_conversation_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _forkFromMessageIdMeta = const VerificationMeta(
+    'forkFromMessageId',
+  );
   @override
   late final GeneratedColumn<String> forkFromMessageId =
-      GeneratedColumn<String>('fork_from_message_id', aliasedName, true,
-          type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _conflictOfMeta =
-      const VerificationMeta('conflictOf');
+      GeneratedColumn<String>(
+        'fork_from_message_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _conflictOfMeta = const VerificationMeta(
+    'conflictOf',
+  );
   @override
   late final GeneratedColumn<String> conflictOf = GeneratedColumn<String>(
-      'conflict_of', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'conflict_of',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _contextStartMessageIdMeta =
       const VerificationMeta('contextStartMessageId');
   @override
   late final GeneratedColumn<String> contextStartMessageId =
-      GeneratedColumn<String>('context_start_message_id', aliasedName, true,
-          type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _deletedAtMeta =
-      const VerificationMeta('deletedAt');
+      GeneratedColumn<String>(
+        'context_start_message_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
   @override
   late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
-      'deleted_at', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _purgeAtMeta =
-      const VerificationMeta('purgeAt');
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _purgeAtMeta = const VerificationMeta(
+    'purgeAt',
+  );
   @override
   late final GeneratedColumn<int> purgeAt = GeneratedColumn<int>(
-      'purge_at', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'purge_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _updatedAtMeta =
-      const VerificationMeta('updatedAt');
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
   late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
-      'updated_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        title,
-        displayName,
-        avatarUrl,
-        characterImage,
-        chatBackgroundImage,
-        chatBackgroundMaskOpacity,
-        chatBackgroundBlurSigma,
-        chatBackgroundFraming,
-        blurredBackground,
-        selfAddress,
-        addressUser,
-        voiceFile,
-        personaPrompt,
-        defaultProvider,
-        sessionProvider,
-        isPinned,
-        isHidden,
-        isFavorite,
-        isMuted,
-        notificationSound,
-        enabledPlugins,
-        recipeId,
-        thinkingLevels,
-        chatDisplayStyle,
-        imagePreviewScale,
-        expandAudioText,
-        hideUserAvatar,
-        chunkEnabled,
-        filterPunctuation,
-        chunkPunctuationSetId,
-        agentMode,
-        lastMessage,
-        lastMessageTime,
-        unreadCount,
-        parentConversationId,
-        forkFromMessageId,
-        conflictOf,
-        contextStartMessageId,
-        deletedAt,
-        purgeAt,
-        createdAt,
-        updatedAt
-      ];
+    id,
+    title,
+    displayName,
+    avatarUrl,
+    characterImage,
+    chatBackgroundImage,
+    chatBackgroundMaskOpacity,
+    chatBackgroundBlurSigma,
+    chatBackgroundFraming,
+    blurredBackground,
+    selfAddress,
+    addressUser,
+    voiceFile,
+    personaPrompt,
+    defaultProvider,
+    sessionProvider,
+    isPinned,
+    isHidden,
+    isFavorite,
+    isMuted,
+    notificationSound,
+    enabledPlugins,
+    recipeId,
+    thinkingLevels,
+    chatDisplayStyle,
+    imagePreviewScale,
+    expandAudioText,
+    hideUserAvatar,
+    chunkEnabled,
+    filterPunctuation,
+    chunkPunctuationSetId,
+    agentMode,
+    kind,
+    groupSettingsJson,
+    lastMessage,
+    lastMessageTime,
+    unreadCount,
+    parentConversationId,
+    forkFromMessageId,
+    conflictOf,
+    contextStartMessageId,
+    deletedAt,
+    purgeAt,
+    createdAt,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'conversations';
   @override
-  VerificationContext validateIntegrity(Insertable<Conversation> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<Conversation> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -364,239 +604,360 @@ class $ConversationsTable extends Conversations
     }
     if (data.containsKey('title')) {
       context.handle(
-          _titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
     if (data.containsKey('display_name')) {
       context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
           _displayNameMeta,
-          displayName.isAcceptableOrUnknown(
-              data['display_name']!, _displayNameMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_displayNameMeta);
     }
     if (data.containsKey('avatar_url')) {
-      context.handle(_avatarUrlMeta,
-          avatarUrl.isAcceptableOrUnknown(data['avatar_url']!, _avatarUrlMeta));
+      context.handle(
+        _avatarUrlMeta,
+        avatarUrl.isAcceptableOrUnknown(data['avatar_url']!, _avatarUrlMeta),
+      );
     }
     if (data.containsKey('character_image')) {
       context.handle(
+        _characterImageMeta,
+        characterImage.isAcceptableOrUnknown(
+          data['character_image']!,
           _characterImageMeta,
-          characterImage.isAcceptableOrUnknown(
-              data['character_image']!, _characterImageMeta));
+        ),
+      );
     }
     if (data.containsKey('chat_background_image')) {
       context.handle(
+        _chatBackgroundImageMeta,
+        chatBackgroundImage.isAcceptableOrUnknown(
+          data['chat_background_image']!,
           _chatBackgroundImageMeta,
-          chatBackgroundImage.isAcceptableOrUnknown(
-              data['chat_background_image']!, _chatBackgroundImageMeta));
+        ),
+      );
     }
     if (data.containsKey('chat_background_mask_opacity')) {
       context.handle(
+        _chatBackgroundMaskOpacityMeta,
+        chatBackgroundMaskOpacity.isAcceptableOrUnknown(
+          data['chat_background_mask_opacity']!,
           _chatBackgroundMaskOpacityMeta,
-          chatBackgroundMaskOpacity.isAcceptableOrUnknown(
-              data['chat_background_mask_opacity']!,
-              _chatBackgroundMaskOpacityMeta));
+        ),
+      );
     }
     if (data.containsKey('chat_background_blur_sigma')) {
       context.handle(
+        _chatBackgroundBlurSigmaMeta,
+        chatBackgroundBlurSigma.isAcceptableOrUnknown(
+          data['chat_background_blur_sigma']!,
           _chatBackgroundBlurSigmaMeta,
-          chatBackgroundBlurSigma.isAcceptableOrUnknown(
-              data['chat_background_blur_sigma']!,
-              _chatBackgroundBlurSigmaMeta));
+        ),
+      );
     }
     if (data.containsKey('chat_background_framing')) {
       context.handle(
+        _chatBackgroundFramingMeta,
+        chatBackgroundFraming.isAcceptableOrUnknown(
+          data['chat_background_framing']!,
           _chatBackgroundFramingMeta,
-          chatBackgroundFraming.isAcceptableOrUnknown(
-              data['chat_background_framing']!, _chatBackgroundFramingMeta));
+        ),
+      );
     }
     if (data.containsKey('blurred_background')) {
       context.handle(
+        _blurredBackgroundMeta,
+        blurredBackground.isAcceptableOrUnknown(
+          data['blurred_background']!,
           _blurredBackgroundMeta,
-          blurredBackground.isAcceptableOrUnknown(
-              data['blurred_background']!, _blurredBackgroundMeta));
+        ),
+      );
     }
     if (data.containsKey('self_address')) {
       context.handle(
+        _selfAddressMeta,
+        selfAddress.isAcceptableOrUnknown(
+          data['self_address']!,
           _selfAddressMeta,
-          selfAddress.isAcceptableOrUnknown(
-              data['self_address']!, _selfAddressMeta));
+        ),
+      );
     }
     if (data.containsKey('address_user')) {
       context.handle(
+        _addressUserMeta,
+        addressUser.isAcceptableOrUnknown(
+          data['address_user']!,
           _addressUserMeta,
-          addressUser.isAcceptableOrUnknown(
-              data['address_user']!, _addressUserMeta));
+        ),
+      );
     }
     if (data.containsKey('voice_file')) {
-      context.handle(_voiceFileMeta,
-          voiceFile.isAcceptableOrUnknown(data['voice_file']!, _voiceFileMeta));
+      context.handle(
+        _voiceFileMeta,
+        voiceFile.isAcceptableOrUnknown(data['voice_file']!, _voiceFileMeta),
+      );
     }
     if (data.containsKey('persona_prompt')) {
       context.handle(
+        _personaPromptMeta,
+        personaPrompt.isAcceptableOrUnknown(
+          data['persona_prompt']!,
           _personaPromptMeta,
-          personaPrompt.isAcceptableOrUnknown(
-              data['persona_prompt']!, _personaPromptMeta));
+        ),
+      );
     }
     if (data.containsKey('default_provider')) {
       context.handle(
+        _defaultProviderMeta,
+        defaultProvider.isAcceptableOrUnknown(
+          data['default_provider']!,
           _defaultProviderMeta,
-          defaultProvider.isAcceptableOrUnknown(
-              data['default_provider']!, _defaultProviderMeta));
+        ),
+      );
     }
     if (data.containsKey('session_provider')) {
       context.handle(
+        _sessionProviderMeta,
+        sessionProvider.isAcceptableOrUnknown(
+          data['session_provider']!,
           _sessionProviderMeta,
-          sessionProvider.isAcceptableOrUnknown(
-              data['session_provider']!, _sessionProviderMeta));
+        ),
+      );
     }
     if (data.containsKey('is_pinned')) {
-      context.handle(_isPinnedMeta,
-          isPinned.isAcceptableOrUnknown(data['is_pinned']!, _isPinnedMeta));
+      context.handle(
+        _isPinnedMeta,
+        isPinned.isAcceptableOrUnknown(data['is_pinned']!, _isPinnedMeta),
+      );
     }
     if (data.containsKey('is_hidden')) {
-      context.handle(_isHiddenMeta,
-          isHidden.isAcceptableOrUnknown(data['is_hidden']!, _isHiddenMeta));
+      context.handle(
+        _isHiddenMeta,
+        isHidden.isAcceptableOrUnknown(data['is_hidden']!, _isHiddenMeta),
+      );
     }
     if (data.containsKey('is_favorite')) {
       context.handle(
-          _isFavoriteMeta,
-          isFavorite.isAcceptableOrUnknown(
-              data['is_favorite']!, _isFavoriteMeta));
+        _isFavoriteMeta,
+        isFavorite.isAcceptableOrUnknown(data['is_favorite']!, _isFavoriteMeta),
+      );
     }
     if (data.containsKey('is_muted')) {
-      context.handle(_isMutedMeta,
-          isMuted.isAcceptableOrUnknown(data['is_muted']!, _isMutedMeta));
+      context.handle(
+        _isMutedMeta,
+        isMuted.isAcceptableOrUnknown(data['is_muted']!, _isMutedMeta),
+      );
     }
     if (data.containsKey('notification_sound')) {
       context.handle(
+        _notificationSoundMeta,
+        notificationSound.isAcceptableOrUnknown(
+          data['notification_sound']!,
           _notificationSoundMeta,
-          notificationSound.isAcceptableOrUnknown(
-              data['notification_sound']!, _notificationSoundMeta));
+        ),
+      );
     }
     if (data.containsKey('enabled_plugins')) {
       context.handle(
+        _enabledPluginsMeta,
+        enabledPlugins.isAcceptableOrUnknown(
+          data['enabled_plugins']!,
           _enabledPluginsMeta,
-          enabledPlugins.isAcceptableOrUnknown(
-              data['enabled_plugins']!, _enabledPluginsMeta));
+        ),
+      );
     }
     if (data.containsKey('recipe_id')) {
-      context.handle(_recipeIdMeta,
-          recipeId.isAcceptableOrUnknown(data['recipe_id']!, _recipeIdMeta));
+      context.handle(
+        _recipeIdMeta,
+        recipeId.isAcceptableOrUnknown(data['recipe_id']!, _recipeIdMeta),
+      );
     }
     if (data.containsKey('thinking_levels')) {
       context.handle(
+        _thinkingLevelsMeta,
+        thinkingLevels.isAcceptableOrUnknown(
+          data['thinking_levels']!,
           _thinkingLevelsMeta,
-          thinkingLevels.isAcceptableOrUnknown(
-              data['thinking_levels']!, _thinkingLevelsMeta));
+        ),
+      );
     }
     if (data.containsKey('chat_display_style')) {
       context.handle(
+        _chatDisplayStyleMeta,
+        chatDisplayStyle.isAcceptableOrUnknown(
+          data['chat_display_style']!,
           _chatDisplayStyleMeta,
-          chatDisplayStyle.isAcceptableOrUnknown(
-              data['chat_display_style']!, _chatDisplayStyleMeta));
+        ),
+      );
     }
     if (data.containsKey('image_preview_scale')) {
       context.handle(
+        _imagePreviewScaleMeta,
+        imagePreviewScale.isAcceptableOrUnknown(
+          data['image_preview_scale']!,
           _imagePreviewScaleMeta,
-          imagePreviewScale.isAcceptableOrUnknown(
-              data['image_preview_scale']!, _imagePreviewScaleMeta));
+        ),
+      );
     }
     if (data.containsKey('expand_audio_text')) {
       context.handle(
+        _expandAudioTextMeta,
+        expandAudioText.isAcceptableOrUnknown(
+          data['expand_audio_text']!,
           _expandAudioTextMeta,
-          expandAudioText.isAcceptableOrUnknown(
-              data['expand_audio_text']!, _expandAudioTextMeta));
+        ),
+      );
     }
     if (data.containsKey('hide_user_avatar')) {
       context.handle(
+        _hideUserAvatarMeta,
+        hideUserAvatar.isAcceptableOrUnknown(
+          data['hide_user_avatar']!,
           _hideUserAvatarMeta,
-          hideUserAvatar.isAcceptableOrUnknown(
-              data['hide_user_avatar']!, _hideUserAvatarMeta));
+        ),
+      );
     }
     if (data.containsKey('chunk_enabled')) {
       context.handle(
+        _chunkEnabledMeta,
+        chunkEnabled.isAcceptableOrUnknown(
+          data['chunk_enabled']!,
           _chunkEnabledMeta,
-          chunkEnabled.isAcceptableOrUnknown(
-              data['chunk_enabled']!, _chunkEnabledMeta));
+        ),
+      );
     }
     if (data.containsKey('filter_punctuation')) {
       context.handle(
+        _filterPunctuationMeta,
+        filterPunctuation.isAcceptableOrUnknown(
+          data['filter_punctuation']!,
           _filterPunctuationMeta,
-          filterPunctuation.isAcceptableOrUnknown(
-              data['filter_punctuation']!, _filterPunctuationMeta));
+        ),
+      );
     }
     if (data.containsKey('chunk_punctuation_set_id')) {
       context.handle(
+        _chunkPunctuationSetIdMeta,
+        chunkPunctuationSetId.isAcceptableOrUnknown(
+          data['chunk_punctuation_set_id']!,
           _chunkPunctuationSetIdMeta,
-          chunkPunctuationSetId.isAcceptableOrUnknown(
-              data['chunk_punctuation_set_id']!, _chunkPunctuationSetIdMeta));
+        ),
+      );
     }
     if (data.containsKey('agent_mode')) {
-      context.handle(_agentModeMeta,
-          agentMode.isAcceptableOrUnknown(data['agent_mode']!, _agentModeMeta));
+      context.handle(
+        _agentModeMeta,
+        agentMode.isAcceptableOrUnknown(data['agent_mode']!, _agentModeMeta),
+      );
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('group_settings_json')) {
+      context.handle(
+        _groupSettingsJsonMeta,
+        groupSettingsJson.isAcceptableOrUnknown(
+          data['group_settings_json']!,
+          _groupSettingsJsonMeta,
+        ),
+      );
     }
     if (data.containsKey('last_message')) {
       context.handle(
+        _lastMessageMeta,
+        lastMessage.isAcceptableOrUnknown(
+          data['last_message']!,
           _lastMessageMeta,
-          lastMessage.isAcceptableOrUnknown(
-              data['last_message']!, _lastMessageMeta));
+        ),
+      );
     }
     if (data.containsKey('last_message_time')) {
       context.handle(
+        _lastMessageTimeMeta,
+        lastMessageTime.isAcceptableOrUnknown(
+          data['last_message_time']!,
           _lastMessageTimeMeta,
-          lastMessageTime.isAcceptableOrUnknown(
-              data['last_message_time']!, _lastMessageTimeMeta));
+        ),
+      );
     }
     if (data.containsKey('unread_count')) {
       context.handle(
+        _unreadCountMeta,
+        unreadCount.isAcceptableOrUnknown(
+          data['unread_count']!,
           _unreadCountMeta,
-          unreadCount.isAcceptableOrUnknown(
-              data['unread_count']!, _unreadCountMeta));
+        ),
+      );
     }
     if (data.containsKey('parent_conversation_id')) {
       context.handle(
+        _parentConversationIdMeta,
+        parentConversationId.isAcceptableOrUnknown(
+          data['parent_conversation_id']!,
           _parentConversationIdMeta,
-          parentConversationId.isAcceptableOrUnknown(
-              data['parent_conversation_id']!, _parentConversationIdMeta));
+        ),
+      );
     }
     if (data.containsKey('fork_from_message_id')) {
       context.handle(
+        _forkFromMessageIdMeta,
+        forkFromMessageId.isAcceptableOrUnknown(
+          data['fork_from_message_id']!,
           _forkFromMessageIdMeta,
-          forkFromMessageId.isAcceptableOrUnknown(
-              data['fork_from_message_id']!, _forkFromMessageIdMeta));
+        ),
+      );
     }
     if (data.containsKey('conflict_of')) {
       context.handle(
-          _conflictOfMeta,
-          conflictOf.isAcceptableOrUnknown(
-              data['conflict_of']!, _conflictOfMeta));
+        _conflictOfMeta,
+        conflictOf.isAcceptableOrUnknown(data['conflict_of']!, _conflictOfMeta),
+      );
     }
     if (data.containsKey('context_start_message_id')) {
       context.handle(
+        _contextStartMessageIdMeta,
+        contextStartMessageId.isAcceptableOrUnknown(
+          data['context_start_message_id']!,
           _contextStartMessageIdMeta,
-          contextStartMessageId.isAcceptableOrUnknown(
-              data['context_start_message_id']!, _contextStartMessageIdMeta));
+        ),
+      );
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(_deletedAtMeta,
-          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
     }
     if (data.containsKey('purge_at')) {
-      context.handle(_purgeAtMeta,
-          purgeAt.isAcceptableOrUnknown(data['purge_at']!, _purgeAtMeta));
+      context.handle(
+        _purgeAtMeta,
+        purgeAt.isAcceptableOrUnknown(data['purge_at']!, _purgeAtMeta),
+      );
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta,
-          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
@@ -609,98 +970,186 @@ class $ConversationsTable extends Conversations
   Conversation map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Conversation(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      title: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}title'])!,
-      displayName: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}display_name'])!,
-      avatarUrl: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}avatar_url']),
-      characterImage: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}character_image']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      avatarUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_url'],
+      ),
+      characterImage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}character_image'],
+      ),
       chatBackgroundImage: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}chat_background_image']),
+        DriftSqlType.string,
+        data['${effectivePrefix}chat_background_image'],
+      ),
       chatBackgroundMaskOpacity: attachedDatabase.typeMapping.read(
-          DriftSqlType.double,
-          data['${effectivePrefix}chat_background_mask_opacity']),
+        DriftSqlType.double,
+        data['${effectivePrefix}chat_background_mask_opacity'],
+      ),
       chatBackgroundBlurSigma: attachedDatabase.typeMapping.read(
-          DriftSqlType.double,
-          data['${effectivePrefix}chat_background_blur_sigma']),
+        DriftSqlType.double,
+        data['${effectivePrefix}chat_background_blur_sigma'],
+      ),
       chatBackgroundFraming: attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}chat_background_framing']),
+        DriftSqlType.string,
+        data['${effectivePrefix}chat_background_framing'],
+      ),
       blurredBackground: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}blurred_background']),
-      selfAddress: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}self_address']),
-      addressUser: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}address_user']),
-      voiceFile: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}voice_file']),
-      personaPrompt: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}persona_prompt'])!,
+        DriftSqlType.string,
+        data['${effectivePrefix}blurred_background'],
+      ),
+      selfAddress: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}self_address'],
+      ),
+      addressUser: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}address_user'],
+      ),
+      voiceFile: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}voice_file'],
+      ),
+      personaPrompt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}persona_prompt'],
+      )!,
       defaultProvider: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}default_provider']),
+        DriftSqlType.string,
+        data['${effectivePrefix}default_provider'],
+      ),
       sessionProvider: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}session_provider']),
-      isPinned: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}is_pinned'])!,
-      isHidden: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}is_hidden'])!,
-      isFavorite: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}is_favorite'])!,
-      isMuted: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}is_muted'])!,
+        DriftSqlType.string,
+        data['${effectivePrefix}session_provider'],
+      ),
+      isPinned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_pinned'],
+      )!,
+      isHidden: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_hidden'],
+      )!,
+      isFavorite: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_favorite'],
+      )!,
+      isMuted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_muted'],
+      )!,
       notificationSound: attachedDatabase.typeMapping.read(
-          DriftSqlType.bool, data['${effectivePrefix}notification_sound'])!,
-      enabledPlugins: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}enabled_plugins']),
-      recipeId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}recipe_id']),
-      thinkingLevels: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}thinking_levels']),
+        DriftSqlType.bool,
+        data['${effectivePrefix}notification_sound'],
+      )!,
+      enabledPlugins: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}enabled_plugins'],
+      ),
+      recipeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recipe_id'],
+      ),
+      thinkingLevels: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}thinking_levels'],
+      ),
       chatDisplayStyle: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}chat_display_style']),
+        DriftSqlType.string,
+        data['${effectivePrefix}chat_display_style'],
+      ),
       imagePreviewScale: attachedDatabase.typeMapping.read(
-          DriftSqlType.double, data['${effectivePrefix}image_preview_scale']),
-      expandAudioText: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}expand_audio_text']),
-      hideUserAvatar: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}hide_user_avatar']),
-      chunkEnabled: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}chunk_enabled']),
+        DriftSqlType.double,
+        data['${effectivePrefix}image_preview_scale'],
+      ),
+      expandAudioText: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}expand_audio_text'],
+      ),
+      hideUserAvatar: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hide_user_avatar'],
+      ),
+      chunkEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}chunk_enabled'],
+      ),
       filterPunctuation: attachedDatabase.typeMapping.read(
-          DriftSqlType.bool, data['${effectivePrefix}filter_punctuation']),
+        DriftSqlType.bool,
+        data['${effectivePrefix}filter_punctuation'],
+      ),
       chunkPunctuationSetId: attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}chunk_punctuation_set_id']),
-      agentMode: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}agent_mode']),
-      lastMessage: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}last_message']),
-      lastMessageTime: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}last_message_time']),
-      unreadCount: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}unread_count'])!,
+        DriftSqlType.string,
+        data['${effectivePrefix}chunk_punctuation_set_id'],
+      ),
+      agentMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}agent_mode'],
+      ),
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      groupSettingsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_settings_json'],
+      ),
+      lastMessage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_message'],
+      ),
+      lastMessageTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_message_time'],
+      ),
+      unreadCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unread_count'],
+      )!,
       parentConversationId: attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}parent_conversation_id']),
+        DriftSqlType.string,
+        data['${effectivePrefix}parent_conversation_id'],
+      ),
       forkFromMessageId: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}fork_from_message_id']),
-      conflictOf: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}conflict_of']),
+        DriftSqlType.string,
+        data['${effectivePrefix}fork_from_message_id'],
+      ),
+      conflictOf: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_of'],
+      ),
       contextStartMessageId: attachedDatabase.typeMapping.read(
-          DriftSqlType.string,
-          data['${effectivePrefix}context_start_message_id']),
-      deletedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}deleted_at']),
-      purgeAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}purge_at']),
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
-      updatedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
+        DriftSqlType.string,
+        data['${effectivePrefix}context_start_message_id'],
+      ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      purgeAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}purge_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -743,6 +1192,8 @@ class Conversation extends DataClass implements Insertable<Conversation> {
   final bool? filterPunctuation;
   final String? chunkPunctuationSetId;
   final String? agentMode;
+  final String kind;
+  final String? groupSettingsJson;
   final String? lastMessage;
   final int? lastMessageTime;
   final int unreadCount;
@@ -754,50 +1205,53 @@ class Conversation extends DataClass implements Insertable<Conversation> {
   final int? purgeAt;
   final int createdAt;
   final int updatedAt;
-  const Conversation(
-      {required this.id,
-      required this.title,
-      required this.displayName,
-      this.avatarUrl,
-      this.characterImage,
-      this.chatBackgroundImage,
-      this.chatBackgroundMaskOpacity,
-      this.chatBackgroundBlurSigma,
-      this.chatBackgroundFraming,
-      this.blurredBackground,
-      this.selfAddress,
-      this.addressUser,
-      this.voiceFile,
-      required this.personaPrompt,
-      this.defaultProvider,
-      this.sessionProvider,
-      required this.isPinned,
-      required this.isHidden,
-      required this.isFavorite,
-      required this.isMuted,
-      required this.notificationSound,
-      this.enabledPlugins,
-      this.recipeId,
-      this.thinkingLevels,
-      this.chatDisplayStyle,
-      this.imagePreviewScale,
-      this.expandAudioText,
-      this.hideUserAvatar,
-      this.chunkEnabled,
-      this.filterPunctuation,
-      this.chunkPunctuationSetId,
-      this.agentMode,
-      this.lastMessage,
-      this.lastMessageTime,
-      required this.unreadCount,
-      this.parentConversationId,
-      this.forkFromMessageId,
-      this.conflictOf,
-      this.contextStartMessageId,
-      this.deletedAt,
-      this.purgeAt,
-      required this.createdAt,
-      required this.updatedAt});
+  const Conversation({
+    required this.id,
+    required this.title,
+    required this.displayName,
+    this.avatarUrl,
+    this.characterImage,
+    this.chatBackgroundImage,
+    this.chatBackgroundMaskOpacity,
+    this.chatBackgroundBlurSigma,
+    this.chatBackgroundFraming,
+    this.blurredBackground,
+    this.selfAddress,
+    this.addressUser,
+    this.voiceFile,
+    required this.personaPrompt,
+    this.defaultProvider,
+    this.sessionProvider,
+    required this.isPinned,
+    required this.isHidden,
+    required this.isFavorite,
+    required this.isMuted,
+    required this.notificationSound,
+    this.enabledPlugins,
+    this.recipeId,
+    this.thinkingLevels,
+    this.chatDisplayStyle,
+    this.imagePreviewScale,
+    this.expandAudioText,
+    this.hideUserAvatar,
+    this.chunkEnabled,
+    this.filterPunctuation,
+    this.chunkPunctuationSetId,
+    this.agentMode,
+    required this.kind,
+    this.groupSettingsJson,
+    this.lastMessage,
+    this.lastMessageTime,
+    required this.unreadCount,
+    this.parentConversationId,
+    this.forkFromMessageId,
+    this.conflictOf,
+    this.contextStartMessageId,
+    this.deletedAt,
+    this.purgeAt,
+    required this.createdAt,
+    required this.updatedAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -814,12 +1268,14 @@ class Conversation extends DataClass implements Insertable<Conversation> {
       map['chat_background_image'] = Variable<String>(chatBackgroundImage);
     }
     if (!nullToAbsent || chatBackgroundMaskOpacity != null) {
-      map['chat_background_mask_opacity'] =
-          Variable<double>(chatBackgroundMaskOpacity);
+      map['chat_background_mask_opacity'] = Variable<double>(
+        chatBackgroundMaskOpacity,
+      );
     }
     if (!nullToAbsent || chatBackgroundBlurSigma != null) {
-      map['chat_background_blur_sigma'] =
-          Variable<double>(chatBackgroundBlurSigma);
+      map['chat_background_blur_sigma'] = Variable<double>(
+        chatBackgroundBlurSigma,
+      );
     }
     if (!nullToAbsent || chatBackgroundFraming != null) {
       map['chat_background_framing'] = Variable<String>(chatBackgroundFraming);
@@ -881,6 +1337,10 @@ class Conversation extends DataClass implements Insertable<Conversation> {
     if (!nullToAbsent || agentMode != null) {
       map['agent_mode'] = Variable<String>(agentMode);
     }
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || groupSettingsJson != null) {
+      map['group_settings_json'] = Variable<String>(groupSettingsJson);
+    }
     if (!nullToAbsent || lastMessage != null) {
       map['last_message'] = Variable<String>(lastMessage);
     }
@@ -927,8 +1387,8 @@ class Conversation extends DataClass implements Insertable<Conversation> {
           : Value(chatBackgroundImage),
       chatBackgroundMaskOpacity:
           chatBackgroundMaskOpacity == null && nullToAbsent
-              ? const Value.absent()
-              : Value(chatBackgroundMaskOpacity),
+          ? const Value.absent()
+          : Value(chatBackgroundMaskOpacity),
       chatBackgroundBlurSigma: chatBackgroundBlurSigma == null && nullToAbsent
           ? const Value.absent()
           : Value(chatBackgroundBlurSigma),
@@ -992,6 +1452,10 @@ class Conversation extends DataClass implements Insertable<Conversation> {
       agentMode: agentMode == null && nullToAbsent
           ? const Value.absent()
           : Value(agentMode),
+      kind: Value(kind),
+      groupSettingsJson: groupSettingsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(groupSettingsJson),
       lastMessage: lastMessage == null && nullToAbsent
           ? const Value.absent()
           : Value(lastMessage),
@@ -1022,8 +1486,10 @@ class Conversation extends DataClass implements Insertable<Conversation> {
     );
   }
 
-  factory Conversation.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory Conversation.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Conversation(
       id: serializer.fromJson<String>(json['id']),
@@ -1031,16 +1497,21 @@ class Conversation extends DataClass implements Insertable<Conversation> {
       displayName: serializer.fromJson<String>(json['displayName']),
       avatarUrl: serializer.fromJson<String?>(json['avatarUrl']),
       characterImage: serializer.fromJson<String?>(json['characterImage']),
-      chatBackgroundImage:
-          serializer.fromJson<String?>(json['chatBackgroundImage']),
-      chatBackgroundMaskOpacity:
-          serializer.fromJson<double?>(json['chatBackgroundMaskOpacity']),
-      chatBackgroundBlurSigma:
-          serializer.fromJson<double?>(json['chatBackgroundBlurSigma']),
-      chatBackgroundFraming:
-          serializer.fromJson<String?>(json['chatBackgroundFraming']),
-      blurredBackground:
-          serializer.fromJson<String?>(json['blurredBackground']),
+      chatBackgroundImage: serializer.fromJson<String?>(
+        json['chatBackgroundImage'],
+      ),
+      chatBackgroundMaskOpacity: serializer.fromJson<double?>(
+        json['chatBackgroundMaskOpacity'],
+      ),
+      chatBackgroundBlurSigma: serializer.fromJson<double?>(
+        json['chatBackgroundBlurSigma'],
+      ),
+      chatBackgroundFraming: serializer.fromJson<String?>(
+        json['chatBackgroundFraming'],
+      ),
+      blurredBackground: serializer.fromJson<String?>(
+        json['blurredBackground'],
+      ),
       selfAddress: serializer.fromJson<String?>(json['selfAddress']),
       addressUser: serializer.fromJson<String?>(json['addressUser']),
       voiceFile: serializer.fromJson<String?>(json['voiceFile']),
@@ -1056,25 +1527,34 @@ class Conversation extends DataClass implements Insertable<Conversation> {
       recipeId: serializer.fromJson<String?>(json['recipeId']),
       thinkingLevels: serializer.fromJson<String?>(json['thinkingLevels']),
       chatDisplayStyle: serializer.fromJson<String?>(json['chatDisplayStyle']),
-      imagePreviewScale:
-          serializer.fromJson<double?>(json['imagePreviewScale']),
+      imagePreviewScale: serializer.fromJson<double?>(
+        json['imagePreviewScale'],
+      ),
       expandAudioText: serializer.fromJson<bool?>(json['expandAudioText']),
       hideUserAvatar: serializer.fromJson<bool?>(json['hideUserAvatar']),
       chunkEnabled: serializer.fromJson<bool?>(json['chunkEnabled']),
       filterPunctuation: serializer.fromJson<bool?>(json['filterPunctuation']),
-      chunkPunctuationSetId:
-          serializer.fromJson<String?>(json['chunkPunctuationSetId']),
+      chunkPunctuationSetId: serializer.fromJson<String?>(
+        json['chunkPunctuationSetId'],
+      ),
       agentMode: serializer.fromJson<String?>(json['agentMode']),
+      kind: serializer.fromJson<String>(json['kind']),
+      groupSettingsJson: serializer.fromJson<String?>(
+        json['groupSettingsJson'],
+      ),
       lastMessage: serializer.fromJson<String?>(json['lastMessage']),
       lastMessageTime: serializer.fromJson<int?>(json['lastMessageTime']),
       unreadCount: serializer.fromJson<int>(json['unreadCount']),
-      parentConversationId:
-          serializer.fromJson<String?>(json['parentConversationId']),
-      forkFromMessageId:
-          serializer.fromJson<String?>(json['forkFromMessageId']),
+      parentConversationId: serializer.fromJson<String?>(
+        json['parentConversationId'],
+      ),
+      forkFromMessageId: serializer.fromJson<String?>(
+        json['forkFromMessageId'],
+      ),
       conflictOf: serializer.fromJson<String?>(json['conflictOf']),
-      contextStartMessageId:
-          serializer.fromJson<String?>(json['contextStartMessageId']),
+      contextStartMessageId: serializer.fromJson<String?>(
+        json['contextStartMessageId'],
+      ),
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
       purgeAt: serializer.fromJson<int?>(json['purgeAt']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
@@ -1091,12 +1571,15 @@ class Conversation extends DataClass implements Insertable<Conversation> {
       'avatarUrl': serializer.toJson<String?>(avatarUrl),
       'characterImage': serializer.toJson<String?>(characterImage),
       'chatBackgroundImage': serializer.toJson<String?>(chatBackgroundImage),
-      'chatBackgroundMaskOpacity':
-          serializer.toJson<double?>(chatBackgroundMaskOpacity),
-      'chatBackgroundBlurSigma':
-          serializer.toJson<double?>(chatBackgroundBlurSigma),
-      'chatBackgroundFraming':
-          serializer.toJson<String?>(chatBackgroundFraming),
+      'chatBackgroundMaskOpacity': serializer.toJson<double?>(
+        chatBackgroundMaskOpacity,
+      ),
+      'chatBackgroundBlurSigma': serializer.toJson<double?>(
+        chatBackgroundBlurSigma,
+      ),
+      'chatBackgroundFraming': serializer.toJson<String?>(
+        chatBackgroundFraming,
+      ),
       'blurredBackground': serializer.toJson<String?>(blurredBackground),
       'selfAddress': serializer.toJson<String?>(selfAddress),
       'addressUser': serializer.toJson<String?>(addressUser),
@@ -1118,17 +1601,21 @@ class Conversation extends DataClass implements Insertable<Conversation> {
       'hideUserAvatar': serializer.toJson<bool?>(hideUserAvatar),
       'chunkEnabled': serializer.toJson<bool?>(chunkEnabled),
       'filterPunctuation': serializer.toJson<bool?>(filterPunctuation),
-      'chunkPunctuationSetId':
-          serializer.toJson<String?>(chunkPunctuationSetId),
+      'chunkPunctuationSetId': serializer.toJson<String?>(
+        chunkPunctuationSetId,
+      ),
       'agentMode': serializer.toJson<String?>(agentMode),
+      'kind': serializer.toJson<String>(kind),
+      'groupSettingsJson': serializer.toJson<String?>(groupSettingsJson),
       'lastMessage': serializer.toJson<String?>(lastMessage),
       'lastMessageTime': serializer.toJson<int?>(lastMessageTime),
       'unreadCount': serializer.toJson<int>(unreadCount),
       'parentConversationId': serializer.toJson<String?>(parentConversationId),
       'forkFromMessageId': serializer.toJson<String?>(forkFromMessageId),
       'conflictOf': serializer.toJson<String?>(conflictOf),
-      'contextStartMessageId':
-          serializer.toJson<String?>(contextStartMessageId),
+      'contextStartMessageId': serializer.toJson<String?>(
+        contextStartMessageId,
+      ),
       'deletedAt': serializer.toJson<int?>(deletedAt),
       'purgeAt': serializer.toJson<int?>(purgeAt),
       'createdAt': serializer.toJson<int>(createdAt),
@@ -1136,138 +1623,148 @@ class Conversation extends DataClass implements Insertable<Conversation> {
     };
   }
 
-  Conversation copyWith(
-          {String? id,
-          String? title,
-          String? displayName,
-          Value<String?> avatarUrl = const Value.absent(),
-          Value<String?> characterImage = const Value.absent(),
-          Value<String?> chatBackgroundImage = const Value.absent(),
-          Value<double?> chatBackgroundMaskOpacity = const Value.absent(),
-          Value<double?> chatBackgroundBlurSigma = const Value.absent(),
-          Value<String?> chatBackgroundFraming = const Value.absent(),
-          Value<String?> blurredBackground = const Value.absent(),
-          Value<String?> selfAddress = const Value.absent(),
-          Value<String?> addressUser = const Value.absent(),
-          Value<String?> voiceFile = const Value.absent(),
-          String? personaPrompt,
-          Value<String?> defaultProvider = const Value.absent(),
-          Value<String?> sessionProvider = const Value.absent(),
-          bool? isPinned,
-          bool? isHidden,
-          bool? isFavorite,
-          bool? isMuted,
-          bool? notificationSound,
-          Value<String?> enabledPlugins = const Value.absent(),
-          Value<String?> recipeId = const Value.absent(),
-          Value<String?> thinkingLevels = const Value.absent(),
-          Value<String?> chatDisplayStyle = const Value.absent(),
-          Value<double?> imagePreviewScale = const Value.absent(),
-          Value<bool?> expandAudioText = const Value.absent(),
-          Value<bool?> hideUserAvatar = const Value.absent(),
-          Value<bool?> chunkEnabled = const Value.absent(),
-          Value<bool?> filterPunctuation = const Value.absent(),
-          Value<String?> chunkPunctuationSetId = const Value.absent(),
-          Value<String?> agentMode = const Value.absent(),
-          Value<String?> lastMessage = const Value.absent(),
-          Value<int?> lastMessageTime = const Value.absent(),
-          int? unreadCount,
-          Value<String?> parentConversationId = const Value.absent(),
-          Value<String?> forkFromMessageId = const Value.absent(),
-          Value<String?> conflictOf = const Value.absent(),
-          Value<String?> contextStartMessageId = const Value.absent(),
-          Value<int?> deletedAt = const Value.absent(),
-          Value<int?> purgeAt = const Value.absent(),
-          int? createdAt,
-          int? updatedAt}) =>
-      Conversation(
-        id: id ?? this.id,
-        title: title ?? this.title,
-        displayName: displayName ?? this.displayName,
-        avatarUrl: avatarUrl.present ? avatarUrl.value : this.avatarUrl,
-        characterImage:
-            characterImage.present ? characterImage.value : this.characterImage,
-        chatBackgroundImage: chatBackgroundImage.present
-            ? chatBackgroundImage.value
-            : this.chatBackgroundImage,
-        chatBackgroundMaskOpacity: chatBackgroundMaskOpacity.present
-            ? chatBackgroundMaskOpacity.value
-            : this.chatBackgroundMaskOpacity,
-        chatBackgroundBlurSigma: chatBackgroundBlurSigma.present
-            ? chatBackgroundBlurSigma.value
-            : this.chatBackgroundBlurSigma,
-        chatBackgroundFraming: chatBackgroundFraming.present
-            ? chatBackgroundFraming.value
-            : this.chatBackgroundFraming,
-        blurredBackground: blurredBackground.present
-            ? blurredBackground.value
-            : this.blurredBackground,
-        selfAddress: selfAddress.present ? selfAddress.value : this.selfAddress,
-        addressUser: addressUser.present ? addressUser.value : this.addressUser,
-        voiceFile: voiceFile.present ? voiceFile.value : this.voiceFile,
-        personaPrompt: personaPrompt ?? this.personaPrompt,
-        defaultProvider: defaultProvider.present
-            ? defaultProvider.value
-            : this.defaultProvider,
-        sessionProvider: sessionProvider.present
-            ? sessionProvider.value
-            : this.sessionProvider,
-        isPinned: isPinned ?? this.isPinned,
-        isHidden: isHidden ?? this.isHidden,
-        isFavorite: isFavorite ?? this.isFavorite,
-        isMuted: isMuted ?? this.isMuted,
-        notificationSound: notificationSound ?? this.notificationSound,
-        enabledPlugins:
-            enabledPlugins.present ? enabledPlugins.value : this.enabledPlugins,
-        recipeId: recipeId.present ? recipeId.value : this.recipeId,
-        thinkingLevels:
-            thinkingLevels.present ? thinkingLevels.value : this.thinkingLevels,
-        chatDisplayStyle: chatDisplayStyle.present
-            ? chatDisplayStyle.value
-            : this.chatDisplayStyle,
-        imagePreviewScale: imagePreviewScale.present
-            ? imagePreviewScale.value
-            : this.imagePreviewScale,
-        expandAudioText: expandAudioText.present
-            ? expandAudioText.value
-            : this.expandAudioText,
-        hideUserAvatar:
-            hideUserAvatar.present ? hideUserAvatar.value : this.hideUserAvatar,
-        chunkEnabled:
-            chunkEnabled.present ? chunkEnabled.value : this.chunkEnabled,
-        filterPunctuation: filterPunctuation.present
-            ? filterPunctuation.value
-            : this.filterPunctuation,
-        chunkPunctuationSetId: chunkPunctuationSetId.present
-            ? chunkPunctuationSetId.value
-            : this.chunkPunctuationSetId,
-        agentMode: agentMode.present ? agentMode.value : this.agentMode,
-        lastMessage: lastMessage.present ? lastMessage.value : this.lastMessage,
-        lastMessageTime: lastMessageTime.present
-            ? lastMessageTime.value
-            : this.lastMessageTime,
-        unreadCount: unreadCount ?? this.unreadCount,
-        parentConversationId: parentConversationId.present
-            ? parentConversationId.value
-            : this.parentConversationId,
-        forkFromMessageId: forkFromMessageId.present
-            ? forkFromMessageId.value
-            : this.forkFromMessageId,
-        conflictOf: conflictOf.present ? conflictOf.value : this.conflictOf,
-        contextStartMessageId: contextStartMessageId.present
-            ? contextStartMessageId.value
-            : this.contextStartMessageId,
-        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-        purgeAt: purgeAt.present ? purgeAt.value : this.purgeAt,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  Conversation copyWith({
+    String? id,
+    String? title,
+    String? displayName,
+    Value<String?> avatarUrl = const Value.absent(),
+    Value<String?> characterImage = const Value.absent(),
+    Value<String?> chatBackgroundImage = const Value.absent(),
+    Value<double?> chatBackgroundMaskOpacity = const Value.absent(),
+    Value<double?> chatBackgroundBlurSigma = const Value.absent(),
+    Value<String?> chatBackgroundFraming = const Value.absent(),
+    Value<String?> blurredBackground = const Value.absent(),
+    Value<String?> selfAddress = const Value.absent(),
+    Value<String?> addressUser = const Value.absent(),
+    Value<String?> voiceFile = const Value.absent(),
+    String? personaPrompt,
+    Value<String?> defaultProvider = const Value.absent(),
+    Value<String?> sessionProvider = const Value.absent(),
+    bool? isPinned,
+    bool? isHidden,
+    bool? isFavorite,
+    bool? isMuted,
+    bool? notificationSound,
+    Value<String?> enabledPlugins = const Value.absent(),
+    Value<String?> recipeId = const Value.absent(),
+    Value<String?> thinkingLevels = const Value.absent(),
+    Value<String?> chatDisplayStyle = const Value.absent(),
+    Value<double?> imagePreviewScale = const Value.absent(),
+    Value<bool?> expandAudioText = const Value.absent(),
+    Value<bool?> hideUserAvatar = const Value.absent(),
+    Value<bool?> chunkEnabled = const Value.absent(),
+    Value<bool?> filterPunctuation = const Value.absent(),
+    Value<String?> chunkPunctuationSetId = const Value.absent(),
+    Value<String?> agentMode = const Value.absent(),
+    String? kind,
+    Value<String?> groupSettingsJson = const Value.absent(),
+    Value<String?> lastMessage = const Value.absent(),
+    Value<int?> lastMessageTime = const Value.absent(),
+    int? unreadCount,
+    Value<String?> parentConversationId = const Value.absent(),
+    Value<String?> forkFromMessageId = const Value.absent(),
+    Value<String?> conflictOf = const Value.absent(),
+    Value<String?> contextStartMessageId = const Value.absent(),
+    Value<int?> deletedAt = const Value.absent(),
+    Value<int?> purgeAt = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+  }) => Conversation(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    displayName: displayName ?? this.displayName,
+    avatarUrl: avatarUrl.present ? avatarUrl.value : this.avatarUrl,
+    characterImage: characterImage.present
+        ? characterImage.value
+        : this.characterImage,
+    chatBackgroundImage: chatBackgroundImage.present
+        ? chatBackgroundImage.value
+        : this.chatBackgroundImage,
+    chatBackgroundMaskOpacity: chatBackgroundMaskOpacity.present
+        ? chatBackgroundMaskOpacity.value
+        : this.chatBackgroundMaskOpacity,
+    chatBackgroundBlurSigma: chatBackgroundBlurSigma.present
+        ? chatBackgroundBlurSigma.value
+        : this.chatBackgroundBlurSigma,
+    chatBackgroundFraming: chatBackgroundFraming.present
+        ? chatBackgroundFraming.value
+        : this.chatBackgroundFraming,
+    blurredBackground: blurredBackground.present
+        ? blurredBackground.value
+        : this.blurredBackground,
+    selfAddress: selfAddress.present ? selfAddress.value : this.selfAddress,
+    addressUser: addressUser.present ? addressUser.value : this.addressUser,
+    voiceFile: voiceFile.present ? voiceFile.value : this.voiceFile,
+    personaPrompt: personaPrompt ?? this.personaPrompt,
+    defaultProvider: defaultProvider.present
+        ? defaultProvider.value
+        : this.defaultProvider,
+    sessionProvider: sessionProvider.present
+        ? sessionProvider.value
+        : this.sessionProvider,
+    isPinned: isPinned ?? this.isPinned,
+    isHidden: isHidden ?? this.isHidden,
+    isFavorite: isFavorite ?? this.isFavorite,
+    isMuted: isMuted ?? this.isMuted,
+    notificationSound: notificationSound ?? this.notificationSound,
+    enabledPlugins: enabledPlugins.present
+        ? enabledPlugins.value
+        : this.enabledPlugins,
+    recipeId: recipeId.present ? recipeId.value : this.recipeId,
+    thinkingLevels: thinkingLevels.present
+        ? thinkingLevels.value
+        : this.thinkingLevels,
+    chatDisplayStyle: chatDisplayStyle.present
+        ? chatDisplayStyle.value
+        : this.chatDisplayStyle,
+    imagePreviewScale: imagePreviewScale.present
+        ? imagePreviewScale.value
+        : this.imagePreviewScale,
+    expandAudioText: expandAudioText.present
+        ? expandAudioText.value
+        : this.expandAudioText,
+    hideUserAvatar: hideUserAvatar.present
+        ? hideUserAvatar.value
+        : this.hideUserAvatar,
+    chunkEnabled: chunkEnabled.present ? chunkEnabled.value : this.chunkEnabled,
+    filterPunctuation: filterPunctuation.present
+        ? filterPunctuation.value
+        : this.filterPunctuation,
+    chunkPunctuationSetId: chunkPunctuationSetId.present
+        ? chunkPunctuationSetId.value
+        : this.chunkPunctuationSetId,
+    agentMode: agentMode.present ? agentMode.value : this.agentMode,
+    kind: kind ?? this.kind,
+    groupSettingsJson: groupSettingsJson.present
+        ? groupSettingsJson.value
+        : this.groupSettingsJson,
+    lastMessage: lastMessage.present ? lastMessage.value : this.lastMessage,
+    lastMessageTime: lastMessageTime.present
+        ? lastMessageTime.value
+        : this.lastMessageTime,
+    unreadCount: unreadCount ?? this.unreadCount,
+    parentConversationId: parentConversationId.present
+        ? parentConversationId.value
+        : this.parentConversationId,
+    forkFromMessageId: forkFromMessageId.present
+        ? forkFromMessageId.value
+        : this.forkFromMessageId,
+    conflictOf: conflictOf.present ? conflictOf.value : this.conflictOf,
+    contextStartMessageId: contextStartMessageId.present
+        ? contextStartMessageId.value
+        : this.contextStartMessageId,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    purgeAt: purgeAt.present ? purgeAt.value : this.purgeAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
   Conversation copyWithCompanion(ConversationsCompanion data) {
     return Conversation(
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
-      displayName:
-          data.displayName.present ? data.displayName.value : this.displayName,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
       avatarUrl: data.avatarUrl.present ? data.avatarUrl.value : this.avatarUrl,
       characterImage: data.characterImage.present
           ? data.characterImage.value
@@ -1287,10 +1784,12 @@ class Conversation extends DataClass implements Insertable<Conversation> {
       blurredBackground: data.blurredBackground.present
           ? data.blurredBackground.value
           : this.blurredBackground,
-      selfAddress:
-          data.selfAddress.present ? data.selfAddress.value : this.selfAddress,
-      addressUser:
-          data.addressUser.present ? data.addressUser.value : this.addressUser,
+      selfAddress: data.selfAddress.present
+          ? data.selfAddress.value
+          : this.selfAddress,
+      addressUser: data.addressUser.present
+          ? data.addressUser.value
+          : this.addressUser,
       voiceFile: data.voiceFile.present ? data.voiceFile.value : this.voiceFile,
       personaPrompt: data.personaPrompt.present
           ? data.personaPrompt.value
@@ -1303,8 +1802,9 @@ class Conversation extends DataClass implements Insertable<Conversation> {
           : this.sessionProvider,
       isPinned: data.isPinned.present ? data.isPinned.value : this.isPinned,
       isHidden: data.isHidden.present ? data.isHidden.value : this.isHidden,
-      isFavorite:
-          data.isFavorite.present ? data.isFavorite.value : this.isFavorite,
+      isFavorite: data.isFavorite.present
+          ? data.isFavorite.value
+          : this.isFavorite,
       isMuted: data.isMuted.present ? data.isMuted.value : this.isMuted,
       notificationSound: data.notificationSound.present
           ? data.notificationSound.value
@@ -1338,21 +1838,28 @@ class Conversation extends DataClass implements Insertable<Conversation> {
           ? data.chunkPunctuationSetId.value
           : this.chunkPunctuationSetId,
       agentMode: data.agentMode.present ? data.agentMode.value : this.agentMode,
-      lastMessage:
-          data.lastMessage.present ? data.lastMessage.value : this.lastMessage,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      groupSettingsJson: data.groupSettingsJson.present
+          ? data.groupSettingsJson.value
+          : this.groupSettingsJson,
+      lastMessage: data.lastMessage.present
+          ? data.lastMessage.value
+          : this.lastMessage,
       lastMessageTime: data.lastMessageTime.present
           ? data.lastMessageTime.value
           : this.lastMessageTime,
-      unreadCount:
-          data.unreadCount.present ? data.unreadCount.value : this.unreadCount,
+      unreadCount: data.unreadCount.present
+          ? data.unreadCount.value
+          : this.unreadCount,
       parentConversationId: data.parentConversationId.present
           ? data.parentConversationId.value
           : this.parentConversationId,
       forkFromMessageId: data.forkFromMessageId.present
           ? data.forkFromMessageId.value
           : this.forkFromMessageId,
-      conflictOf:
-          data.conflictOf.present ? data.conflictOf.value : this.conflictOf,
+      conflictOf: data.conflictOf.present
+          ? data.conflictOf.value
+          : this.conflictOf,
       contextStartMessageId: data.contextStartMessageId.present
           ? data.contextStartMessageId.value
           : this.contextStartMessageId,
@@ -1398,6 +1905,8 @@ class Conversation extends DataClass implements Insertable<Conversation> {
           ..write('filterPunctuation: $filterPunctuation, ')
           ..write('chunkPunctuationSetId: $chunkPunctuationSetId, ')
           ..write('agentMode: $agentMode, ')
+          ..write('kind: $kind, ')
+          ..write('groupSettingsJson: $groupSettingsJson, ')
           ..write('lastMessage: $lastMessage, ')
           ..write('lastMessageTime: $lastMessageTime, ')
           ..write('unreadCount: $unreadCount, ')
@@ -1415,50 +1924,52 @@ class Conversation extends DataClass implements Insertable<Conversation> {
 
   @override
   int get hashCode => Object.hashAll([
-        id,
-        title,
-        displayName,
-        avatarUrl,
-        characterImage,
-        chatBackgroundImage,
-        chatBackgroundMaskOpacity,
-        chatBackgroundBlurSigma,
-        chatBackgroundFraming,
-        blurredBackground,
-        selfAddress,
-        addressUser,
-        voiceFile,
-        personaPrompt,
-        defaultProvider,
-        sessionProvider,
-        isPinned,
-        isHidden,
-        isFavorite,
-        isMuted,
-        notificationSound,
-        enabledPlugins,
-        recipeId,
-        thinkingLevels,
-        chatDisplayStyle,
-        imagePreviewScale,
-        expandAudioText,
-        hideUserAvatar,
-        chunkEnabled,
-        filterPunctuation,
-        chunkPunctuationSetId,
-        agentMode,
-        lastMessage,
-        lastMessageTime,
-        unreadCount,
-        parentConversationId,
-        forkFromMessageId,
-        conflictOf,
-        contextStartMessageId,
-        deletedAt,
-        purgeAt,
-        createdAt,
-        updatedAt
-      ]);
+    id,
+    title,
+    displayName,
+    avatarUrl,
+    characterImage,
+    chatBackgroundImage,
+    chatBackgroundMaskOpacity,
+    chatBackgroundBlurSigma,
+    chatBackgroundFraming,
+    blurredBackground,
+    selfAddress,
+    addressUser,
+    voiceFile,
+    personaPrompt,
+    defaultProvider,
+    sessionProvider,
+    isPinned,
+    isHidden,
+    isFavorite,
+    isMuted,
+    notificationSound,
+    enabledPlugins,
+    recipeId,
+    thinkingLevels,
+    chatDisplayStyle,
+    imagePreviewScale,
+    expandAudioText,
+    hideUserAvatar,
+    chunkEnabled,
+    filterPunctuation,
+    chunkPunctuationSetId,
+    agentMode,
+    kind,
+    groupSettingsJson,
+    lastMessage,
+    lastMessageTime,
+    unreadCount,
+    parentConversationId,
+    forkFromMessageId,
+    conflictOf,
+    contextStartMessageId,
+    deletedAt,
+    purgeAt,
+    createdAt,
+    updatedAt,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1495,6 +2006,8 @@ class Conversation extends DataClass implements Insertable<Conversation> {
           other.filterPunctuation == this.filterPunctuation &&
           other.chunkPunctuationSetId == this.chunkPunctuationSetId &&
           other.agentMode == this.agentMode &&
+          other.kind == this.kind &&
+          other.groupSettingsJson == this.groupSettingsJson &&
           other.lastMessage == this.lastMessage &&
           other.lastMessageTime == this.lastMessageTime &&
           other.unreadCount == this.unreadCount &&
@@ -1541,6 +2054,8 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
   final Value<bool?> filterPunctuation;
   final Value<String?> chunkPunctuationSetId;
   final Value<String?> agentMode;
+  final Value<String> kind;
+  final Value<String?> groupSettingsJson;
   final Value<String?> lastMessage;
   final Value<int?> lastMessageTime;
   final Value<int> unreadCount;
@@ -1586,6 +2101,8 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
     this.filterPunctuation = const Value.absent(),
     this.chunkPunctuationSetId = const Value.absent(),
     this.agentMode = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.groupSettingsJson = const Value.absent(),
     this.lastMessage = const Value.absent(),
     this.lastMessageTime = const Value.absent(),
     this.unreadCount = const Value.absent(),
@@ -1632,6 +2149,8 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
     this.filterPunctuation = const Value.absent(),
     this.chunkPunctuationSetId = const Value.absent(),
     this.agentMode = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.groupSettingsJson = const Value.absent(),
     this.lastMessage = const Value.absent(),
     this.lastMessageTime = const Value.absent(),
     this.unreadCount = const Value.absent(),
@@ -1644,11 +2163,11 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
     required int createdAt,
     required int updatedAt,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        title = Value(title),
-        displayName = Value(displayName),
-        createdAt = Value(createdAt),
-        updatedAt = Value(updatedAt);
+  }) : id = Value(id),
+       title = Value(title),
+       displayName = Value(displayName),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
   static Insertable<Conversation> custom({
     Expression<String>? id,
     Expression<String>? title,
@@ -1682,6 +2201,8 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
     Expression<bool>? filterPunctuation,
     Expression<String>? chunkPunctuationSetId,
     Expression<String>? agentMode,
+    Expression<String>? kind,
+    Expression<String>? groupSettingsJson,
     Expression<String>? lastMessage,
     Expression<int>? lastMessageTime,
     Expression<int>? unreadCount,
@@ -1733,6 +2254,8 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
       if (chunkPunctuationSetId != null)
         'chunk_punctuation_set_id': chunkPunctuationSetId,
       if (agentMode != null) 'agent_mode': agentMode,
+      if (kind != null) 'kind': kind,
+      if (groupSettingsJson != null) 'group_settings_json': groupSettingsJson,
       if (lastMessage != null) 'last_message': lastMessage,
       if (lastMessageTime != null) 'last_message_time': lastMessageTime,
       if (unreadCount != null) 'unread_count': unreadCount,
@@ -1750,51 +2273,54 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
     });
   }
 
-  ConversationsCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? title,
-      Value<String>? displayName,
-      Value<String?>? avatarUrl,
-      Value<String?>? characterImage,
-      Value<String?>? chatBackgroundImage,
-      Value<double?>? chatBackgroundMaskOpacity,
-      Value<double?>? chatBackgroundBlurSigma,
-      Value<String?>? chatBackgroundFraming,
-      Value<String?>? blurredBackground,
-      Value<String?>? selfAddress,
-      Value<String?>? addressUser,
-      Value<String?>? voiceFile,
-      Value<String>? personaPrompt,
-      Value<String?>? defaultProvider,
-      Value<String?>? sessionProvider,
-      Value<bool>? isPinned,
-      Value<bool>? isHidden,
-      Value<bool>? isFavorite,
-      Value<bool>? isMuted,
-      Value<bool>? notificationSound,
-      Value<String?>? enabledPlugins,
-      Value<String?>? recipeId,
-      Value<String?>? thinkingLevels,
-      Value<String?>? chatDisplayStyle,
-      Value<double?>? imagePreviewScale,
-      Value<bool?>? expandAudioText,
-      Value<bool?>? hideUserAvatar,
-      Value<bool?>? chunkEnabled,
-      Value<bool?>? filterPunctuation,
-      Value<String?>? chunkPunctuationSetId,
-      Value<String?>? agentMode,
-      Value<String?>? lastMessage,
-      Value<int?>? lastMessageTime,
-      Value<int>? unreadCount,
-      Value<String?>? parentConversationId,
-      Value<String?>? forkFromMessageId,
-      Value<String?>? conflictOf,
-      Value<String?>? contextStartMessageId,
-      Value<int?>? deletedAt,
-      Value<int?>? purgeAt,
-      Value<int>? createdAt,
-      Value<int>? updatedAt,
-      Value<int>? rowid}) {
+  ConversationsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String>? displayName,
+    Value<String?>? avatarUrl,
+    Value<String?>? characterImage,
+    Value<String?>? chatBackgroundImage,
+    Value<double?>? chatBackgroundMaskOpacity,
+    Value<double?>? chatBackgroundBlurSigma,
+    Value<String?>? chatBackgroundFraming,
+    Value<String?>? blurredBackground,
+    Value<String?>? selfAddress,
+    Value<String?>? addressUser,
+    Value<String?>? voiceFile,
+    Value<String>? personaPrompt,
+    Value<String?>? defaultProvider,
+    Value<String?>? sessionProvider,
+    Value<bool>? isPinned,
+    Value<bool>? isHidden,
+    Value<bool>? isFavorite,
+    Value<bool>? isMuted,
+    Value<bool>? notificationSound,
+    Value<String?>? enabledPlugins,
+    Value<String?>? recipeId,
+    Value<String?>? thinkingLevels,
+    Value<String?>? chatDisplayStyle,
+    Value<double?>? imagePreviewScale,
+    Value<bool?>? expandAudioText,
+    Value<bool?>? hideUserAvatar,
+    Value<bool?>? chunkEnabled,
+    Value<bool?>? filterPunctuation,
+    Value<String?>? chunkPunctuationSetId,
+    Value<String?>? agentMode,
+    Value<String>? kind,
+    Value<String?>? groupSettingsJson,
+    Value<String?>? lastMessage,
+    Value<int?>? lastMessageTime,
+    Value<int>? unreadCount,
+    Value<String?>? parentConversationId,
+    Value<String?>? forkFromMessageId,
+    Value<String?>? conflictOf,
+    Value<String?>? contextStartMessageId,
+    Value<int?>? deletedAt,
+    Value<int?>? purgeAt,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
     return ConversationsCompanion(
       id: id ?? this.id,
       title: title ?? this.title,
@@ -1832,6 +2358,8 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
       chunkPunctuationSetId:
           chunkPunctuationSetId ?? this.chunkPunctuationSetId,
       agentMode: agentMode ?? this.agentMode,
+      kind: kind ?? this.kind,
+      groupSettingsJson: groupSettingsJson ?? this.groupSettingsJson,
       lastMessage: lastMessage ?? this.lastMessage,
       lastMessageTime: lastMessageTime ?? this.lastMessageTime,
       unreadCount: unreadCount ?? this.unreadCount,
@@ -1867,20 +2395,24 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
       map['character_image'] = Variable<String>(characterImage.value);
     }
     if (chatBackgroundImage.present) {
-      map['chat_background_image'] =
-          Variable<String>(chatBackgroundImage.value);
+      map['chat_background_image'] = Variable<String>(
+        chatBackgroundImage.value,
+      );
     }
     if (chatBackgroundMaskOpacity.present) {
-      map['chat_background_mask_opacity'] =
-          Variable<double>(chatBackgroundMaskOpacity.value);
+      map['chat_background_mask_opacity'] = Variable<double>(
+        chatBackgroundMaskOpacity.value,
+      );
     }
     if (chatBackgroundBlurSigma.present) {
-      map['chat_background_blur_sigma'] =
-          Variable<double>(chatBackgroundBlurSigma.value);
+      map['chat_background_blur_sigma'] = Variable<double>(
+        chatBackgroundBlurSigma.value,
+      );
     }
     if (chatBackgroundFraming.present) {
-      map['chat_background_framing'] =
-          Variable<String>(chatBackgroundFraming.value);
+      map['chat_background_framing'] = Variable<String>(
+        chatBackgroundFraming.value,
+      );
     }
     if (blurredBackground.present) {
       map['blurred_background'] = Variable<String>(blurredBackground.value);
@@ -1946,11 +2478,18 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
       map['filter_punctuation'] = Variable<bool>(filterPunctuation.value);
     }
     if (chunkPunctuationSetId.present) {
-      map['chunk_punctuation_set_id'] =
-          Variable<String>(chunkPunctuationSetId.value);
+      map['chunk_punctuation_set_id'] = Variable<String>(
+        chunkPunctuationSetId.value,
+      );
     }
     if (agentMode.present) {
       map['agent_mode'] = Variable<String>(agentMode.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (groupSettingsJson.present) {
+      map['group_settings_json'] = Variable<String>(groupSettingsJson.value);
     }
     if (lastMessage.present) {
       map['last_message'] = Variable<String>(lastMessage.value);
@@ -1962,8 +2501,9 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
       map['unread_count'] = Variable<int>(unreadCount.value);
     }
     if (parentConversationId.present) {
-      map['parent_conversation_id'] =
-          Variable<String>(parentConversationId.value);
+      map['parent_conversation_id'] = Variable<String>(
+        parentConversationId.value,
+      );
     }
     if (forkFromMessageId.present) {
       map['fork_from_message_id'] = Variable<String>(forkFromMessageId.value);
@@ -1972,8 +2512,9 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
       map['conflict_of'] = Variable<String>(conflictOf.value);
     }
     if (contextStartMessageId.present) {
-      map['context_start_message_id'] =
-          Variable<String>(contextStartMessageId.value);
+      map['context_start_message_id'] = Variable<String>(
+        contextStartMessageId.value,
+      );
     }
     if (deletedAt.present) {
       map['deleted_at'] = Variable<int>(deletedAt.value);
@@ -2028,6 +2569,8 @@ class ConversationsCompanion extends UpdateCompanion<Conversation> {
           ..write('filterPunctuation: $filterPunctuation, ')
           ..write('chunkPunctuationSetId: $chunkPunctuationSetId, ')
           ..write('agentMode: $agentMode, ')
+          ..write('kind: $kind, ')
+          ..write('groupSettingsJson: $groupSettingsJson, ')
           ..write('lastMessage: $lastMessage, ')
           ..write('lastMessageTime: $lastMessageTime, ')
           ..write('unreadCount: $unreadCount, ')
@@ -2053,118 +2596,198 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, Message> {
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _conversationIdMeta =
-      const VerificationMeta('conversationId');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _conversationIdMeta = const VerificationMeta(
+    'conversationId',
+  );
   @override
   late final GeneratedColumn<String> conversationId = GeneratedColumn<String>(
-      'conversation_id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: true,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('REFERENCES conversations (id)'));
+    'conversation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES conversations (id)',
+    ),
+  );
   static const VerificationMeta _roleMeta = const VerificationMeta('role');
   @override
   late final GeneratedColumn<String> role = GeneratedColumn<String>(
-      'role', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _contentMeta =
-      const VerificationMeta('content');
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
   @override
   late final GeneratedColumn<String> content = GeneratedColumn<String>(
-      'content', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
-      'status', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('sent'));
-  static const VerificationMeta _summarizedMeta =
-      const VerificationMeta('summarized');
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('sent'),
+  );
+  static const VerificationMeta _summarizedMeta = const VerificationMeta(
+    'summarized',
+  );
   @override
   late final GeneratedColumn<bool> summarized = GeneratedColumn<bool>(
-      'summarized', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("summarized" IN (0, 1))'),
-      defaultValue: const Constant(false));
-  static const VerificationMeta _summarizedAtMeta =
-      const VerificationMeta('summarizedAt');
+    'summarized',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("summarized" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _summarizedAtMeta = const VerificationMeta(
+    'summarizedAt',
+  );
   @override
   late final GeneratedColumn<int> summarizedAt = GeneratedColumn<int>(
-      'summarized_at', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _replacedByMeta =
-      const VerificationMeta('replacedBy');
+    'summarized_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _replacedByMeta = const VerificationMeta(
+    'replacedBy',
+  );
   @override
   late final GeneratedColumn<String> replacedBy = GeneratedColumn<String>(
-      'replaced_by', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _sourceMessageIdMeta =
-      const VerificationMeta('sourceMessageId');
+    'replaced_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceMessageIdMeta = const VerificationMeta(
+    'sourceMessageId',
+  );
   @override
   late final GeneratedColumn<String> sourceMessageId = GeneratedColumn<String>(
-      'source_message_id', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _rawPayloadMeta =
-      const VerificationMeta('rawPayload');
+    'source_message_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rawPayloadMeta = const VerificationMeta(
+    'rawPayload',
+  );
   @override
   late final GeneratedColumn<String> rawPayload = GeneratedColumn<String>(
-      'raw_payload', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _conflictOfMeta =
-      const VerificationMeta('conflictOf');
+    'raw_payload',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _senderIdMeta = const VerificationMeta(
+    'senderId',
+  );
+  @override
+  late final GeneratedColumn<String> senderId = GeneratedColumn<String>(
+    'sender_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _conflictOfMeta = const VerificationMeta(
+    'conflictOf',
+  );
   @override
   late final GeneratedColumn<String> conflictOf = GeneratedColumn<String>(
-      'conflict_of', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _deletedAtMeta =
-      const VerificationMeta('deletedAt');
+    'conflict_of',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
   @override
   late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
-      'deleted_at', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _purgeAtMeta =
-      const VerificationMeta('purgeAt');
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _purgeAtMeta = const VerificationMeta(
+    'purgeAt',
+  );
   @override
   late final GeneratedColumn<int> purgeAt = GeneratedColumn<int>(
-      'purge_at', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'purge_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        conversationId,
-        role,
-        content,
-        status,
-        summarized,
-        summarizedAt,
-        replacedBy,
-        sourceMessageId,
-        rawPayload,
-        conflictOf,
-        deletedAt,
-        purgeAt,
-        createdAt
-      ];
+    id,
+    conversationId,
+    role,
+    content,
+    status,
+    summarized,
+    summarizedAt,
+    replacedBy,
+    sourceMessageId,
+    rawPayload,
+    senderId,
+    conflictOf,
+    deletedAt,
+    purgeAt,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'messages';
   @override
-  VerificationContext validateIntegrity(Insertable<Message> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<Message> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -2174,75 +2797,102 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, Message> {
     }
     if (data.containsKey('conversation_id')) {
       context.handle(
+        _conversationIdMeta,
+        conversationId.isAcceptableOrUnknown(
+          data['conversation_id']!,
           _conversationIdMeta,
-          conversationId.isAcceptableOrUnknown(
-              data['conversation_id']!, _conversationIdMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_conversationIdMeta);
     }
     if (data.containsKey('role')) {
       context.handle(
-          _roleMeta, role.isAcceptableOrUnknown(data['role']!, _roleMeta));
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
     } else if (isInserting) {
       context.missing(_roleMeta);
     }
     if (data.containsKey('content')) {
-      context.handle(_contentMeta,
-          content.isAcceptableOrUnknown(data['content']!, _contentMeta));
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
     } else if (isInserting) {
       context.missing(_contentMeta);
     }
     if (data.containsKey('status')) {
-      context.handle(_statusMeta,
-          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
     }
     if (data.containsKey('summarized')) {
       context.handle(
-          _summarizedMeta,
-          summarized.isAcceptableOrUnknown(
-              data['summarized']!, _summarizedMeta));
+        _summarizedMeta,
+        summarized.isAcceptableOrUnknown(data['summarized']!, _summarizedMeta),
+      );
     }
     if (data.containsKey('summarized_at')) {
       context.handle(
+        _summarizedAtMeta,
+        summarizedAt.isAcceptableOrUnknown(
+          data['summarized_at']!,
           _summarizedAtMeta,
-          summarizedAt.isAcceptableOrUnknown(
-              data['summarized_at']!, _summarizedAtMeta));
+        ),
+      );
     }
     if (data.containsKey('replaced_by')) {
       context.handle(
-          _replacedByMeta,
-          replacedBy.isAcceptableOrUnknown(
-              data['replaced_by']!, _replacedByMeta));
+        _replacedByMeta,
+        replacedBy.isAcceptableOrUnknown(data['replaced_by']!, _replacedByMeta),
+      );
     }
     if (data.containsKey('source_message_id')) {
       context.handle(
+        _sourceMessageIdMeta,
+        sourceMessageId.isAcceptableOrUnknown(
+          data['source_message_id']!,
           _sourceMessageIdMeta,
-          sourceMessageId.isAcceptableOrUnknown(
-              data['source_message_id']!, _sourceMessageIdMeta));
+        ),
+      );
     }
     if (data.containsKey('raw_payload')) {
       context.handle(
-          _rawPayloadMeta,
-          rawPayload.isAcceptableOrUnknown(
-              data['raw_payload']!, _rawPayloadMeta));
+        _rawPayloadMeta,
+        rawPayload.isAcceptableOrUnknown(data['raw_payload']!, _rawPayloadMeta),
+      );
+    }
+    if (data.containsKey('sender_id')) {
+      context.handle(
+        _senderIdMeta,
+        senderId.isAcceptableOrUnknown(data['sender_id']!, _senderIdMeta),
+      );
     }
     if (data.containsKey('conflict_of')) {
       context.handle(
-          _conflictOfMeta,
-          conflictOf.isAcceptableOrUnknown(
-              data['conflict_of']!, _conflictOfMeta));
+        _conflictOfMeta,
+        conflictOf.isAcceptableOrUnknown(data['conflict_of']!, _conflictOfMeta),
+      );
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(_deletedAtMeta,
-          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
     }
     if (data.containsKey('purge_at')) {
-      context.handle(_purgeAtMeta,
-          purgeAt.isAcceptableOrUnknown(data['purge_at']!, _purgeAtMeta));
+      context.handle(
+        _purgeAtMeta,
+        purgeAt.isAcceptableOrUnknown(data['purge_at']!, _purgeAtMeta),
+      );
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -2255,34 +2905,66 @@ class $MessagesTable extends Messages with TableInfo<$MessagesTable, Message> {
   Message map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Message(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       conversationId: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}conversation_id'])!,
-      role: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}role'])!,
-      content: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}content'])!,
-      status: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
-      summarized: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}summarized'])!,
-      summarizedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}summarized_at']),
-      replacedBy: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}replaced_by']),
+        DriftSqlType.string,
+        data['${effectivePrefix}conversation_id'],
+      )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      summarized: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}summarized'],
+      )!,
+      summarizedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}summarized_at'],
+      ),
+      replacedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}replaced_by'],
+      ),
       sourceMessageId: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}source_message_id']),
-      rawPayload: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}raw_payload']),
-      conflictOf: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}conflict_of']),
-      deletedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}deleted_at']),
-      purgeAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}purge_at']),
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+        DriftSqlType.string,
+        data['${effectivePrefix}source_message_id'],
+      ),
+      rawPayload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}raw_payload'],
+      ),
+      senderId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sender_id'],
+      ),
+      conflictOf: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_of'],
+      ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      purgeAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}purge_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
     );
   }
 
@@ -2303,25 +2985,28 @@ class Message extends DataClass implements Insertable<Message> {
   final String? replacedBy;
   final String? sourceMessageId;
   final String? rawPayload;
+  final String? senderId;
   final String? conflictOf;
   final int? deletedAt;
   final int? purgeAt;
   final int createdAt;
-  const Message(
-      {required this.id,
-      required this.conversationId,
-      required this.role,
-      required this.content,
-      required this.status,
-      required this.summarized,
-      this.summarizedAt,
-      this.replacedBy,
-      this.sourceMessageId,
-      this.rawPayload,
-      this.conflictOf,
-      this.deletedAt,
-      this.purgeAt,
-      required this.createdAt});
+  const Message({
+    required this.id,
+    required this.conversationId,
+    required this.role,
+    required this.content,
+    required this.status,
+    required this.summarized,
+    this.summarizedAt,
+    this.replacedBy,
+    this.sourceMessageId,
+    this.rawPayload,
+    this.senderId,
+    this.conflictOf,
+    this.deletedAt,
+    this.purgeAt,
+    required this.createdAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2342,6 +3027,9 @@ class Message extends DataClass implements Insertable<Message> {
     }
     if (!nullToAbsent || rawPayload != null) {
       map['raw_payload'] = Variable<String>(rawPayload);
+    }
+    if (!nullToAbsent || senderId != null) {
+      map['sender_id'] = Variable<String>(senderId);
     }
     if (!nullToAbsent || conflictOf != null) {
       map['conflict_of'] = Variable<String>(conflictOf);
@@ -2376,6 +3064,9 @@ class Message extends DataClass implements Insertable<Message> {
       rawPayload: rawPayload == null && nullToAbsent
           ? const Value.absent()
           : Value(rawPayload),
+      senderId: senderId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(senderId),
       conflictOf: conflictOf == null && nullToAbsent
           ? const Value.absent()
           : Value(conflictOf),
@@ -2389,8 +3080,10 @@ class Message extends DataClass implements Insertable<Message> {
     );
   }
 
-  factory Message.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory Message.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Message(
       id: serializer.fromJson<String>(json['id']),
@@ -2403,6 +3096,7 @@ class Message extends DataClass implements Insertable<Message> {
       replacedBy: serializer.fromJson<String?>(json['replacedBy']),
       sourceMessageId: serializer.fromJson<String?>(json['sourceMessageId']),
       rawPayload: serializer.fromJson<String?>(json['rawPayload']),
+      senderId: serializer.fromJson<String?>(json['senderId']),
       conflictOf: serializer.fromJson<String?>(json['conflictOf']),
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
       purgeAt: serializer.fromJson<int?>(json['purgeAt']),
@@ -2423,6 +3117,7 @@ class Message extends DataClass implements Insertable<Message> {
       'replacedBy': serializer.toJson<String?>(replacedBy),
       'sourceMessageId': serializer.toJson<String?>(sourceMessageId),
       'rawPayload': serializer.toJson<String?>(rawPayload),
+      'senderId': serializer.toJson<String?>(senderId),
       'conflictOf': serializer.toJson<String?>(conflictOf),
       'deletedAt': serializer.toJson<int?>(deletedAt),
       'purgeAt': serializer.toJson<int?>(purgeAt),
@@ -2430,40 +3125,41 @@ class Message extends DataClass implements Insertable<Message> {
     };
   }
 
-  Message copyWith(
-          {String? id,
-          String? conversationId,
-          String? role,
-          String? content,
-          String? status,
-          bool? summarized,
-          Value<int?> summarizedAt = const Value.absent(),
-          Value<String?> replacedBy = const Value.absent(),
-          Value<String?> sourceMessageId = const Value.absent(),
-          Value<String?> rawPayload = const Value.absent(),
-          Value<String?> conflictOf = const Value.absent(),
-          Value<int?> deletedAt = const Value.absent(),
-          Value<int?> purgeAt = const Value.absent(),
-          int? createdAt}) =>
-      Message(
-        id: id ?? this.id,
-        conversationId: conversationId ?? this.conversationId,
-        role: role ?? this.role,
-        content: content ?? this.content,
-        status: status ?? this.status,
-        summarized: summarized ?? this.summarized,
-        summarizedAt:
-            summarizedAt.present ? summarizedAt.value : this.summarizedAt,
-        replacedBy: replacedBy.present ? replacedBy.value : this.replacedBy,
-        sourceMessageId: sourceMessageId.present
-            ? sourceMessageId.value
-            : this.sourceMessageId,
-        rawPayload: rawPayload.present ? rawPayload.value : this.rawPayload,
-        conflictOf: conflictOf.present ? conflictOf.value : this.conflictOf,
-        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-        purgeAt: purgeAt.present ? purgeAt.value : this.purgeAt,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  Message copyWith({
+    String? id,
+    String? conversationId,
+    String? role,
+    String? content,
+    String? status,
+    bool? summarized,
+    Value<int?> summarizedAt = const Value.absent(),
+    Value<String?> replacedBy = const Value.absent(),
+    Value<String?> sourceMessageId = const Value.absent(),
+    Value<String?> rawPayload = const Value.absent(),
+    Value<String?> senderId = const Value.absent(),
+    Value<String?> conflictOf = const Value.absent(),
+    Value<int?> deletedAt = const Value.absent(),
+    Value<int?> purgeAt = const Value.absent(),
+    int? createdAt,
+  }) => Message(
+    id: id ?? this.id,
+    conversationId: conversationId ?? this.conversationId,
+    role: role ?? this.role,
+    content: content ?? this.content,
+    status: status ?? this.status,
+    summarized: summarized ?? this.summarized,
+    summarizedAt: summarizedAt.present ? summarizedAt.value : this.summarizedAt,
+    replacedBy: replacedBy.present ? replacedBy.value : this.replacedBy,
+    sourceMessageId: sourceMessageId.present
+        ? sourceMessageId.value
+        : this.sourceMessageId,
+    rawPayload: rawPayload.present ? rawPayload.value : this.rawPayload,
+    senderId: senderId.present ? senderId.value : this.senderId,
+    conflictOf: conflictOf.present ? conflictOf.value : this.conflictOf,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    purgeAt: purgeAt.present ? purgeAt.value : this.purgeAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
   Message copyWithCompanion(MessagesCompanion data) {
     return Message(
       id: data.id.present ? data.id.value : this.id,
@@ -2473,20 +3169,25 @@ class Message extends DataClass implements Insertable<Message> {
       role: data.role.present ? data.role.value : this.role,
       content: data.content.present ? data.content.value : this.content,
       status: data.status.present ? data.status.value : this.status,
-      summarized:
-          data.summarized.present ? data.summarized.value : this.summarized,
+      summarized: data.summarized.present
+          ? data.summarized.value
+          : this.summarized,
       summarizedAt: data.summarizedAt.present
           ? data.summarizedAt.value
           : this.summarizedAt,
-      replacedBy:
-          data.replacedBy.present ? data.replacedBy.value : this.replacedBy,
+      replacedBy: data.replacedBy.present
+          ? data.replacedBy.value
+          : this.replacedBy,
       sourceMessageId: data.sourceMessageId.present
           ? data.sourceMessageId.value
           : this.sourceMessageId,
-      rawPayload:
-          data.rawPayload.present ? data.rawPayload.value : this.rawPayload,
-      conflictOf:
-          data.conflictOf.present ? data.conflictOf.value : this.conflictOf,
+      rawPayload: data.rawPayload.present
+          ? data.rawPayload.value
+          : this.rawPayload,
+      senderId: data.senderId.present ? data.senderId.value : this.senderId,
+      conflictOf: data.conflictOf.present
+          ? data.conflictOf.value
+          : this.conflictOf,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       purgeAt: data.purgeAt.present ? data.purgeAt.value : this.purgeAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -2506,6 +3207,7 @@ class Message extends DataClass implements Insertable<Message> {
           ..write('replacedBy: $replacedBy, ')
           ..write('sourceMessageId: $sourceMessageId, ')
           ..write('rawPayload: $rawPayload, ')
+          ..write('senderId: $senderId, ')
           ..write('conflictOf: $conflictOf, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('purgeAt: $purgeAt, ')
@@ -2516,20 +3218,22 @@ class Message extends DataClass implements Insertable<Message> {
 
   @override
   int get hashCode => Object.hash(
-      id,
-      conversationId,
-      role,
-      content,
-      status,
-      summarized,
-      summarizedAt,
-      replacedBy,
-      sourceMessageId,
-      rawPayload,
-      conflictOf,
-      deletedAt,
-      purgeAt,
-      createdAt);
+    id,
+    conversationId,
+    role,
+    content,
+    status,
+    summarized,
+    summarizedAt,
+    replacedBy,
+    sourceMessageId,
+    rawPayload,
+    senderId,
+    conflictOf,
+    deletedAt,
+    purgeAt,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2544,6 +3248,7 @@ class Message extends DataClass implements Insertable<Message> {
           other.replacedBy == this.replacedBy &&
           other.sourceMessageId == this.sourceMessageId &&
           other.rawPayload == this.rawPayload &&
+          other.senderId == this.senderId &&
           other.conflictOf == this.conflictOf &&
           other.deletedAt == this.deletedAt &&
           other.purgeAt == this.purgeAt &&
@@ -2561,6 +3266,7 @@ class MessagesCompanion extends UpdateCompanion<Message> {
   final Value<String?> replacedBy;
   final Value<String?> sourceMessageId;
   final Value<String?> rawPayload;
+  final Value<String?> senderId;
   final Value<String?> conflictOf;
   final Value<int?> deletedAt;
   final Value<int?> purgeAt;
@@ -2577,6 +3283,7 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     this.replacedBy = const Value.absent(),
     this.sourceMessageId = const Value.absent(),
     this.rawPayload = const Value.absent(),
+    this.senderId = const Value.absent(),
     this.conflictOf = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.purgeAt = const Value.absent(),
@@ -2594,16 +3301,17 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     this.replacedBy = const Value.absent(),
     this.sourceMessageId = const Value.absent(),
     this.rawPayload = const Value.absent(),
+    this.senderId = const Value.absent(),
     this.conflictOf = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.purgeAt = const Value.absent(),
     required int createdAt,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        conversationId = Value(conversationId),
-        role = Value(role),
-        content = Value(content),
-        createdAt = Value(createdAt);
+  }) : id = Value(id),
+       conversationId = Value(conversationId),
+       role = Value(role),
+       content = Value(content),
+       createdAt = Value(createdAt);
   static Insertable<Message> custom({
     Expression<String>? id,
     Expression<String>? conversationId,
@@ -2615,6 +3323,7 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     Expression<String>? replacedBy,
     Expression<String>? sourceMessageId,
     Expression<String>? rawPayload,
+    Expression<String>? senderId,
     Expression<String>? conflictOf,
     Expression<int>? deletedAt,
     Expression<int>? purgeAt,
@@ -2632,6 +3341,7 @@ class MessagesCompanion extends UpdateCompanion<Message> {
       if (replacedBy != null) 'replaced_by': replacedBy,
       if (sourceMessageId != null) 'source_message_id': sourceMessageId,
       if (rawPayload != null) 'raw_payload': rawPayload,
+      if (senderId != null) 'sender_id': senderId,
       if (conflictOf != null) 'conflict_of': conflictOf,
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (purgeAt != null) 'purge_at': purgeAt,
@@ -2640,22 +3350,24 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     });
   }
 
-  MessagesCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? conversationId,
-      Value<String>? role,
-      Value<String>? content,
-      Value<String>? status,
-      Value<bool>? summarized,
-      Value<int?>? summarizedAt,
-      Value<String?>? replacedBy,
-      Value<String?>? sourceMessageId,
-      Value<String?>? rawPayload,
-      Value<String?>? conflictOf,
-      Value<int?>? deletedAt,
-      Value<int?>? purgeAt,
-      Value<int>? createdAt,
-      Value<int>? rowid}) {
+  MessagesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? conversationId,
+    Value<String>? role,
+    Value<String>? content,
+    Value<String>? status,
+    Value<bool>? summarized,
+    Value<int?>? summarizedAt,
+    Value<String?>? replacedBy,
+    Value<String?>? sourceMessageId,
+    Value<String?>? rawPayload,
+    Value<String?>? senderId,
+    Value<String?>? conflictOf,
+    Value<int?>? deletedAt,
+    Value<int?>? purgeAt,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
     return MessagesCompanion(
       id: id ?? this.id,
       conversationId: conversationId ?? this.conversationId,
@@ -2667,6 +3379,7 @@ class MessagesCompanion extends UpdateCompanion<Message> {
       replacedBy: replacedBy ?? this.replacedBy,
       sourceMessageId: sourceMessageId ?? this.sourceMessageId,
       rawPayload: rawPayload ?? this.rawPayload,
+      senderId: senderId ?? this.senderId,
       conflictOf: conflictOf ?? this.conflictOf,
       deletedAt: deletedAt ?? this.deletedAt,
       purgeAt: purgeAt ?? this.purgeAt,
@@ -2708,6 +3421,9 @@ class MessagesCompanion extends UpdateCompanion<Message> {
     if (rawPayload.present) {
       map['raw_payload'] = Variable<String>(rawPayload.value);
     }
+    if (senderId.present) {
+      map['sender_id'] = Variable<String>(senderId.value);
+    }
     if (conflictOf.present) {
       map['conflict_of'] = Variable<String>(conflictOf.value);
     }
@@ -2739,6 +3455,7 @@ class MessagesCompanion extends UpdateCompanion<Message> {
           ..write('replacedBy: $replacedBy, ')
           ..write('sourceMessageId: $sourceMessageId, ')
           ..write('rawPayload: $rawPayload, ')
+          ..write('senderId: $senderId, ')
           ..write('conflictOf: $conflictOf, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('purgeAt: $purgeAt, ')
@@ -2758,71 +3475,109 @@ class $MessageProjectionMappingsTable extends MessageProjectionMappings
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _conversationIdMeta =
-      const VerificationMeta('conversationId');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _conversationIdMeta = const VerificationMeta(
+    'conversationId',
+  );
   @override
   late final GeneratedColumn<String> conversationId = GeneratedColumn<String>(
-      'conversation_id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: true,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('REFERENCES conversations (id)'));
-  static const VerificationMeta _rawMessageIdMeta =
-      const VerificationMeta('rawMessageId');
+    'conversation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES conversations (id)',
+    ),
+  );
+  static const VerificationMeta _rawMessageIdMeta = const VerificationMeta(
+    'rawMessageId',
+  );
   @override
   late final GeneratedColumn<String> rawMessageId = GeneratedColumn<String>(
-      'raw_message_id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: true,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('REFERENCES messages (id)'));
+    'raw_message_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES messages (id)',
+    ),
+  );
   static const VerificationMeta _projectedMessageIdMeta =
       const VerificationMeta('projectedMessageId');
   @override
   late final GeneratedColumn<String> projectedMessageId =
-      GeneratedColumn<String>('projected_message_id', aliasedName, false,
-          type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _projectionKindMeta =
-      const VerificationMeta('projectionKind');
+      GeneratedColumn<String>(
+        'projected_message_id',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _projectionKindMeta = const VerificationMeta(
+    'projectionKind',
+  );
   @override
   late final GeneratedColumn<String> projectionKind = GeneratedColumn<String>(
-      'projection_kind', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('message'));
-  static const VerificationMeta _segmentIndexMeta =
-      const VerificationMeta('segmentIndex');
+    'projection_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('message'),
+  );
+  static const VerificationMeta _segmentIndexMeta = const VerificationMeta(
+    'segmentIndex',
+  );
   @override
   late final GeneratedColumn<int> segmentIndex = GeneratedColumn<int>(
-      'segment_index', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _projectionVersionMeta =
-      const VerificationMeta('projectionVersion');
+    'segment_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _projectionVersionMeta = const VerificationMeta(
+    'projectionVersion',
+  );
   @override
   late final GeneratedColumn<String> projectionVersion =
-      GeneratedColumn<String>('projection_version', aliasedName, true,
-          type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+      GeneratedColumn<String>(
+        'projection_version',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        conversationId,
-        rawMessageId,
-        projectedMessageId,
-        projectionKind,
-        segmentIndex,
-        projectionVersion,
-        createdAt
-      ];
+    id,
+    conversationId,
+    rawMessageId,
+    projectedMessageId,
+    projectionKind,
+    segmentIndex,
+    projectionVersion,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2830,8 +3585,9 @@ class $MessageProjectionMappingsTable extends MessageProjectionMappings
   static const String $name = 'message_projection_mappings';
   @override
   VerificationContext validateIntegrity(
-      Insertable<MessageProjectionMapping> instance,
-      {bool isInserting = false}) {
+    Insertable<MessageProjectionMapping> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -2841,49 +3597,69 @@ class $MessageProjectionMappingsTable extends MessageProjectionMappings
     }
     if (data.containsKey('conversation_id')) {
       context.handle(
+        _conversationIdMeta,
+        conversationId.isAcceptableOrUnknown(
+          data['conversation_id']!,
           _conversationIdMeta,
-          conversationId.isAcceptableOrUnknown(
-              data['conversation_id']!, _conversationIdMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_conversationIdMeta);
     }
     if (data.containsKey('raw_message_id')) {
       context.handle(
+        _rawMessageIdMeta,
+        rawMessageId.isAcceptableOrUnknown(
+          data['raw_message_id']!,
           _rawMessageIdMeta,
-          rawMessageId.isAcceptableOrUnknown(
-              data['raw_message_id']!, _rawMessageIdMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_rawMessageIdMeta);
     }
     if (data.containsKey('projected_message_id')) {
       context.handle(
+        _projectedMessageIdMeta,
+        projectedMessageId.isAcceptableOrUnknown(
+          data['projected_message_id']!,
           _projectedMessageIdMeta,
-          projectedMessageId.isAcceptableOrUnknown(
-              data['projected_message_id']!, _projectedMessageIdMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_projectedMessageIdMeta);
     }
     if (data.containsKey('projection_kind')) {
       context.handle(
+        _projectionKindMeta,
+        projectionKind.isAcceptableOrUnknown(
+          data['projection_kind']!,
           _projectionKindMeta,
-          projectionKind.isAcceptableOrUnknown(
-              data['projection_kind']!, _projectionKindMeta));
+        ),
+      );
     }
     if (data.containsKey('segment_index')) {
       context.handle(
+        _segmentIndexMeta,
+        segmentIndex.isAcceptableOrUnknown(
+          data['segment_index']!,
           _segmentIndexMeta,
-          segmentIndex.isAcceptableOrUnknown(
-              data['segment_index']!, _segmentIndexMeta));
+        ),
+      );
     }
     if (data.containsKey('projection_version')) {
       context.handle(
+        _projectionVersionMeta,
+        projectionVersion.isAcceptableOrUnknown(
+          data['projection_version']!,
           _projectionVersionMeta,
-          projectionVersion.isAcceptableOrUnknown(
-              data['projection_version']!, _projectionVersionMeta));
+        ),
+      );
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -2894,29 +3670,47 @@ class $MessageProjectionMappingsTable extends MessageProjectionMappings
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
-        {rawMessageId, projectedMessageId},
-      ];
+    {rawMessageId, projectedMessageId},
+  ];
   @override
-  MessageProjectionMapping map(Map<String, dynamic> data,
-      {String? tablePrefix}) {
+  MessageProjectionMapping map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MessageProjectionMapping(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       conversationId: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}conversation_id'])!,
-      rawMessageId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}raw_message_id'])!,
+        DriftSqlType.string,
+        data['${effectivePrefix}conversation_id'],
+      )!,
+      rawMessageId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}raw_message_id'],
+      )!,
       projectedMessageId: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}projected_message_id'])!,
+        DriftSqlType.string,
+        data['${effectivePrefix}projected_message_id'],
+      )!,
       projectionKind: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}projection_kind'])!,
-      segmentIndex: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}segment_index'])!,
+        DriftSqlType.string,
+        data['${effectivePrefix}projection_kind'],
+      )!,
+      segmentIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}segment_index'],
+      )!,
       projectionVersion: attachedDatabase.typeMapping.read(
-          DriftSqlType.string, data['${effectivePrefix}projection_version']),
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+        DriftSqlType.string,
+        data['${effectivePrefix}projection_version'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
     );
   }
 
@@ -2936,15 +3730,16 @@ class MessageProjectionMapping extends DataClass
   final int segmentIndex;
   final String? projectionVersion;
   final int createdAt;
-  const MessageProjectionMapping(
-      {required this.id,
-      required this.conversationId,
-      required this.rawMessageId,
-      required this.projectedMessageId,
-      required this.projectionKind,
-      required this.segmentIndex,
-      this.projectionVersion,
-      required this.createdAt});
+  const MessageProjectionMapping({
+    required this.id,
+    required this.conversationId,
+    required this.rawMessageId,
+    required this.projectedMessageId,
+    required this.projectionKind,
+    required this.segmentIndex,
+    this.projectionVersion,
+    required this.createdAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2976,19 +3771,23 @@ class MessageProjectionMapping extends DataClass
     );
   }
 
-  factory MessageProjectionMapping.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory MessageProjectionMapping.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MessageProjectionMapping(
       id: serializer.fromJson<String>(json['id']),
       conversationId: serializer.fromJson<String>(json['conversationId']),
       rawMessageId: serializer.fromJson<String>(json['rawMessageId']),
-      projectedMessageId:
-          serializer.fromJson<String>(json['projectedMessageId']),
+      projectedMessageId: serializer.fromJson<String>(
+        json['projectedMessageId'],
+      ),
       projectionKind: serializer.fromJson<String>(json['projectionKind']),
       segmentIndex: serializer.fromJson<int>(json['segmentIndex']),
-      projectionVersion:
-          serializer.fromJson<String?>(json['projectionVersion']),
+      projectionVersion: serializer.fromJson<String?>(
+        json['projectionVersion'],
+      ),
       createdAt: serializer.fromJson<int>(json['createdAt']),
     );
   }
@@ -3007,29 +3806,30 @@ class MessageProjectionMapping extends DataClass
     };
   }
 
-  MessageProjectionMapping copyWith(
-          {String? id,
-          String? conversationId,
-          String? rawMessageId,
-          String? projectedMessageId,
-          String? projectionKind,
-          int? segmentIndex,
-          Value<String?> projectionVersion = const Value.absent(),
-          int? createdAt}) =>
-      MessageProjectionMapping(
-        id: id ?? this.id,
-        conversationId: conversationId ?? this.conversationId,
-        rawMessageId: rawMessageId ?? this.rawMessageId,
-        projectedMessageId: projectedMessageId ?? this.projectedMessageId,
-        projectionKind: projectionKind ?? this.projectionKind,
-        segmentIndex: segmentIndex ?? this.segmentIndex,
-        projectionVersion: projectionVersion.present
-            ? projectionVersion.value
-            : this.projectionVersion,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  MessageProjectionMapping copyWith({
+    String? id,
+    String? conversationId,
+    String? rawMessageId,
+    String? projectedMessageId,
+    String? projectionKind,
+    int? segmentIndex,
+    Value<String?> projectionVersion = const Value.absent(),
+    int? createdAt,
+  }) => MessageProjectionMapping(
+    id: id ?? this.id,
+    conversationId: conversationId ?? this.conversationId,
+    rawMessageId: rawMessageId ?? this.rawMessageId,
+    projectedMessageId: projectedMessageId ?? this.projectedMessageId,
+    projectionKind: projectionKind ?? this.projectionKind,
+    segmentIndex: segmentIndex ?? this.segmentIndex,
+    projectionVersion: projectionVersion.present
+        ? projectionVersion.value
+        : this.projectionVersion,
+    createdAt: createdAt ?? this.createdAt,
+  );
   MessageProjectionMapping copyWithCompanion(
-      MessageProjectionMappingsCompanion data) {
+    MessageProjectionMappingsCompanion data,
+  ) {
     return MessageProjectionMapping(
       id: data.id.present ? data.id.value : this.id,
       conversationId: data.conversationId.present
@@ -3071,14 +3871,15 @@ class MessageProjectionMapping extends DataClass
 
   @override
   int get hashCode => Object.hash(
-      id,
-      conversationId,
-      rawMessageId,
-      projectedMessageId,
-      projectionKind,
-      segmentIndex,
-      projectionVersion,
-      createdAt);
+    id,
+    conversationId,
+    rawMessageId,
+    projectedMessageId,
+    projectionKind,
+    segmentIndex,
+    projectionVersion,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3125,11 +3926,11 @@ class MessageProjectionMappingsCompanion
     this.projectionVersion = const Value.absent(),
     required int createdAt,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        conversationId = Value(conversationId),
-        rawMessageId = Value(rawMessageId),
-        projectedMessageId = Value(projectedMessageId),
-        createdAt = Value(createdAt);
+  }) : id = Value(id),
+       conversationId = Value(conversationId),
+       rawMessageId = Value(rawMessageId),
+       projectedMessageId = Value(projectedMessageId),
+       createdAt = Value(createdAt);
   static Insertable<MessageProjectionMapping> custom({
     Expression<String>? id,
     Expression<String>? conversationId,
@@ -3155,16 +3956,17 @@ class MessageProjectionMappingsCompanion
     });
   }
 
-  MessageProjectionMappingsCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? conversationId,
-      Value<String>? rawMessageId,
-      Value<String>? projectedMessageId,
-      Value<String>? projectionKind,
-      Value<int>? segmentIndex,
-      Value<String?>? projectionVersion,
-      Value<int>? createdAt,
-      Value<int>? rowid}) {
+  MessageProjectionMappingsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? conversationId,
+    Value<String>? rawMessageId,
+    Value<String>? projectedMessageId,
+    Value<String>? projectionKind,
+    Value<int>? segmentIndex,
+    Value<String?>? projectionVersion,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
     return MessageProjectionMappingsCompanion(
       id: id ?? this.id,
       conversationId: conversationId ?? this.conversationId,
@@ -3237,80 +4039,121 @@ class $MessageBlocksTable extends MessageBlocks
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _messageIdMeta =
-      const VerificationMeta('messageId');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _messageIdMeta = const VerificationMeta(
+    'messageId',
+  );
   @override
   late final GeneratedColumn<String> messageId = GeneratedColumn<String>(
-      'message_id', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: true,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('REFERENCES messages (id)'));
-  static const VerificationMeta _sourceBlockIdMeta =
-      const VerificationMeta('sourceBlockId');
+    'message_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES messages (id)',
+    ),
+  );
+  static const VerificationMeta _sourceBlockIdMeta = const VerificationMeta(
+    'sourceBlockId',
+  );
   @override
   late final GeneratedColumn<String> sourceBlockId = GeneratedColumn<String>(
-      'source_block_id', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
+    'source_block_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
   late final GeneratedColumn<String> type = GeneratedColumn<String>(
-      'type', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
-      'status', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('success'));
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('success'),
+  );
   static const VerificationMeta _dataMeta = const VerificationMeta('data');
   @override
   late final GeneratedColumn<String> data = GeneratedColumn<String>(
-      'data', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _sortOrderMeta =
-      const VerificationMeta('sortOrder');
+    'data',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
   @override
   late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
-      'sort_order', aliasedName, false,
-      type: DriftSqlType.int,
-      requiredDuringInsert: false,
-      defaultValue: const Constant(0));
-  static const VerificationMeta _deletedAtMeta =
-      const VerificationMeta('deletedAt');
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
   @override
   late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
-      'deleted_at', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        messageId,
-        sourceBlockId,
-        type,
-        status,
-        data,
-        sortOrder,
-        deletedAt,
-        createdAt
-      ];
+    id,
+    messageId,
+    sourceBlockId,
+    type,
+    status,
+    data,
+    sortOrder,
+    deletedAt,
+    createdAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'message_blocks';
   @override
-  VerificationContext validateIntegrity(Insertable<MessageBlock> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<MessageBlock> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -3319,44 +4162,61 @@ class $MessageBlocksTable extends MessageBlocks
       context.missing(_idMeta);
     }
     if (data.containsKey('message_id')) {
-      context.handle(_messageIdMeta,
-          messageId.isAcceptableOrUnknown(data['message_id']!, _messageIdMeta));
+      context.handle(
+        _messageIdMeta,
+        messageId.isAcceptableOrUnknown(data['message_id']!, _messageIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_messageIdMeta);
     }
     if (data.containsKey('source_block_id')) {
       context.handle(
+        _sourceBlockIdMeta,
+        sourceBlockId.isAcceptableOrUnknown(
+          data['source_block_id']!,
           _sourceBlockIdMeta,
-          sourceBlockId.isAcceptableOrUnknown(
-              data['source_block_id']!, _sourceBlockIdMeta));
+        ),
+      );
     }
     if (data.containsKey('type')) {
       context.handle(
-          _typeMeta, type.isAcceptableOrUnknown(data['type']!, _typeMeta));
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
     } else if (isInserting) {
       context.missing(_typeMeta);
     }
     if (data.containsKey('status')) {
-      context.handle(_statusMeta,
-          status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
     }
     if (data.containsKey('data')) {
       context.handle(
-          _dataMeta, this.data.isAcceptableOrUnknown(data['data']!, _dataMeta));
+        _dataMeta,
+        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
+      );
     } else if (isInserting) {
       context.missing(_dataMeta);
     }
     if (data.containsKey('sort_order')) {
-      context.handle(_sortOrderMeta,
-          sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta));
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(_deletedAtMeta,
-          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -3369,24 +4229,42 @@ class $MessageBlocksTable extends MessageBlocks
   MessageBlock map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return MessageBlock(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      messageId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}message_id'])!,
-      sourceBlockId: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}source_block_id']),
-      type: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}type'])!,
-      status: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}status'])!,
-      data: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}data'])!,
-      sortOrder: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}sort_order'])!,
-      deletedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}deleted_at']),
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      messageId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}message_id'],
+      )!,
+      sourceBlockId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_block_id'],
+      ),
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      data: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
     );
   }
 
@@ -3406,16 +4284,17 @@ class MessageBlock extends DataClass implements Insertable<MessageBlock> {
   final int sortOrder;
   final int? deletedAt;
   final int createdAt;
-  const MessageBlock(
-      {required this.id,
-      required this.messageId,
-      this.sourceBlockId,
-      required this.type,
-      required this.status,
-      required this.data,
-      required this.sortOrder,
-      this.deletedAt,
-      required this.createdAt});
+  const MessageBlock({
+    required this.id,
+    required this.messageId,
+    this.sourceBlockId,
+    required this.type,
+    required this.status,
+    required this.data,
+    required this.sortOrder,
+    this.deletedAt,
+    required this.createdAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -3453,8 +4332,10 @@ class MessageBlock extends DataClass implements Insertable<MessageBlock> {
     );
   }
 
-  factory MessageBlock.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory MessageBlock.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MessageBlock(
       id: serializer.fromJson<String>(json['id']),
@@ -3484,28 +4365,29 @@ class MessageBlock extends DataClass implements Insertable<MessageBlock> {
     };
   }
 
-  MessageBlock copyWith(
-          {String? id,
-          String? messageId,
-          Value<String?> sourceBlockId = const Value.absent(),
-          String? type,
-          String? status,
-          String? data,
-          int? sortOrder,
-          Value<int?> deletedAt = const Value.absent(),
-          int? createdAt}) =>
-      MessageBlock(
-        id: id ?? this.id,
-        messageId: messageId ?? this.messageId,
-        sourceBlockId:
-            sourceBlockId.present ? sourceBlockId.value : this.sourceBlockId,
-        type: type ?? this.type,
-        status: status ?? this.status,
-        data: data ?? this.data,
-        sortOrder: sortOrder ?? this.sortOrder,
-        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-        createdAt: createdAt ?? this.createdAt,
-      );
+  MessageBlock copyWith({
+    String? id,
+    String? messageId,
+    Value<String?> sourceBlockId = const Value.absent(),
+    String? type,
+    String? status,
+    String? data,
+    int? sortOrder,
+    Value<int?> deletedAt = const Value.absent(),
+    int? createdAt,
+  }) => MessageBlock(
+    id: id ?? this.id,
+    messageId: messageId ?? this.messageId,
+    sourceBlockId: sourceBlockId.present
+        ? sourceBlockId.value
+        : this.sourceBlockId,
+    type: type ?? this.type,
+    status: status ?? this.status,
+    data: data ?? this.data,
+    sortOrder: sortOrder ?? this.sortOrder,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
   MessageBlock copyWithCompanion(MessageBlocksCompanion data) {
     return MessageBlock(
       id: data.id.present ? data.id.value : this.id,
@@ -3539,8 +4421,17 @@ class MessageBlock extends DataClass implements Insertable<MessageBlock> {
   }
 
   @override
-  int get hashCode => Object.hash(id, messageId, sourceBlockId, type, status,
-      data, sortOrder, deletedAt, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    messageId,
+    sourceBlockId,
+    type,
+    status,
+    data,
+    sortOrder,
+    deletedAt,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3590,11 +4481,11 @@ class MessageBlocksCompanion extends UpdateCompanion<MessageBlock> {
     this.deletedAt = const Value.absent(),
     required int createdAt,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        messageId = Value(messageId),
-        type = Value(type),
-        data = Value(data),
-        createdAt = Value(createdAt);
+  }) : id = Value(id),
+       messageId = Value(messageId),
+       type = Value(type),
+       data = Value(data),
+       createdAt = Value(createdAt);
   static Insertable<MessageBlock> custom({
     Expression<String>? id,
     Expression<String>? messageId,
@@ -3621,17 +4512,18 @@ class MessageBlocksCompanion extends UpdateCompanion<MessageBlock> {
     });
   }
 
-  MessageBlocksCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? messageId,
-      Value<String?>? sourceBlockId,
-      Value<String>? type,
-      Value<String>? status,
-      Value<String>? data,
-      Value<int>? sortOrder,
-      Value<int?>? deletedAt,
-      Value<int>? createdAt,
-      Value<int>? rowid}) {
+  MessageBlocksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? messageId,
+    Value<String?>? sourceBlockId,
+    Value<String>? type,
+    Value<String>? status,
+    Value<String>? data,
+    Value<int>? sortOrder,
+    Value<int?>? deletedAt,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
     return MessageBlocksCompanion(
       id: id ?? this.id,
       messageId: messageId ?? this.messageId,
@@ -3709,132 +4601,203 @@ class $ProvidersTable extends Providers
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
-      'id', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _displayNameMeta =
-      const VerificationMeta('displayName');
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
   @override
   late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
-      'display_name', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _apiBaseUrlMeta =
-      const VerificationMeta('apiBaseUrl');
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _apiBaseUrlMeta = const VerificationMeta(
+    'apiBaseUrl',
+  );
   @override
   late final GeneratedColumn<String> apiBaseUrl = GeneratedColumn<String>(
-      'api_base_url', aliasedName, false,
-      type: DriftSqlType.string, requiredDuringInsert: true);
-  static const VerificationMeta _enabledMeta =
-      const VerificationMeta('enabled');
+    'api_base_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
   @override
   late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
-      'enabled', aliasedName, false,
-      type: DriftSqlType.bool,
-      requiredDuringInsert: false,
-      defaultConstraints:
-          GeneratedColumn.constraintIsAlways('CHECK ("enabled" IN (0, 1))'),
-      defaultValue: const Constant(true));
-  static const VerificationMeta _capabilitiesMeta =
-      const VerificationMeta('capabilities');
+    'enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _capabilitiesMeta = const VerificationMeta(
+    'capabilities',
+  );
   @override
   late final GeneratedColumn<String> capabilities = GeneratedColumn<String>(
-      'capabilities', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('[]'));
-  static const VerificationMeta _customConfigMeta =
-      const VerificationMeta('customConfig');
+    'capabilities',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _customConfigMeta = const VerificationMeta(
+    'customConfig',
+  );
   @override
   late final GeneratedColumn<String> customConfig = GeneratedColumn<String>(
-      'custom_config', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('{}'));
-  static const VerificationMeta _modelTypeMeta =
-      const VerificationMeta('modelType');
+    'custom_config',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _modelTypeMeta = const VerificationMeta(
+    'modelType',
+  );
   @override
   late final GeneratedColumn<String> modelType = GeneratedColumn<String>(
-      'model_type', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _visibleModelsMeta =
-      const VerificationMeta('visibleModels');
+    'model_type',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _visibleModelsMeta = const VerificationMeta(
+    'visibleModels',
+  );
   @override
   late final GeneratedColumn<String> visibleModels = GeneratedColumn<String>(
-      'visible_models', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('[]'));
-  static const VerificationMeta _hiddenModelsMeta =
-      const VerificationMeta('hiddenModels');
+    'visible_models',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _hiddenModelsMeta = const VerificationMeta(
+    'hiddenModels',
+  );
   @override
   late final GeneratedColumn<String> hiddenModels = GeneratedColumn<String>(
-      'hidden_models', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('[]'));
-  static const VerificationMeta _apiKeysMeta =
-      const VerificationMeta('apiKeys');
+    'hidden_models',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _apiKeysMeta = const VerificationMeta(
+    'apiKeys',
+  );
   @override
   late final GeneratedColumn<String> apiKeys = GeneratedColumn<String>(
-      'api_keys', aliasedName, false,
-      type: DriftSqlType.string,
-      requiredDuringInsert: false,
-      defaultValue: const Constant('[]'));
-  static const VerificationMeta _conflictOfMeta =
-      const VerificationMeta('conflictOf');
+    'api_keys',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _conflictOfMeta = const VerificationMeta(
+    'conflictOf',
+  );
   @override
   late final GeneratedColumn<String> conflictOf = GeneratedColumn<String>(
-      'conflict_of', aliasedName, true,
-      type: DriftSqlType.string, requiredDuringInsert: false);
-  static const VerificationMeta _deletedAtMeta =
-      const VerificationMeta('deletedAt');
+    'conflict_of',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
   @override
   late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
-      'deleted_at', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _purgeAtMeta =
-      const VerificationMeta('purgeAt');
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _purgeAtMeta = const VerificationMeta(
+    'purgeAt',
+  );
   @override
   late final GeneratedColumn<int> purgeAt = GeneratedColumn<int>(
-      'purge_at', aliasedName, true,
-      type: DriftSqlType.int, requiredDuringInsert: false);
-  static const VerificationMeta _createdAtMeta =
-      const VerificationMeta('createdAt');
+    'purge_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-      'created_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
-  static const VerificationMeta _updatedAtMeta =
-      const VerificationMeta('updatedAt');
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
   @override
   late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
-      'updated_at', aliasedName, false,
-      type: DriftSqlType.int, requiredDuringInsert: true);
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
   @override
   List<GeneratedColumn> get $columns => [
-        id,
-        displayName,
-        apiBaseUrl,
-        enabled,
-        capabilities,
-        customConfig,
-        modelType,
-        visibleModels,
-        hiddenModels,
-        apiKeys,
-        conflictOf,
-        deletedAt,
-        purgeAt,
-        createdAt,
-        updatedAt
-      ];
+    id,
+    displayName,
+    apiBaseUrl,
+    enabled,
+    capabilities,
+    customConfig,
+    modelType,
+    visibleModels,
+    hiddenModels,
+    apiKeys,
+    conflictOf,
+    deletedAt,
+    purgeAt,
+    createdAt,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'providers';
   @override
-  VerificationContext validateIntegrity(Insertable<Provider> instance,
-      {bool isInserting = false}) {
+  VerificationContext validateIntegrity(
+    Insertable<Provider> instance, {
+    bool isInserting = false,
+  }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -3844,79 +4807,111 @@ class $ProvidersTable extends Providers
     }
     if (data.containsKey('display_name')) {
       context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
           _displayNameMeta,
-          displayName.isAcceptableOrUnknown(
-              data['display_name']!, _displayNameMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_displayNameMeta);
     }
     if (data.containsKey('api_base_url')) {
       context.handle(
+        _apiBaseUrlMeta,
+        apiBaseUrl.isAcceptableOrUnknown(
+          data['api_base_url']!,
           _apiBaseUrlMeta,
-          apiBaseUrl.isAcceptableOrUnknown(
-              data['api_base_url']!, _apiBaseUrlMeta));
+        ),
+      );
     } else if (isInserting) {
       context.missing(_apiBaseUrlMeta);
     }
     if (data.containsKey('enabled')) {
-      context.handle(_enabledMeta,
-          enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta));
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
     }
     if (data.containsKey('capabilities')) {
       context.handle(
+        _capabilitiesMeta,
+        capabilities.isAcceptableOrUnknown(
+          data['capabilities']!,
           _capabilitiesMeta,
-          capabilities.isAcceptableOrUnknown(
-              data['capabilities']!, _capabilitiesMeta));
+        ),
+      );
     }
     if (data.containsKey('custom_config')) {
       context.handle(
+        _customConfigMeta,
+        customConfig.isAcceptableOrUnknown(
+          data['custom_config']!,
           _customConfigMeta,
-          customConfig.isAcceptableOrUnknown(
-              data['custom_config']!, _customConfigMeta));
+        ),
+      );
     }
     if (data.containsKey('model_type')) {
-      context.handle(_modelTypeMeta,
-          modelType.isAcceptableOrUnknown(data['model_type']!, _modelTypeMeta));
+      context.handle(
+        _modelTypeMeta,
+        modelType.isAcceptableOrUnknown(data['model_type']!, _modelTypeMeta),
+      );
     }
     if (data.containsKey('visible_models')) {
       context.handle(
+        _visibleModelsMeta,
+        visibleModels.isAcceptableOrUnknown(
+          data['visible_models']!,
           _visibleModelsMeta,
-          visibleModels.isAcceptableOrUnknown(
-              data['visible_models']!, _visibleModelsMeta));
+        ),
+      );
     }
     if (data.containsKey('hidden_models')) {
       context.handle(
+        _hiddenModelsMeta,
+        hiddenModels.isAcceptableOrUnknown(
+          data['hidden_models']!,
           _hiddenModelsMeta,
-          hiddenModels.isAcceptableOrUnknown(
-              data['hidden_models']!, _hiddenModelsMeta));
+        ),
+      );
     }
     if (data.containsKey('api_keys')) {
-      context.handle(_apiKeysMeta,
-          apiKeys.isAcceptableOrUnknown(data['api_keys']!, _apiKeysMeta));
+      context.handle(
+        _apiKeysMeta,
+        apiKeys.isAcceptableOrUnknown(data['api_keys']!, _apiKeysMeta),
+      );
     }
     if (data.containsKey('conflict_of')) {
       context.handle(
-          _conflictOfMeta,
-          conflictOf.isAcceptableOrUnknown(
-              data['conflict_of']!, _conflictOfMeta));
+        _conflictOfMeta,
+        conflictOf.isAcceptableOrUnknown(data['conflict_of']!, _conflictOfMeta),
+      );
     }
     if (data.containsKey('deleted_at')) {
-      context.handle(_deletedAtMeta,
-          deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta));
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
     }
     if (data.containsKey('purge_at')) {
-      context.handle(_purgeAtMeta,
-          purgeAt.isAcceptableOrUnknown(data['purge_at']!, _purgeAtMeta));
+      context.handle(
+        _purgeAtMeta,
+        purgeAt.isAcceptableOrUnknown(data['purge_at']!, _purgeAtMeta),
+      );
     }
     if (data.containsKey('created_at')) {
-      context.handle(_createdAtMeta,
-          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
     if (data.containsKey('updated_at')) {
-      context.handle(_updatedAtMeta,
-          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
@@ -3929,36 +4924,66 @@ class $ProvidersTable extends Providers
   Provider map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Provider(
-      id: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      displayName: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}display_name'])!,
-      apiBaseUrl: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}api_base_url'])!,
-      enabled: attachedDatabase.typeMapping
-          .read(DriftSqlType.bool, data['${effectivePrefix}enabled'])!,
-      capabilities: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}capabilities'])!,
-      customConfig: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}custom_config'])!,
-      modelType: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}model_type']),
-      visibleModels: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}visible_models'])!,
-      hiddenModels: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}hidden_models'])!,
-      apiKeys: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}api_keys'])!,
-      conflictOf: attachedDatabase.typeMapping
-          .read(DriftSqlType.string, data['${effectivePrefix}conflict_of']),
-      deletedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}deleted_at']),
-      purgeAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}purge_at']),
-      createdAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
-      updatedAt: attachedDatabase.typeMapping
-          .read(DriftSqlType.int, data['${effectivePrefix}updated_at'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      apiBaseUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}api_base_url'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      )!,
+      capabilities: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}capabilities'],
+      )!,
+      customConfig: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}custom_config'],
+      )!,
+      modelType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}model_type'],
+      ),
+      visibleModels: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}visible_models'],
+      )!,
+      hiddenModels: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hidden_models'],
+      )!,
+      apiKeys: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}api_keys'],
+      )!,
+      conflictOf: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}conflict_of'],
+      ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      purgeAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}purge_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
     );
   }
 
@@ -3984,22 +5009,23 @@ class Provider extends DataClass implements Insertable<Provider> {
   final int? purgeAt;
   final int createdAt;
   final int updatedAt;
-  const Provider(
-      {required this.id,
-      required this.displayName,
-      required this.apiBaseUrl,
-      required this.enabled,
-      required this.capabilities,
-      required this.customConfig,
-      this.modelType,
-      required this.visibleModels,
-      required this.hiddenModels,
-      required this.apiKeys,
-      this.conflictOf,
-      this.deletedAt,
-      this.purgeAt,
-      required this.createdAt,
-      required this.updatedAt});
+  const Provider({
+    required this.id,
+    required this.displayName,
+    required this.apiBaseUrl,
+    required this.enabled,
+    required this.capabilities,
+    required this.customConfig,
+    this.modelType,
+    required this.visibleModels,
+    required this.hiddenModels,
+    required this.apiKeys,
+    this.conflictOf,
+    this.deletedAt,
+    this.purgeAt,
+    required this.createdAt,
+    required this.updatedAt,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -4057,8 +5083,10 @@ class Provider extends DataClass implements Insertable<Provider> {
     );
   }
 
-  factory Provider.fromJson(Map<String, dynamic> json,
-      {ValueSerializer? serializer}) {
+  factory Provider.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Provider(
       id: serializer.fromJson<String>(json['id']),
@@ -4100,46 +5128,48 @@ class Provider extends DataClass implements Insertable<Provider> {
     };
   }
 
-  Provider copyWith(
-          {String? id,
-          String? displayName,
-          String? apiBaseUrl,
-          bool? enabled,
-          String? capabilities,
-          String? customConfig,
-          Value<String?> modelType = const Value.absent(),
-          String? visibleModels,
-          String? hiddenModels,
-          String? apiKeys,
-          Value<String?> conflictOf = const Value.absent(),
-          Value<int?> deletedAt = const Value.absent(),
-          Value<int?> purgeAt = const Value.absent(),
-          int? createdAt,
-          int? updatedAt}) =>
-      Provider(
-        id: id ?? this.id,
-        displayName: displayName ?? this.displayName,
-        apiBaseUrl: apiBaseUrl ?? this.apiBaseUrl,
-        enabled: enabled ?? this.enabled,
-        capabilities: capabilities ?? this.capabilities,
-        customConfig: customConfig ?? this.customConfig,
-        modelType: modelType.present ? modelType.value : this.modelType,
-        visibleModels: visibleModels ?? this.visibleModels,
-        hiddenModels: hiddenModels ?? this.hiddenModels,
-        apiKeys: apiKeys ?? this.apiKeys,
-        conflictOf: conflictOf.present ? conflictOf.value : this.conflictOf,
-        deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-        purgeAt: purgeAt.present ? purgeAt.value : this.purgeAt,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  Provider copyWith({
+    String? id,
+    String? displayName,
+    String? apiBaseUrl,
+    bool? enabled,
+    String? capabilities,
+    String? customConfig,
+    Value<String?> modelType = const Value.absent(),
+    String? visibleModels,
+    String? hiddenModels,
+    String? apiKeys,
+    Value<String?> conflictOf = const Value.absent(),
+    Value<int?> deletedAt = const Value.absent(),
+    Value<int?> purgeAt = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+  }) => Provider(
+    id: id ?? this.id,
+    displayName: displayName ?? this.displayName,
+    apiBaseUrl: apiBaseUrl ?? this.apiBaseUrl,
+    enabled: enabled ?? this.enabled,
+    capabilities: capabilities ?? this.capabilities,
+    customConfig: customConfig ?? this.customConfig,
+    modelType: modelType.present ? modelType.value : this.modelType,
+    visibleModels: visibleModels ?? this.visibleModels,
+    hiddenModels: hiddenModels ?? this.hiddenModels,
+    apiKeys: apiKeys ?? this.apiKeys,
+    conflictOf: conflictOf.present ? conflictOf.value : this.conflictOf,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    purgeAt: purgeAt.present ? purgeAt.value : this.purgeAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
   Provider copyWithCompanion(ProvidersCompanion data) {
     return Provider(
       id: data.id.present ? data.id.value : this.id,
-      displayName:
-          data.displayName.present ? data.displayName.value : this.displayName,
-      apiBaseUrl:
-          data.apiBaseUrl.present ? data.apiBaseUrl.value : this.apiBaseUrl,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      apiBaseUrl: data.apiBaseUrl.present
+          ? data.apiBaseUrl.value
+          : this.apiBaseUrl,
       enabled: data.enabled.present ? data.enabled.value : this.enabled,
       capabilities: data.capabilities.present
           ? data.capabilities.value
@@ -4155,8 +5185,9 @@ class Provider extends DataClass implements Insertable<Provider> {
           ? data.hiddenModels.value
           : this.hiddenModels,
       apiKeys: data.apiKeys.present ? data.apiKeys.value : this.apiKeys,
-      conflictOf:
-          data.conflictOf.present ? data.conflictOf.value : this.conflictOf,
+      conflictOf: data.conflictOf.present
+          ? data.conflictOf.value
+          : this.conflictOf,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
       purgeAt: data.purgeAt.present ? data.purgeAt.value : this.purgeAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -4188,21 +5219,22 @@ class Provider extends DataClass implements Insertable<Provider> {
 
   @override
   int get hashCode => Object.hash(
-      id,
-      displayName,
-      apiBaseUrl,
-      enabled,
-      capabilities,
-      customConfig,
-      modelType,
-      visibleModels,
-      hiddenModels,
-      apiKeys,
-      conflictOf,
-      deletedAt,
-      purgeAt,
-      createdAt,
-      updatedAt);
+    id,
+    displayName,
+    apiBaseUrl,
+    enabled,
+    capabilities,
+    customConfig,
+    modelType,
+    visibleModels,
+    hiddenModels,
+    apiKeys,
+    conflictOf,
+    deletedAt,
+    purgeAt,
+    createdAt,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4276,11 +5308,11 @@ class ProvidersCompanion extends UpdateCompanion<Provider> {
     required int createdAt,
     required int updatedAt,
     this.rowid = const Value.absent(),
-  })  : id = Value(id),
-        displayName = Value(displayName),
-        apiBaseUrl = Value(apiBaseUrl),
-        createdAt = Value(createdAt),
-        updatedAt = Value(updatedAt);
+  }) : id = Value(id),
+       displayName = Value(displayName),
+       apiBaseUrl = Value(apiBaseUrl),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
   static Insertable<Provider> custom({
     Expression<String>? id,
     Expression<String>? displayName,
@@ -4319,23 +5351,24 @@ class ProvidersCompanion extends UpdateCompanion<Provider> {
     });
   }
 
-  ProvidersCompanion copyWith(
-      {Value<String>? id,
-      Value<String>? displayName,
-      Value<String>? apiBaseUrl,
-      Value<bool>? enabled,
-      Value<String>? capabilities,
-      Value<String>? customConfig,
-      Value<String?>? modelType,
-      Value<String>? visibleModels,
-      Value<String>? hiddenModels,
-      Value<String>? apiKeys,
-      Value<String?>? conflictOf,
-      Value<int?>? deletedAt,
-      Value<int?>? purgeAt,
-      Value<int>? createdAt,
-      Value<int>? updatedAt,
-      Value<int>? rowid}) {
+  ProvidersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? displayName,
+    Value<String>? apiBaseUrl,
+    Value<bool>? enabled,
+    Value<String>? capabilities,
+    Value<String>? customConfig,
+    Value<String?>? modelType,
+    Value<String>? visibleModels,
+    Value<String>? hiddenModels,
+    Value<String>? apiKeys,
+    Value<String?>? conflictOf,
+    Value<int?>? deletedAt,
+    Value<int?>? purgeAt,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
     return ProvidersCompanion(
       id: id ?? this.id,
       displayName: displayName ?? this.displayName,
@@ -4434,6 +5467,604 @@ class ProvidersCompanion extends UpdateCompanion<Provider> {
   }
 }
 
+class $GroupMembersTable extends GroupMembers
+    with TableInfo<$GroupMembersTable, GroupMember> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $GroupMembersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  @override
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _characterIdMeta = const VerificationMeta(
+    'characterId',
+  );
+  @override
+  late final GeneratedColumn<String> characterId = GeneratedColumn<String>(
+    'character_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _talkativenessMeta = const VerificationMeta(
+    'talkativeness',
+  );
+  @override
+  late final GeneratedColumn<double> talkativeness = GeneratedColumn<double>(
+    'talkativeness',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0.5),
+  );
+  static const VerificationMeta _cooldownSecondsMeta = const VerificationMeta(
+    'cooldownSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> cooldownSeconds = GeneratedColumn<int>(
+    'cooldown_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _mutedMeta = const VerificationMeta('muted');
+  @override
+  late final GeneratedColumn<bool> muted = GeneratedColumn<bool>(
+    'muted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("muted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _groupNicknameMeta = const VerificationMeta(
+    'groupNickname',
+  );
+  @override
+  late final GeneratedColumn<String> groupNickname = GeneratedColumn<String>(
+    'group_nickname',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activityRatesJsonMeta = const VerificationMeta(
+    'activityRatesJson',
+  );
+  @override
+  late final GeneratedColumn<String> activityRatesJson =
+      GeneratedColumn<String>(
+        'activity_rates_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _isUserRoleMeta = const VerificationMeta(
+    'isUserRole',
+  );
+  @override
+  late final GeneratedColumn<bool> isUserRole = GeneratedColumn<bool>(
+    'is_user_role',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_user_role" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    groupId,
+    characterId,
+    sortOrder,
+    talkativeness,
+    cooldownSeconds,
+    muted,
+    groupNickname,
+    activityRatesJson,
+    isUserRole,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'group_members';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<GroupMember> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_groupIdMeta);
+    }
+    if (data.containsKey('character_id')) {
+      context.handle(
+        _characterIdMeta,
+        characterId.isAcceptableOrUnknown(
+          data['character_id']!,
+          _characterIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_characterIdMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('talkativeness')) {
+      context.handle(
+        _talkativenessMeta,
+        talkativeness.isAcceptableOrUnknown(
+          data['talkativeness']!,
+          _talkativenessMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cooldown_seconds')) {
+      context.handle(
+        _cooldownSecondsMeta,
+        cooldownSeconds.isAcceptableOrUnknown(
+          data['cooldown_seconds']!,
+          _cooldownSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('muted')) {
+      context.handle(
+        _mutedMeta,
+        muted.isAcceptableOrUnknown(data['muted']!, _mutedMeta),
+      );
+    }
+    if (data.containsKey('group_nickname')) {
+      context.handle(
+        _groupNicknameMeta,
+        groupNickname.isAcceptableOrUnknown(
+          data['group_nickname']!,
+          _groupNicknameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('activity_rates_json')) {
+      context.handle(
+        _activityRatesJsonMeta,
+        activityRatesJson.isAcceptableOrUnknown(
+          data['activity_rates_json']!,
+          _activityRatesJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_user_role')) {
+      context.handle(
+        _isUserRoleMeta,
+        isUserRole.isAcceptableOrUnknown(
+          data['is_user_role']!,
+          _isUserRoleMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {groupId, characterId};
+  @override
+  GroupMember map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return GroupMember(
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      )!,
+      characterId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}character_id'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      talkativeness: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}talkativeness'],
+      )!,
+      cooldownSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cooldown_seconds'],
+      )!,
+      muted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}muted'],
+      )!,
+      groupNickname: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_nickname'],
+      ),
+      activityRatesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}activity_rates_json'],
+      ),
+      isUserRole: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_user_role'],
+      )!,
+    );
+  }
+
+  @override
+  $GroupMembersTable createAlias(String alias) {
+    return $GroupMembersTable(attachedDatabase, alias);
+  }
+}
+
+class GroupMember extends DataClass implements Insertable<GroupMember> {
+  final String groupId;
+  final String characterId;
+  final int sortOrder;
+  final double talkativeness;
+  final int cooldownSeconds;
+  final bool muted;
+  final String? groupNickname;
+  final String? activityRatesJson;
+  final bool isUserRole;
+  const GroupMember({
+    required this.groupId,
+    required this.characterId,
+    required this.sortOrder,
+    required this.talkativeness,
+    required this.cooldownSeconds,
+    required this.muted,
+    this.groupNickname,
+    this.activityRatesJson,
+    required this.isUserRole,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['group_id'] = Variable<String>(groupId);
+    map['character_id'] = Variable<String>(characterId);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['talkativeness'] = Variable<double>(talkativeness);
+    map['cooldown_seconds'] = Variable<int>(cooldownSeconds);
+    map['muted'] = Variable<bool>(muted);
+    if (!nullToAbsent || groupNickname != null) {
+      map['group_nickname'] = Variable<String>(groupNickname);
+    }
+    if (!nullToAbsent || activityRatesJson != null) {
+      map['activity_rates_json'] = Variable<String>(activityRatesJson);
+    }
+    map['is_user_role'] = Variable<bool>(isUserRole);
+    return map;
+  }
+
+  GroupMembersCompanion toCompanion(bool nullToAbsent) {
+    return GroupMembersCompanion(
+      groupId: Value(groupId),
+      characterId: Value(characterId),
+      sortOrder: Value(sortOrder),
+      talkativeness: Value(talkativeness),
+      cooldownSeconds: Value(cooldownSeconds),
+      muted: Value(muted),
+      groupNickname: groupNickname == null && nullToAbsent
+          ? const Value.absent()
+          : Value(groupNickname),
+      activityRatesJson: activityRatesJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(activityRatesJson),
+      isUserRole: Value(isUserRole),
+    );
+  }
+
+  factory GroupMember.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return GroupMember(
+      groupId: serializer.fromJson<String>(json['groupId']),
+      characterId: serializer.fromJson<String>(json['characterId']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      talkativeness: serializer.fromJson<double>(json['talkativeness']),
+      cooldownSeconds: serializer.fromJson<int>(json['cooldownSeconds']),
+      muted: serializer.fromJson<bool>(json['muted']),
+      groupNickname: serializer.fromJson<String?>(json['groupNickname']),
+      activityRatesJson: serializer.fromJson<String?>(
+        json['activityRatesJson'],
+      ),
+      isUserRole: serializer.fromJson<bool>(json['isUserRole']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'groupId': serializer.toJson<String>(groupId),
+      'characterId': serializer.toJson<String>(characterId),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'talkativeness': serializer.toJson<double>(talkativeness),
+      'cooldownSeconds': serializer.toJson<int>(cooldownSeconds),
+      'muted': serializer.toJson<bool>(muted),
+      'groupNickname': serializer.toJson<String?>(groupNickname),
+      'activityRatesJson': serializer.toJson<String?>(activityRatesJson),
+      'isUserRole': serializer.toJson<bool>(isUserRole),
+    };
+  }
+
+  GroupMember copyWith({
+    String? groupId,
+    String? characterId,
+    int? sortOrder,
+    double? talkativeness,
+    int? cooldownSeconds,
+    bool? muted,
+    Value<String?> groupNickname = const Value.absent(),
+    Value<String?> activityRatesJson = const Value.absent(),
+    bool? isUserRole,
+  }) => GroupMember(
+    groupId: groupId ?? this.groupId,
+    characterId: characterId ?? this.characterId,
+    sortOrder: sortOrder ?? this.sortOrder,
+    talkativeness: talkativeness ?? this.talkativeness,
+    cooldownSeconds: cooldownSeconds ?? this.cooldownSeconds,
+    muted: muted ?? this.muted,
+    groupNickname: groupNickname.present
+        ? groupNickname.value
+        : this.groupNickname,
+    activityRatesJson: activityRatesJson.present
+        ? activityRatesJson.value
+        : this.activityRatesJson,
+    isUserRole: isUserRole ?? this.isUserRole,
+  );
+  GroupMember copyWithCompanion(GroupMembersCompanion data) {
+    return GroupMember(
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      characterId: data.characterId.present
+          ? data.characterId.value
+          : this.characterId,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      talkativeness: data.talkativeness.present
+          ? data.talkativeness.value
+          : this.talkativeness,
+      cooldownSeconds: data.cooldownSeconds.present
+          ? data.cooldownSeconds.value
+          : this.cooldownSeconds,
+      muted: data.muted.present ? data.muted.value : this.muted,
+      groupNickname: data.groupNickname.present
+          ? data.groupNickname.value
+          : this.groupNickname,
+      activityRatesJson: data.activityRatesJson.present
+          ? data.activityRatesJson.value
+          : this.activityRatesJson,
+      isUserRole: data.isUserRole.present
+          ? data.isUserRole.value
+          : this.isUserRole,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GroupMember(')
+          ..write('groupId: $groupId, ')
+          ..write('characterId: $characterId, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('talkativeness: $talkativeness, ')
+          ..write('cooldownSeconds: $cooldownSeconds, ')
+          ..write('muted: $muted, ')
+          ..write('groupNickname: $groupNickname, ')
+          ..write('activityRatesJson: $activityRatesJson, ')
+          ..write('isUserRole: $isUserRole')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    groupId,
+    characterId,
+    sortOrder,
+    talkativeness,
+    cooldownSeconds,
+    muted,
+    groupNickname,
+    activityRatesJson,
+    isUserRole,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is GroupMember &&
+          other.groupId == this.groupId &&
+          other.characterId == this.characterId &&
+          other.sortOrder == this.sortOrder &&
+          other.talkativeness == this.talkativeness &&
+          other.cooldownSeconds == this.cooldownSeconds &&
+          other.muted == this.muted &&
+          other.groupNickname == this.groupNickname &&
+          other.activityRatesJson == this.activityRatesJson &&
+          other.isUserRole == this.isUserRole);
+}
+
+class GroupMembersCompanion extends UpdateCompanion<GroupMember> {
+  final Value<String> groupId;
+  final Value<String> characterId;
+  final Value<int> sortOrder;
+  final Value<double> talkativeness;
+  final Value<int> cooldownSeconds;
+  final Value<bool> muted;
+  final Value<String?> groupNickname;
+  final Value<String?> activityRatesJson;
+  final Value<bool> isUserRole;
+  final Value<int> rowid;
+  const GroupMembersCompanion({
+    this.groupId = const Value.absent(),
+    this.characterId = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.talkativeness = const Value.absent(),
+    this.cooldownSeconds = const Value.absent(),
+    this.muted = const Value.absent(),
+    this.groupNickname = const Value.absent(),
+    this.activityRatesJson = const Value.absent(),
+    this.isUserRole = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  GroupMembersCompanion.insert({
+    required String groupId,
+    required String characterId,
+    this.sortOrder = const Value.absent(),
+    this.talkativeness = const Value.absent(),
+    this.cooldownSeconds = const Value.absent(),
+    this.muted = const Value.absent(),
+    this.groupNickname = const Value.absent(),
+    this.activityRatesJson = const Value.absent(),
+    this.isUserRole = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : groupId = Value(groupId),
+       characterId = Value(characterId);
+  static Insertable<GroupMember> custom({
+    Expression<String>? groupId,
+    Expression<String>? characterId,
+    Expression<int>? sortOrder,
+    Expression<double>? talkativeness,
+    Expression<int>? cooldownSeconds,
+    Expression<bool>? muted,
+    Expression<String>? groupNickname,
+    Expression<String>? activityRatesJson,
+    Expression<bool>? isUserRole,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (groupId != null) 'group_id': groupId,
+      if (characterId != null) 'character_id': characterId,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (talkativeness != null) 'talkativeness': talkativeness,
+      if (cooldownSeconds != null) 'cooldown_seconds': cooldownSeconds,
+      if (muted != null) 'muted': muted,
+      if (groupNickname != null) 'group_nickname': groupNickname,
+      if (activityRatesJson != null) 'activity_rates_json': activityRatesJson,
+      if (isUserRole != null) 'is_user_role': isUserRole,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  GroupMembersCompanion copyWith({
+    Value<String>? groupId,
+    Value<String>? characterId,
+    Value<int>? sortOrder,
+    Value<double>? talkativeness,
+    Value<int>? cooldownSeconds,
+    Value<bool>? muted,
+    Value<String?>? groupNickname,
+    Value<String?>? activityRatesJson,
+    Value<bool>? isUserRole,
+    Value<int>? rowid,
+  }) {
+    return GroupMembersCompanion(
+      groupId: groupId ?? this.groupId,
+      characterId: characterId ?? this.characterId,
+      sortOrder: sortOrder ?? this.sortOrder,
+      talkativeness: talkativeness ?? this.talkativeness,
+      cooldownSeconds: cooldownSeconds ?? this.cooldownSeconds,
+      muted: muted ?? this.muted,
+      groupNickname: groupNickname ?? this.groupNickname,
+      activityRatesJson: activityRatesJson ?? this.activityRatesJson,
+      isUserRole: isUserRole ?? this.isUserRole,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (characterId.present) {
+      map['character_id'] = Variable<String>(characterId.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (talkativeness.present) {
+      map['talkativeness'] = Variable<double>(talkativeness.value);
+    }
+    if (cooldownSeconds.present) {
+      map['cooldown_seconds'] = Variable<int>(cooldownSeconds.value);
+    }
+    if (muted.present) {
+      map['muted'] = Variable<bool>(muted.value);
+    }
+    if (groupNickname.present) {
+      map['group_nickname'] = Variable<String>(groupNickname.value);
+    }
+    if (activityRatesJson.present) {
+      map['activity_rates_json'] = Variable<String>(activityRatesJson.value);
+    }
+    if (isUserRole.present) {
+      map['is_user_role'] = Variable<bool>(isUserRole.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('GroupMembersCompanion(')
+          ..write('groupId: $groupId, ')
+          ..write('characterId: $characterId, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('talkativeness: $talkativeness, ')
+          ..write('cooldownSeconds: $cooldownSeconds, ')
+          ..write('muted: $muted, ')
+          ..write('groupNickname: $groupNickname, ')
+          ..write('activityRatesJson: $activityRatesJson, ')
+          ..write('isUserRole: $isUserRole, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4443,1804 +6074,3589 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $MessageProjectionMappingsTable(this);
   late final $MessageBlocksTable messageBlocks = $MessageBlocksTable(this);
   late final $ProvidersTable providers = $ProvidersTable(this);
+  late final $GroupMembersTable groupMembers = $GroupMembersTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-        conversations,
-        messages,
-        messageProjectionMappings,
-        messageBlocks,
-        providers
-      ];
+    conversations,
+    messages,
+    messageProjectionMappings,
+    messageBlocks,
+    providers,
+    groupMembers,
+  ];
 }
 
-typedef $$ConversationsTableCreateCompanionBuilder = ConversationsCompanion
-    Function({
-  required String id,
-  required String title,
-  required String displayName,
-  Value<String?> avatarUrl,
-  Value<String?> characterImage,
-  Value<String?> chatBackgroundImage,
-  Value<double?> chatBackgroundMaskOpacity,
-  Value<double?> chatBackgroundBlurSigma,
-  Value<String?> chatBackgroundFraming,
-  Value<String?> blurredBackground,
-  Value<String?> selfAddress,
-  Value<String?> addressUser,
-  Value<String?> voiceFile,
-  Value<String> personaPrompt,
-  Value<String?> defaultProvider,
-  Value<String?> sessionProvider,
-  Value<bool> isPinned,
-  Value<bool> isHidden,
-  Value<bool> isFavorite,
-  Value<bool> isMuted,
-  Value<bool> notificationSound,
-  Value<String?> enabledPlugins,
-  Value<String?> recipeId,
-  Value<String?> thinkingLevels,
-  Value<String?> chatDisplayStyle,
-  Value<double?> imagePreviewScale,
-  Value<bool?> expandAudioText,
-  Value<bool?> hideUserAvatar,
-  Value<bool?> chunkEnabled,
-  Value<bool?> filterPunctuation,
-  Value<String?> chunkPunctuationSetId,
-  Value<String?> agentMode,
-  Value<String?> lastMessage,
-  Value<int?> lastMessageTime,
-  Value<int> unreadCount,
-  Value<String?> parentConversationId,
-  Value<String?> forkFromMessageId,
-  Value<String?> conflictOf,
-  Value<String?> contextStartMessageId,
-  Value<int?> deletedAt,
-  Value<int?> purgeAt,
-  required int createdAt,
-  required int updatedAt,
-  Value<int> rowid,
-});
-typedef $$ConversationsTableUpdateCompanionBuilder = ConversationsCompanion
-    Function({
-  Value<String> id,
-  Value<String> title,
-  Value<String> displayName,
-  Value<String?> avatarUrl,
-  Value<String?> characterImage,
-  Value<String?> chatBackgroundImage,
-  Value<double?> chatBackgroundMaskOpacity,
-  Value<double?> chatBackgroundBlurSigma,
-  Value<String?> chatBackgroundFraming,
-  Value<String?> blurredBackground,
-  Value<String?> selfAddress,
-  Value<String?> addressUser,
-  Value<String?> voiceFile,
-  Value<String> personaPrompt,
-  Value<String?> defaultProvider,
-  Value<String?> sessionProvider,
-  Value<bool> isPinned,
-  Value<bool> isHidden,
-  Value<bool> isFavorite,
-  Value<bool> isMuted,
-  Value<bool> notificationSound,
-  Value<String?> enabledPlugins,
-  Value<String?> recipeId,
-  Value<String?> thinkingLevels,
-  Value<String?> chatDisplayStyle,
-  Value<double?> imagePreviewScale,
-  Value<bool?> expandAudioText,
-  Value<bool?> hideUserAvatar,
-  Value<bool?> chunkEnabled,
-  Value<bool?> filterPunctuation,
-  Value<String?> chunkPunctuationSetId,
-  Value<String?> agentMode,
-  Value<String?> lastMessage,
-  Value<int?> lastMessageTime,
-  Value<int> unreadCount,
-  Value<String?> parentConversationId,
-  Value<String?> forkFromMessageId,
-  Value<String?> conflictOf,
-  Value<String?> contextStartMessageId,
-  Value<int?> deletedAt,
-  Value<int?> purgeAt,
-  Value<int> createdAt,
-  Value<int> updatedAt,
-  Value<int> rowid,
-});
+typedef $$ConversationsTableCreateCompanionBuilder =
+    ConversationsCompanion Function({
+      required String id,
+      required String title,
+      required String displayName,
+      Value<String?> avatarUrl,
+      Value<String?> characterImage,
+      Value<String?> chatBackgroundImage,
+      Value<double?> chatBackgroundMaskOpacity,
+      Value<double?> chatBackgroundBlurSigma,
+      Value<String?> chatBackgroundFraming,
+      Value<String?> blurredBackground,
+      Value<String?> selfAddress,
+      Value<String?> addressUser,
+      Value<String?> voiceFile,
+      Value<String> personaPrompt,
+      Value<String?> defaultProvider,
+      Value<String?> sessionProvider,
+      Value<bool> isPinned,
+      Value<bool> isHidden,
+      Value<bool> isFavorite,
+      Value<bool> isMuted,
+      Value<bool> notificationSound,
+      Value<String?> enabledPlugins,
+      Value<String?> recipeId,
+      Value<String?> thinkingLevels,
+      Value<String?> chatDisplayStyle,
+      Value<double?> imagePreviewScale,
+      Value<bool?> expandAudioText,
+      Value<bool?> hideUserAvatar,
+      Value<bool?> chunkEnabled,
+      Value<bool?> filterPunctuation,
+      Value<String?> chunkPunctuationSetId,
+      Value<String?> agentMode,
+      Value<String> kind,
+      Value<String?> groupSettingsJson,
+      Value<String?> lastMessage,
+      Value<int?> lastMessageTime,
+      Value<int> unreadCount,
+      Value<String?> parentConversationId,
+      Value<String?> forkFromMessageId,
+      Value<String?> conflictOf,
+      Value<String?> contextStartMessageId,
+      Value<int?> deletedAt,
+      Value<int?> purgeAt,
+      required int createdAt,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ConversationsTableUpdateCompanionBuilder =
+    ConversationsCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String> displayName,
+      Value<String?> avatarUrl,
+      Value<String?> characterImage,
+      Value<String?> chatBackgroundImage,
+      Value<double?> chatBackgroundMaskOpacity,
+      Value<double?> chatBackgroundBlurSigma,
+      Value<String?> chatBackgroundFraming,
+      Value<String?> blurredBackground,
+      Value<String?> selfAddress,
+      Value<String?> addressUser,
+      Value<String?> voiceFile,
+      Value<String> personaPrompt,
+      Value<String?> defaultProvider,
+      Value<String?> sessionProvider,
+      Value<bool> isPinned,
+      Value<bool> isHidden,
+      Value<bool> isFavorite,
+      Value<bool> isMuted,
+      Value<bool> notificationSound,
+      Value<String?> enabledPlugins,
+      Value<String?> recipeId,
+      Value<String?> thinkingLevels,
+      Value<String?> chatDisplayStyle,
+      Value<double?> imagePreviewScale,
+      Value<bool?> expandAudioText,
+      Value<bool?> hideUserAvatar,
+      Value<bool?> chunkEnabled,
+      Value<bool?> filterPunctuation,
+      Value<String?> chunkPunctuationSetId,
+      Value<String?> agentMode,
+      Value<String> kind,
+      Value<String?> groupSettingsJson,
+      Value<String?> lastMessage,
+      Value<int?> lastMessageTime,
+      Value<int> unreadCount,
+      Value<String?> parentConversationId,
+      Value<String?> forkFromMessageId,
+      Value<String?> conflictOf,
+      Value<String?> contextStartMessageId,
+      Value<int?> deletedAt,
+      Value<int?> purgeAt,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
 
-class $$ConversationsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $ConversationsTable,
-    Conversation,
-    $$ConversationsTableFilterComposer,
-    $$ConversationsTableOrderingComposer,
-    $$ConversationsTableCreateCompanionBuilder,
-    $$ConversationsTableUpdateCompanionBuilder> {
-  $$ConversationsTableTableManager(_$AppDatabase db, $ConversationsTable table)
-      : super(TableManagerState(
-          db: db,
-          table: table,
-          filteringComposer:
-              $$ConversationsTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$ConversationsTableOrderingComposer(ComposerState(db, table)),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> title = const Value.absent(),
-            Value<String> displayName = const Value.absent(),
-            Value<String?> avatarUrl = const Value.absent(),
-            Value<String?> characterImage = const Value.absent(),
-            Value<String?> chatBackgroundImage = const Value.absent(),
-            Value<double?> chatBackgroundMaskOpacity = const Value.absent(),
-            Value<double?> chatBackgroundBlurSigma = const Value.absent(),
-            Value<String?> chatBackgroundFraming = const Value.absent(),
-            Value<String?> blurredBackground = const Value.absent(),
-            Value<String?> selfAddress = const Value.absent(),
-            Value<String?> addressUser = const Value.absent(),
-            Value<String?> voiceFile = const Value.absent(),
-            Value<String> personaPrompt = const Value.absent(),
-            Value<String?> defaultProvider = const Value.absent(),
-            Value<String?> sessionProvider = const Value.absent(),
-            Value<bool> isPinned = const Value.absent(),
-            Value<bool> isHidden = const Value.absent(),
-            Value<bool> isFavorite = const Value.absent(),
-            Value<bool> isMuted = const Value.absent(),
-            Value<bool> notificationSound = const Value.absent(),
-            Value<String?> enabledPlugins = const Value.absent(),
-            Value<String?> recipeId = const Value.absent(),
-            Value<String?> thinkingLevels = const Value.absent(),
-            Value<String?> chatDisplayStyle = const Value.absent(),
-            Value<double?> imagePreviewScale = const Value.absent(),
-            Value<bool?> expandAudioText = const Value.absent(),
-            Value<bool?> hideUserAvatar = const Value.absent(),
-            Value<bool?> chunkEnabled = const Value.absent(),
-            Value<bool?> filterPunctuation = const Value.absent(),
-            Value<String?> chunkPunctuationSetId = const Value.absent(),
-            Value<String?> agentMode = const Value.absent(),
-            Value<String?> lastMessage = const Value.absent(),
-            Value<int?> lastMessageTime = const Value.absent(),
-            Value<int> unreadCount = const Value.absent(),
-            Value<String?> parentConversationId = const Value.absent(),
-            Value<String?> forkFromMessageId = const Value.absent(),
-            Value<String?> conflictOf = const Value.absent(),
-            Value<String?> contextStartMessageId = const Value.absent(),
-            Value<int?> deletedAt = const Value.absent(),
-            Value<int?> purgeAt = const Value.absent(),
-            Value<int> createdAt = const Value.absent(),
-            Value<int> updatedAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              ConversationsCompanion(
-            id: id,
-            title: title,
-            displayName: displayName,
-            avatarUrl: avatarUrl,
-            characterImage: characterImage,
-            chatBackgroundImage: chatBackgroundImage,
-            chatBackgroundMaskOpacity: chatBackgroundMaskOpacity,
-            chatBackgroundBlurSigma: chatBackgroundBlurSigma,
-            chatBackgroundFraming: chatBackgroundFraming,
-            blurredBackground: blurredBackground,
-            selfAddress: selfAddress,
-            addressUser: addressUser,
-            voiceFile: voiceFile,
-            personaPrompt: personaPrompt,
-            defaultProvider: defaultProvider,
-            sessionProvider: sessionProvider,
-            isPinned: isPinned,
-            isHidden: isHidden,
-            isFavorite: isFavorite,
-            isMuted: isMuted,
-            notificationSound: notificationSound,
-            enabledPlugins: enabledPlugins,
-            recipeId: recipeId,
-            thinkingLevels: thinkingLevels,
-            chatDisplayStyle: chatDisplayStyle,
-            imagePreviewScale: imagePreviewScale,
-            expandAudioText: expandAudioText,
-            hideUserAvatar: hideUserAvatar,
-            chunkEnabled: chunkEnabled,
-            filterPunctuation: filterPunctuation,
-            chunkPunctuationSetId: chunkPunctuationSetId,
-            agentMode: agentMode,
-            lastMessage: lastMessage,
-            lastMessageTime: lastMessageTime,
-            unreadCount: unreadCount,
-            parentConversationId: parentConversationId,
-            forkFromMessageId: forkFromMessageId,
-            conflictOf: conflictOf,
-            contextStartMessageId: contextStartMessageId,
-            deletedAt: deletedAt,
-            purgeAt: purgeAt,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String title,
-            required String displayName,
-            Value<String?> avatarUrl = const Value.absent(),
-            Value<String?> characterImage = const Value.absent(),
-            Value<String?> chatBackgroundImage = const Value.absent(),
-            Value<double?> chatBackgroundMaskOpacity = const Value.absent(),
-            Value<double?> chatBackgroundBlurSigma = const Value.absent(),
-            Value<String?> chatBackgroundFraming = const Value.absent(),
-            Value<String?> blurredBackground = const Value.absent(),
-            Value<String?> selfAddress = const Value.absent(),
-            Value<String?> addressUser = const Value.absent(),
-            Value<String?> voiceFile = const Value.absent(),
-            Value<String> personaPrompt = const Value.absent(),
-            Value<String?> defaultProvider = const Value.absent(),
-            Value<String?> sessionProvider = const Value.absent(),
-            Value<bool> isPinned = const Value.absent(),
-            Value<bool> isHidden = const Value.absent(),
-            Value<bool> isFavorite = const Value.absent(),
-            Value<bool> isMuted = const Value.absent(),
-            Value<bool> notificationSound = const Value.absent(),
-            Value<String?> enabledPlugins = const Value.absent(),
-            Value<String?> recipeId = const Value.absent(),
-            Value<String?> thinkingLevels = const Value.absent(),
-            Value<String?> chatDisplayStyle = const Value.absent(),
-            Value<double?> imagePreviewScale = const Value.absent(),
-            Value<bool?> expandAudioText = const Value.absent(),
-            Value<bool?> hideUserAvatar = const Value.absent(),
-            Value<bool?> chunkEnabled = const Value.absent(),
-            Value<bool?> filterPunctuation = const Value.absent(),
-            Value<String?> chunkPunctuationSetId = const Value.absent(),
-            Value<String?> agentMode = const Value.absent(),
-            Value<String?> lastMessage = const Value.absent(),
-            Value<int?> lastMessageTime = const Value.absent(),
-            Value<int> unreadCount = const Value.absent(),
-            Value<String?> parentConversationId = const Value.absent(),
-            Value<String?> forkFromMessageId = const Value.absent(),
-            Value<String?> conflictOf = const Value.absent(),
-            Value<String?> contextStartMessageId = const Value.absent(),
-            Value<int?> deletedAt = const Value.absent(),
-            Value<int?> purgeAt = const Value.absent(),
-            required int createdAt,
-            required int updatedAt,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              ConversationsCompanion.insert(
-            id: id,
-            title: title,
-            displayName: displayName,
-            avatarUrl: avatarUrl,
-            characterImage: characterImage,
-            chatBackgroundImage: chatBackgroundImage,
-            chatBackgroundMaskOpacity: chatBackgroundMaskOpacity,
-            chatBackgroundBlurSigma: chatBackgroundBlurSigma,
-            chatBackgroundFraming: chatBackgroundFraming,
-            blurredBackground: blurredBackground,
-            selfAddress: selfAddress,
-            addressUser: addressUser,
-            voiceFile: voiceFile,
-            personaPrompt: personaPrompt,
-            defaultProvider: defaultProvider,
-            sessionProvider: sessionProvider,
-            isPinned: isPinned,
-            isHidden: isHidden,
-            isFavorite: isFavorite,
-            isMuted: isMuted,
-            notificationSound: notificationSound,
-            enabledPlugins: enabledPlugins,
-            recipeId: recipeId,
-            thinkingLevels: thinkingLevels,
-            chatDisplayStyle: chatDisplayStyle,
-            imagePreviewScale: imagePreviewScale,
-            expandAudioText: expandAudioText,
-            hideUserAvatar: hideUserAvatar,
-            chunkEnabled: chunkEnabled,
-            filterPunctuation: filterPunctuation,
-            chunkPunctuationSetId: chunkPunctuationSetId,
-            agentMode: agentMode,
-            lastMessage: lastMessage,
-            lastMessageTime: lastMessageTime,
-            unreadCount: unreadCount,
-            parentConversationId: parentConversationId,
-            forkFromMessageId: forkFromMessageId,
-            conflictOf: conflictOf,
-            contextStartMessageId: contextStartMessageId,
-            deletedAt: deletedAt,
-            purgeAt: purgeAt,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            rowid: rowid,
-          ),
-        ));
+final class $$ConversationsTableReferences
+    extends BaseReferences<_$AppDatabase, $ConversationsTable, Conversation> {
+  $$ConversationsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$MessagesTable, List<Message>> _messagesRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.messages,
+    aliasName: 'conversations__id__messages__conversation_id',
+  );
+
+  $$MessagesTableProcessedTableManager get messagesRefs {
+    final manager = $$MessagesTableTableManager(
+      $_db,
+      $_db.messages,
+    ).filter((f) => f.conversationId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_messagesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $MessageProjectionMappingsTable,
+    List<MessageProjectionMapping>
+  >
+  _messageProjectionMappingsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.messageProjectionMappings,
+        aliasName:
+            'conversations__id__message_projection_mappings__conversation_id',
+      );
+
+  $$MessageProjectionMappingsTableProcessedTableManager
+  get messageProjectionMappingsRefs {
+    final manager = $$MessageProjectionMappingsTableTableManager(
+      $_db,
+      $_db.messageProjectionMappings,
+    ).filter((f) => f.conversationId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _messageProjectionMappingsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ConversationsTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $ConversationsTable> {
-  $$ConversationsTableFilterComposer(super.$state);
-  ColumnFilters<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $ConversationsTable> {
+  $$ConversationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get title => $state.composableBuilder(
-      column: $state.table.title,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get displayName => $state.composableBuilder(
-      column: $state.table.displayName,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get avatarUrl => $state.composableBuilder(
-      column: $state.table.avatarUrl,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get avatarUrl => $composableBuilder(
+    column: $table.avatarUrl,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get characterImage => $state.composableBuilder(
-      column: $state.table.characterImage,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get characterImage => $composableBuilder(
+    column: $table.characterImage,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get chatBackgroundImage => $state.composableBuilder(
-      column: $state.table.chatBackgroundImage,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get chatBackgroundImage => $composableBuilder(
+    column: $table.chatBackgroundImage,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get chatBackgroundMaskOpacity =>
-      $state.composableBuilder(
-          column: $state.table.chatBackgroundMaskOpacity,
-          builder: (column, joinBuilders) =>
-              ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<double> get chatBackgroundMaskOpacity => $composableBuilder(
+    column: $table.chatBackgroundMaskOpacity,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get chatBackgroundBlurSigma => $state.composableBuilder(
-      column: $state.table.chatBackgroundBlurSigma,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<double> get chatBackgroundBlurSigma => $composableBuilder(
+    column: $table.chatBackgroundBlurSigma,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get chatBackgroundFraming => $state.composableBuilder(
-      column: $state.table.chatBackgroundFraming,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get chatBackgroundFraming => $composableBuilder(
+    column: $table.chatBackgroundFraming,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get blurredBackground => $state.composableBuilder(
-      column: $state.table.blurredBackground,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get blurredBackground => $composableBuilder(
+    column: $table.blurredBackground,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get selfAddress => $state.composableBuilder(
-      column: $state.table.selfAddress,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get selfAddress => $composableBuilder(
+    column: $table.selfAddress,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get addressUser => $state.composableBuilder(
-      column: $state.table.addressUser,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get addressUser => $composableBuilder(
+    column: $table.addressUser,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get voiceFile => $state.composableBuilder(
-      column: $state.table.voiceFile,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get voiceFile => $composableBuilder(
+    column: $table.voiceFile,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get personaPrompt => $state.composableBuilder(
-      column: $state.table.personaPrompt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get personaPrompt => $composableBuilder(
+    column: $table.personaPrompt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get defaultProvider => $state.composableBuilder(
-      column: $state.table.defaultProvider,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get defaultProvider => $composableBuilder(
+    column: $table.defaultProvider,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get sessionProvider => $state.composableBuilder(
-      column: $state.table.sessionProvider,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get sessionProvider => $composableBuilder(
+    column: $table.sessionProvider,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isPinned => $state.composableBuilder(
-      column: $state.table.isPinned,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<bool> get isPinned => $composableBuilder(
+    column: $table.isPinned,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isHidden => $state.composableBuilder(
-      column: $state.table.isHidden,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<bool> get isHidden => $composableBuilder(
+    column: $table.isHidden,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isFavorite => $state.composableBuilder(
-      column: $state.table.isFavorite,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isMuted => $state.composableBuilder(
-      column: $state.table.isMuted,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<bool> get isMuted => $composableBuilder(
+    column: $table.isMuted,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get notificationSound => $state.composableBuilder(
-      column: $state.table.notificationSound,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<bool> get notificationSound => $composableBuilder(
+    column: $table.notificationSound,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get enabledPlugins => $state.composableBuilder(
-      column: $state.table.enabledPlugins,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get enabledPlugins => $composableBuilder(
+    column: $table.enabledPlugins,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get recipeId => $state.composableBuilder(
-      column: $state.table.recipeId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get recipeId => $composableBuilder(
+    column: $table.recipeId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get thinkingLevels => $state.composableBuilder(
-      column: $state.table.thinkingLevels,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get thinkingLevels => $composableBuilder(
+    column: $table.thinkingLevels,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get chatDisplayStyle => $state.composableBuilder(
-      column: $state.table.chatDisplayStyle,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get chatDisplayStyle => $composableBuilder(
+    column: $table.chatDisplayStyle,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get imagePreviewScale => $state.composableBuilder(
-      column: $state.table.imagePreviewScale,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<double> get imagePreviewScale => $composableBuilder(
+    column: $table.imagePreviewScale,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get expandAudioText => $state.composableBuilder(
-      column: $state.table.expandAudioText,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<bool> get expandAudioText => $composableBuilder(
+    column: $table.expandAudioText,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get hideUserAvatar => $state.composableBuilder(
-      column: $state.table.hideUserAvatar,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<bool> get hideUserAvatar => $composableBuilder(
+    column: $table.hideUserAvatar,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get chunkEnabled => $state.composableBuilder(
-      column: $state.table.chunkEnabled,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<bool> get chunkEnabled => $composableBuilder(
+    column: $table.chunkEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get filterPunctuation => $state.composableBuilder(
-      column: $state.table.filterPunctuation,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<bool> get filterPunctuation => $composableBuilder(
+    column: $table.filterPunctuation,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get chunkPunctuationSetId => $state.composableBuilder(
-      column: $state.table.chunkPunctuationSetId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get chunkPunctuationSetId => $composableBuilder(
+    column: $table.chunkPunctuationSetId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get agentMode => $state.composableBuilder(
-      column: $state.table.agentMode,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get agentMode => $composableBuilder(
+    column: $table.agentMode,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get lastMessage => $state.composableBuilder(
-      column: $state.table.lastMessage,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get lastMessageTime => $state.composableBuilder(
-      column: $state.table.lastMessageTime,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get groupSettingsJson => $composableBuilder(
+    column: $table.groupSettingsJson,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get unreadCount => $state.composableBuilder(
-      column: $state.table.unreadCount,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get lastMessage => $composableBuilder(
+    column: $table.lastMessage,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get parentConversationId => $state.composableBuilder(
-      column: $state.table.parentConversationId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get lastMessageTime => $composableBuilder(
+    column: $table.lastMessageTime,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get forkFromMessageId => $state.composableBuilder(
-      column: $state.table.forkFromMessageId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get unreadCount => $composableBuilder(
+    column: $table.unreadCount,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get conflictOf => $state.composableBuilder(
-      column: $state.table.conflictOf,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get parentConversationId => $composableBuilder(
+    column: $table.parentConversationId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get contextStartMessageId => $state.composableBuilder(
-      column: $state.table.contextStartMessageId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get forkFromMessageId => $composableBuilder(
+    column: $table.forkFromMessageId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get deletedAt => $state.composableBuilder(
-      column: $state.table.deletedAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get conflictOf => $composableBuilder(
+    column: $table.conflictOf,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get purgeAt => $state.composableBuilder(
-      column: $state.table.purgeAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get contextStartMessageId => $composableBuilder(
+    column: $table.contextStartMessageId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get updatedAt => $state.composableBuilder(
-      column: $state.table.updatedAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get purgeAt => $composableBuilder(
+    column: $table.purgeAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ComposableFilter messagesRefs(
-      ComposableFilter Function($$MessagesTableFilterComposer f) f) {
-    final $$MessagesTableFilterComposer composer = $state.composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $state.db.messages,
-        getReferencedColumn: (t) => t.conversationId,
-        builder: (joinBuilder, parentComposers) =>
-            $$MessagesTableFilterComposer(ComposerState(
-                $state.db, $state.db.messages, joinBuilder, parentComposers)));
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> messagesRefs(
+    Expression<bool> Function($$MessagesTableFilterComposer f) f,
+  ) {
+    final $$MessagesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.messages,
+      getReferencedColumn: (t) => t.conversationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessagesTableFilterComposer(
+            $db: $db,
+            $table: $db.messages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 
-  ComposableFilter messageProjectionMappingsRefs(
-      ComposableFilter Function(
-              $$MessageProjectionMappingsTableFilterComposer f)
-          f) {
+  Expression<bool> messageProjectionMappingsRefs(
+    Expression<bool> Function($$MessageProjectionMappingsTableFilterComposer f)
+    f,
+  ) {
     final $$MessageProjectionMappingsTableFilterComposer composer =
-        $state.composerBuilder(
-            composer: this,
-            getCurrentColumn: (t) => t.id,
-            referencedTable: $state.db.messageProjectionMappings,
-            getReferencedColumn: (t) => t.conversationId,
-            builder: (joinBuilder, parentComposers) =>
-                $$MessageProjectionMappingsTableFilterComposer(ComposerState(
-                    $state.db,
-                    $state.db.messageProjectionMappings,
-                    joinBuilder,
-                    parentComposers)));
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.messageProjectionMappings,
+          getReferencedColumn: (t) => t.conversationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MessageProjectionMappingsTableFilterComposer(
+                $db: $db,
+                $table: $db.messageProjectionMappings,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
 
 class $$ConversationsTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $ConversationsTable> {
-  $$ConversationsTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $ConversationsTable> {
+  $$ConversationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get title => $state.composableBuilder(
-      column: $state.table.title,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get displayName => $state.composableBuilder(
-      column: $state.table.displayName,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get avatarUrl => $state.composableBuilder(
-      column: $state.table.avatarUrl,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get avatarUrl => $composableBuilder(
+    column: $table.avatarUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get characterImage => $state.composableBuilder(
-      column: $state.table.characterImage,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get characterImage => $composableBuilder(
+    column: $table.characterImage,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get chatBackgroundImage => $state.composableBuilder(
-      column: $state.table.chatBackgroundImage,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get chatBackgroundImage => $composableBuilder(
+    column: $table.chatBackgroundImage,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get chatBackgroundMaskOpacity => $state
-      .composableBuilder(
-          column: $state.table.chatBackgroundMaskOpacity,
-          builder: (column, joinBuilders) =>
-              ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<double> get chatBackgroundMaskOpacity => $composableBuilder(
+    column: $table.chatBackgroundMaskOpacity,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get chatBackgroundBlurSigma =>
-      $state.composableBuilder(
-          column: $state.table.chatBackgroundBlurSigma,
-          builder: (column, joinBuilders) =>
-              ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<double> get chatBackgroundBlurSigma => $composableBuilder(
+    column: $table.chatBackgroundBlurSigma,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get chatBackgroundFraming => $state.composableBuilder(
-      column: $state.table.chatBackgroundFraming,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get chatBackgroundFraming => $composableBuilder(
+    column: $table.chatBackgroundFraming,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get blurredBackground => $state.composableBuilder(
-      column: $state.table.blurredBackground,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get blurredBackground => $composableBuilder(
+    column: $table.blurredBackground,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get selfAddress => $state.composableBuilder(
-      column: $state.table.selfAddress,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get selfAddress => $composableBuilder(
+    column: $table.selfAddress,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get addressUser => $state.composableBuilder(
-      column: $state.table.addressUser,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get addressUser => $composableBuilder(
+    column: $table.addressUser,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get voiceFile => $state.composableBuilder(
-      column: $state.table.voiceFile,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get voiceFile => $composableBuilder(
+    column: $table.voiceFile,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get personaPrompt => $state.composableBuilder(
-      column: $state.table.personaPrompt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get personaPrompt => $composableBuilder(
+    column: $table.personaPrompt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get defaultProvider => $state.composableBuilder(
-      column: $state.table.defaultProvider,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get defaultProvider => $composableBuilder(
+    column: $table.defaultProvider,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get sessionProvider => $state.composableBuilder(
-      column: $state.table.sessionProvider,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get sessionProvider => $composableBuilder(
+    column: $table.sessionProvider,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isPinned => $state.composableBuilder(
-      column: $state.table.isPinned,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<bool> get isPinned => $composableBuilder(
+    column: $table.isPinned,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isHidden => $state.composableBuilder(
-      column: $state.table.isHidden,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<bool> get isHidden => $composableBuilder(
+    column: $table.isHidden,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isFavorite => $state.composableBuilder(
-      column: $state.table.isFavorite,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isMuted => $state.composableBuilder(
-      column: $state.table.isMuted,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<bool> get isMuted => $composableBuilder(
+    column: $table.isMuted,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get notificationSound => $state.composableBuilder(
-      column: $state.table.notificationSound,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<bool> get notificationSound => $composableBuilder(
+    column: $table.notificationSound,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get enabledPlugins => $state.composableBuilder(
-      column: $state.table.enabledPlugins,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get enabledPlugins => $composableBuilder(
+    column: $table.enabledPlugins,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get recipeId => $state.composableBuilder(
-      column: $state.table.recipeId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get recipeId => $composableBuilder(
+    column: $table.recipeId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get thinkingLevels => $state.composableBuilder(
-      column: $state.table.thinkingLevels,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get thinkingLevels => $composableBuilder(
+    column: $table.thinkingLevels,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get chatDisplayStyle => $state.composableBuilder(
-      column: $state.table.chatDisplayStyle,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get chatDisplayStyle => $composableBuilder(
+    column: $table.chatDisplayStyle,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get imagePreviewScale => $state.composableBuilder(
-      column: $state.table.imagePreviewScale,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<double> get imagePreviewScale => $composableBuilder(
+    column: $table.imagePreviewScale,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get expandAudioText => $state.composableBuilder(
-      column: $state.table.expandAudioText,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<bool> get expandAudioText => $composableBuilder(
+    column: $table.expandAudioText,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get hideUserAvatar => $state.composableBuilder(
-      column: $state.table.hideUserAvatar,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<bool> get hideUserAvatar => $composableBuilder(
+    column: $table.hideUserAvatar,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get chunkEnabled => $state.composableBuilder(
-      column: $state.table.chunkEnabled,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<bool> get chunkEnabled => $composableBuilder(
+    column: $table.chunkEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get filterPunctuation => $state.composableBuilder(
-      column: $state.table.filterPunctuation,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<bool> get filterPunctuation => $composableBuilder(
+    column: $table.filterPunctuation,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get chunkPunctuationSetId => $state.composableBuilder(
-      column: $state.table.chunkPunctuationSetId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get chunkPunctuationSetId => $composableBuilder(
+    column: $table.chunkPunctuationSetId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get agentMode => $state.composableBuilder(
-      column: $state.table.agentMode,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get agentMode => $composableBuilder(
+    column: $table.agentMode,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get lastMessage => $state.composableBuilder(
-      column: $state.table.lastMessage,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get lastMessageTime => $state.composableBuilder(
-      column: $state.table.lastMessageTime,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get groupSettingsJson => $composableBuilder(
+    column: $table.groupSettingsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get unreadCount => $state.composableBuilder(
-      column: $state.table.unreadCount,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get lastMessage => $composableBuilder(
+    column: $table.lastMessage,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get parentConversationId => $state.composableBuilder(
-      column: $state.table.parentConversationId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get lastMessageTime => $composableBuilder(
+    column: $table.lastMessageTime,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get forkFromMessageId => $state.composableBuilder(
-      column: $state.table.forkFromMessageId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get unreadCount => $composableBuilder(
+    column: $table.unreadCount,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get conflictOf => $state.composableBuilder(
-      column: $state.table.conflictOf,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get parentConversationId => $composableBuilder(
+    column: $table.parentConversationId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get contextStartMessageId => $state.composableBuilder(
-      column: $state.table.contextStartMessageId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get forkFromMessageId => $composableBuilder(
+    column: $table.forkFromMessageId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get deletedAt => $state.composableBuilder(
-      column: $state.table.deletedAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get conflictOf => $composableBuilder(
+    column: $table.conflictOf,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get purgeAt => $state.composableBuilder(
-      column: $state.table.purgeAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get contextStartMessageId => $composableBuilder(
+    column: $table.contextStartMessageId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get updatedAt => $state.composableBuilder(
-      column: $state.table.updatedAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get purgeAt => $composableBuilder(
+    column: $table.purgeAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-typedef $$MessagesTableCreateCompanionBuilder = MessagesCompanion Function({
-  required String id,
-  required String conversationId,
-  required String role,
-  required String content,
-  Value<String> status,
-  Value<bool> summarized,
-  Value<int?> summarizedAt,
-  Value<String?> replacedBy,
-  Value<String?> sourceMessageId,
-  Value<String?> rawPayload,
-  Value<String?> conflictOf,
-  Value<int?> deletedAt,
-  Value<int?> purgeAt,
-  required int createdAt,
-  Value<int> rowid,
-});
-typedef $$MessagesTableUpdateCompanionBuilder = MessagesCompanion Function({
-  Value<String> id,
-  Value<String> conversationId,
-  Value<String> role,
-  Value<String> content,
-  Value<String> status,
-  Value<bool> summarized,
-  Value<int?> summarizedAt,
-  Value<String?> replacedBy,
-  Value<String?> sourceMessageId,
-  Value<String?> rawPayload,
-  Value<String?> conflictOf,
-  Value<int?> deletedAt,
-  Value<int?> purgeAt,
-  Value<int> createdAt,
-  Value<int> rowid,
-});
+class $$ConversationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ConversationsTable> {
+  $$ConversationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-class $$MessagesTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $MessagesTable,
-    Message,
-    $$MessagesTableFilterComposer,
-    $$MessagesTableOrderingComposer,
-    $$MessagesTableCreateCompanionBuilder,
-    $$MessagesTableUpdateCompanionBuilder> {
-  $$MessagesTableTableManager(_$AppDatabase db, $MessagesTable table)
-      : super(TableManagerState(
-          db: db,
-          table: table,
-          filteringComposer:
-              $$MessagesTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$MessagesTableOrderingComposer(ComposerState(db, table)),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> conversationId = const Value.absent(),
-            Value<String> role = const Value.absent(),
-            Value<String> content = const Value.absent(),
-            Value<String> status = const Value.absent(),
-            Value<bool> summarized = const Value.absent(),
-            Value<int?> summarizedAt = const Value.absent(),
-            Value<String?> replacedBy = const Value.absent(),
-            Value<String?> sourceMessageId = const Value.absent(),
-            Value<String?> rawPayload = const Value.absent(),
-            Value<String?> conflictOf = const Value.absent(),
-            Value<int?> deletedAt = const Value.absent(),
-            Value<int?> purgeAt = const Value.absent(),
-            Value<int> createdAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              MessagesCompanion(
-            id: id,
-            conversationId: conversationId,
-            role: role,
-            content: content,
-            status: status,
-            summarized: summarized,
-            summarizedAt: summarizedAt,
-            replacedBy: replacedBy,
-            sourceMessageId: sourceMessageId,
-            rawPayload: rawPayload,
-            conflictOf: conflictOf,
-            deletedAt: deletedAt,
-            purgeAt: purgeAt,
-            createdAt: createdAt,
-            rowid: rowid,
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get avatarUrl =>
+      $composableBuilder(column: $table.avatarUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get characterImage => $composableBuilder(
+    column: $table.characterImage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get chatBackgroundImage => $composableBuilder(
+    column: $table.chatBackgroundImage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get chatBackgroundMaskOpacity => $composableBuilder(
+    column: $table.chatBackgroundMaskOpacity,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get chatBackgroundBlurSigma => $composableBuilder(
+    column: $table.chatBackgroundBlurSigma,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get chatBackgroundFraming => $composableBuilder(
+    column: $table.chatBackgroundFraming,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get blurredBackground => $composableBuilder(
+    column: $table.blurredBackground,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get selfAddress => $composableBuilder(
+    column: $table.selfAddress,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get addressUser => $composableBuilder(
+    column: $table.addressUser,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get voiceFile =>
+      $composableBuilder(column: $table.voiceFile, builder: (column) => column);
+
+  GeneratedColumn<String> get personaPrompt => $composableBuilder(
+    column: $table.personaPrompt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultProvider => $composableBuilder(
+    column: $table.defaultProvider,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sessionProvider => $composableBuilder(
+    column: $table.sessionProvider,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isPinned =>
+      $composableBuilder(column: $table.isPinned, builder: (column) => column);
+
+  GeneratedColumn<bool> get isHidden =>
+      $composableBuilder(column: $table.isHidden, builder: (column) => column);
+
+  GeneratedColumn<bool> get isFavorite => $composableBuilder(
+    column: $table.isFavorite,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isMuted =>
+      $composableBuilder(column: $table.isMuted, builder: (column) => column);
+
+  GeneratedColumn<bool> get notificationSound => $composableBuilder(
+    column: $table.notificationSound,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get enabledPlugins => $composableBuilder(
+    column: $table.enabledPlugins,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get recipeId =>
+      $composableBuilder(column: $table.recipeId, builder: (column) => column);
+
+  GeneratedColumn<String> get thinkingLevels => $composableBuilder(
+    column: $table.thinkingLevels,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get chatDisplayStyle => $composableBuilder(
+    column: $table.chatDisplayStyle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get imagePreviewScale => $composableBuilder(
+    column: $table.imagePreviewScale,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get expandAudioText => $composableBuilder(
+    column: $table.expandAudioText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get hideUserAvatar => $composableBuilder(
+    column: $table.hideUserAvatar,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get chunkEnabled => $composableBuilder(
+    column: $table.chunkEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get filterPunctuation => $composableBuilder(
+    column: $table.filterPunctuation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get chunkPunctuationSetId => $composableBuilder(
+    column: $table.chunkPunctuationSetId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get agentMode =>
+      $composableBuilder(column: $table.agentMode, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get groupSettingsJson => $composableBuilder(
+    column: $table.groupSettingsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastMessage => $composableBuilder(
+    column: $table.lastMessage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastMessageTime => $composableBuilder(
+    column: $table.lastMessageTime,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unreadCount => $composableBuilder(
+    column: $table.unreadCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get parentConversationId => $composableBuilder(
+    column: $table.parentConversationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get forkFromMessageId => $composableBuilder(
+    column: $table.forkFromMessageId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get conflictOf => $composableBuilder(
+    column: $table.conflictOf,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contextStartMessageId => $composableBuilder(
+    column: $table.contextStartMessageId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get purgeAt =>
+      $composableBuilder(column: $table.purgeAt, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  Expression<T> messagesRefs<T extends Object>(
+    Expression<T> Function($$MessagesTableAnnotationComposer a) f,
+  ) {
+    final $$MessagesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.messages,
+      getReferencedColumn: (t) => t.conversationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessagesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.messages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
           ),
-          createCompanionCallback: ({
-            required String id,
-            required String conversationId,
-            required String role,
-            required String content,
-            Value<String> status = const Value.absent(),
-            Value<bool> summarized = const Value.absent(),
-            Value<int?> summarizedAt = const Value.absent(),
-            Value<String?> replacedBy = const Value.absent(),
-            Value<String?> sourceMessageId = const Value.absent(),
-            Value<String?> rawPayload = const Value.absent(),
-            Value<String?> conflictOf = const Value.absent(),
-            Value<int?> deletedAt = const Value.absent(),
-            Value<int?> purgeAt = const Value.absent(),
-            required int createdAt,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              MessagesCompanion.insert(
-            id: id,
-            conversationId: conversationId,
-            role: role,
-            content: content,
-            status: status,
-            summarized: summarized,
-            summarizedAt: summarizedAt,
-            replacedBy: replacedBy,
-            sourceMessageId: sourceMessageId,
-            rawPayload: rawPayload,
-            conflictOf: conflictOf,
-            deletedAt: deletedAt,
-            purgeAt: purgeAt,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
-        ));
-}
-
-class $$MessagesTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $MessagesTable> {
-  $$MessagesTableFilterComposer(super.$state);
-  ColumnFilters<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get role => $state.composableBuilder(
-      column: $state.table.role,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get content => $state.composableBuilder(
-      column: $state.table.content,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get status => $state.composableBuilder(
-      column: $state.table.status,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<bool> get summarized => $state.composableBuilder(
-      column: $state.table.summarized,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get summarizedAt => $state.composableBuilder(
-      column: $state.table.summarizedAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get replacedBy => $state.composableBuilder(
-      column: $state.table.replacedBy,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get sourceMessageId => $state.composableBuilder(
-      column: $state.table.sourceMessageId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get rawPayload => $state.composableBuilder(
-      column: $state.table.rawPayload,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<String> get conflictOf => $state.composableBuilder(
-      column: $state.table.conflictOf,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get deletedAt => $state.composableBuilder(
-      column: $state.table.deletedAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get purgeAt => $state.composableBuilder(
-      column: $state.table.purgeAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  ColumnFilters<int> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
-
-  $$ConversationsTableFilterComposer get conversationId {
-    final $$ConversationsTableFilterComposer composer = $state.composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.conversationId,
-        referencedTable: $state.db.conversations,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$ConversationsTableFilterComposer(ComposerState($state.db,
-                $state.db.conversations, joinBuilder, parentComposers)));
-    return composer;
-  }
-
-  ComposableFilter messageProjectionMappingsRefs(
-      ComposableFilter Function(
-              $$MessageProjectionMappingsTableFilterComposer f)
-          f) {
-    final $$MessageProjectionMappingsTableFilterComposer composer =
-        $state.composerBuilder(
-            composer: this,
-            getCurrentColumn: (t) => t.id,
-            referencedTable: $state.db.messageProjectionMappings,
-            getReferencedColumn: (t) => t.rawMessageId,
-            builder: (joinBuilder, parentComposers) =>
-                $$MessageProjectionMappingsTableFilterComposer(ComposerState(
-                    $state.db,
-                    $state.db.messageProjectionMappings,
-                    joinBuilder,
-                    parentComposers)));
+    );
     return f(composer);
   }
 
-  ComposableFilter messageBlocksRefs(
-      ComposableFilter Function($$MessageBlocksTableFilterComposer f) f) {
-    final $$MessageBlocksTableFilterComposer composer = $state.composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.id,
-        referencedTable: $state.db.messageBlocks,
-        getReferencedColumn: (t) => t.messageId,
-        builder: (joinBuilder, parentComposers) =>
-            $$MessageBlocksTableFilterComposer(ComposerState($state.db,
-                $state.db.messageBlocks, joinBuilder, parentComposers)));
+  Expression<T> messageProjectionMappingsRefs<T extends Object>(
+    Expression<T> Function($$MessageProjectionMappingsTableAnnotationComposer a)
+    f,
+  ) {
+    final $$MessageProjectionMappingsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.messageProjectionMappings,
+          getReferencedColumn: (t) => t.conversationId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MessageProjectionMappingsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.messageProjectionMappings,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$ConversationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ConversationsTable,
+          Conversation,
+          $$ConversationsTableFilterComposer,
+          $$ConversationsTableOrderingComposer,
+          $$ConversationsTableAnnotationComposer,
+          $$ConversationsTableCreateCompanionBuilder,
+          $$ConversationsTableUpdateCompanionBuilder,
+          (Conversation, $$ConversationsTableReferences),
+          Conversation,
+          PrefetchHooks Function({
+            bool messagesRefs,
+            bool messageProjectionMappingsRefs,
+          })
+        > {
+  $$ConversationsTableTableManager(_$AppDatabase db, $ConversationsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ConversationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ConversationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ConversationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String?> avatarUrl = const Value.absent(),
+                Value<String?> characterImage = const Value.absent(),
+                Value<String?> chatBackgroundImage = const Value.absent(),
+                Value<double?> chatBackgroundMaskOpacity = const Value.absent(),
+                Value<double?> chatBackgroundBlurSigma = const Value.absent(),
+                Value<String?> chatBackgroundFraming = const Value.absent(),
+                Value<String?> blurredBackground = const Value.absent(),
+                Value<String?> selfAddress = const Value.absent(),
+                Value<String?> addressUser = const Value.absent(),
+                Value<String?> voiceFile = const Value.absent(),
+                Value<String> personaPrompt = const Value.absent(),
+                Value<String?> defaultProvider = const Value.absent(),
+                Value<String?> sessionProvider = const Value.absent(),
+                Value<bool> isPinned = const Value.absent(),
+                Value<bool> isHidden = const Value.absent(),
+                Value<bool> isFavorite = const Value.absent(),
+                Value<bool> isMuted = const Value.absent(),
+                Value<bool> notificationSound = const Value.absent(),
+                Value<String?> enabledPlugins = const Value.absent(),
+                Value<String?> recipeId = const Value.absent(),
+                Value<String?> thinkingLevels = const Value.absent(),
+                Value<String?> chatDisplayStyle = const Value.absent(),
+                Value<double?> imagePreviewScale = const Value.absent(),
+                Value<bool?> expandAudioText = const Value.absent(),
+                Value<bool?> hideUserAvatar = const Value.absent(),
+                Value<bool?> chunkEnabled = const Value.absent(),
+                Value<bool?> filterPunctuation = const Value.absent(),
+                Value<String?> chunkPunctuationSetId = const Value.absent(),
+                Value<String?> agentMode = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> groupSettingsJson = const Value.absent(),
+                Value<String?> lastMessage = const Value.absent(),
+                Value<int?> lastMessageTime = const Value.absent(),
+                Value<int> unreadCount = const Value.absent(),
+                Value<String?> parentConversationId = const Value.absent(),
+                Value<String?> forkFromMessageId = const Value.absent(),
+                Value<String?> conflictOf = const Value.absent(),
+                Value<String?> contextStartMessageId = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int?> purgeAt = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ConversationsCompanion(
+                id: id,
+                title: title,
+                displayName: displayName,
+                avatarUrl: avatarUrl,
+                characterImage: characterImage,
+                chatBackgroundImage: chatBackgroundImage,
+                chatBackgroundMaskOpacity: chatBackgroundMaskOpacity,
+                chatBackgroundBlurSigma: chatBackgroundBlurSigma,
+                chatBackgroundFraming: chatBackgroundFraming,
+                blurredBackground: blurredBackground,
+                selfAddress: selfAddress,
+                addressUser: addressUser,
+                voiceFile: voiceFile,
+                personaPrompt: personaPrompt,
+                defaultProvider: defaultProvider,
+                sessionProvider: sessionProvider,
+                isPinned: isPinned,
+                isHidden: isHidden,
+                isFavorite: isFavorite,
+                isMuted: isMuted,
+                notificationSound: notificationSound,
+                enabledPlugins: enabledPlugins,
+                recipeId: recipeId,
+                thinkingLevels: thinkingLevels,
+                chatDisplayStyle: chatDisplayStyle,
+                imagePreviewScale: imagePreviewScale,
+                expandAudioText: expandAudioText,
+                hideUserAvatar: hideUserAvatar,
+                chunkEnabled: chunkEnabled,
+                filterPunctuation: filterPunctuation,
+                chunkPunctuationSetId: chunkPunctuationSetId,
+                agentMode: agentMode,
+                kind: kind,
+                groupSettingsJson: groupSettingsJson,
+                lastMessage: lastMessage,
+                lastMessageTime: lastMessageTime,
+                unreadCount: unreadCount,
+                parentConversationId: parentConversationId,
+                forkFromMessageId: forkFromMessageId,
+                conflictOf: conflictOf,
+                contextStartMessageId: contextStartMessageId,
+                deletedAt: deletedAt,
+                purgeAt: purgeAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String title,
+                required String displayName,
+                Value<String?> avatarUrl = const Value.absent(),
+                Value<String?> characterImage = const Value.absent(),
+                Value<String?> chatBackgroundImage = const Value.absent(),
+                Value<double?> chatBackgroundMaskOpacity = const Value.absent(),
+                Value<double?> chatBackgroundBlurSigma = const Value.absent(),
+                Value<String?> chatBackgroundFraming = const Value.absent(),
+                Value<String?> blurredBackground = const Value.absent(),
+                Value<String?> selfAddress = const Value.absent(),
+                Value<String?> addressUser = const Value.absent(),
+                Value<String?> voiceFile = const Value.absent(),
+                Value<String> personaPrompt = const Value.absent(),
+                Value<String?> defaultProvider = const Value.absent(),
+                Value<String?> sessionProvider = const Value.absent(),
+                Value<bool> isPinned = const Value.absent(),
+                Value<bool> isHidden = const Value.absent(),
+                Value<bool> isFavorite = const Value.absent(),
+                Value<bool> isMuted = const Value.absent(),
+                Value<bool> notificationSound = const Value.absent(),
+                Value<String?> enabledPlugins = const Value.absent(),
+                Value<String?> recipeId = const Value.absent(),
+                Value<String?> thinkingLevels = const Value.absent(),
+                Value<String?> chatDisplayStyle = const Value.absent(),
+                Value<double?> imagePreviewScale = const Value.absent(),
+                Value<bool?> expandAudioText = const Value.absent(),
+                Value<bool?> hideUserAvatar = const Value.absent(),
+                Value<bool?> chunkEnabled = const Value.absent(),
+                Value<bool?> filterPunctuation = const Value.absent(),
+                Value<String?> chunkPunctuationSetId = const Value.absent(),
+                Value<String?> agentMode = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> groupSettingsJson = const Value.absent(),
+                Value<String?> lastMessage = const Value.absent(),
+                Value<int?> lastMessageTime = const Value.absent(),
+                Value<int> unreadCount = const Value.absent(),
+                Value<String?> parentConversationId = const Value.absent(),
+                Value<String?> forkFromMessageId = const Value.absent(),
+                Value<String?> conflictOf = const Value.absent(),
+                Value<String?> contextStartMessageId = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int?> purgeAt = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ConversationsCompanion.insert(
+                id: id,
+                title: title,
+                displayName: displayName,
+                avatarUrl: avatarUrl,
+                characterImage: characterImage,
+                chatBackgroundImage: chatBackgroundImage,
+                chatBackgroundMaskOpacity: chatBackgroundMaskOpacity,
+                chatBackgroundBlurSigma: chatBackgroundBlurSigma,
+                chatBackgroundFraming: chatBackgroundFraming,
+                blurredBackground: blurredBackground,
+                selfAddress: selfAddress,
+                addressUser: addressUser,
+                voiceFile: voiceFile,
+                personaPrompt: personaPrompt,
+                defaultProvider: defaultProvider,
+                sessionProvider: sessionProvider,
+                isPinned: isPinned,
+                isHidden: isHidden,
+                isFavorite: isFavorite,
+                isMuted: isMuted,
+                notificationSound: notificationSound,
+                enabledPlugins: enabledPlugins,
+                recipeId: recipeId,
+                thinkingLevels: thinkingLevels,
+                chatDisplayStyle: chatDisplayStyle,
+                imagePreviewScale: imagePreviewScale,
+                expandAudioText: expandAudioText,
+                hideUserAvatar: hideUserAvatar,
+                chunkEnabled: chunkEnabled,
+                filterPunctuation: filterPunctuation,
+                chunkPunctuationSetId: chunkPunctuationSetId,
+                agentMode: agentMode,
+                kind: kind,
+                groupSettingsJson: groupSettingsJson,
+                lastMessage: lastMessage,
+                lastMessageTime: lastMessageTime,
+                unreadCount: unreadCount,
+                parentConversationId: parentConversationId,
+                forkFromMessageId: forkFromMessageId,
+                conflictOf: conflictOf,
+                contextStartMessageId: contextStartMessageId,
+                deletedAt: deletedAt,
+                purgeAt: purgeAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ConversationsTable, Conversation>(table),
+                  $$ConversationsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({messagesRefs = false, messageProjectionMappingsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (messagesRefs) db.messages,
+                    if (messageProjectionMappingsRefs)
+                      db.messageProjectionMappings,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (messagesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Conversation,
+                          $ConversationsTable,
+                          Message,
+                          $MessagesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ConversationsTableReferences
+                              ._messagesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ConversationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).messagesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'conversation_id',
+                          typedResults: items,
+                        ),
+                      if (messageProjectionMappingsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Conversation,
+                          $ConversationsTable,
+                          MessageProjectionMapping,
+                          $MessageProjectionMappingsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ConversationsTableReferences
+                              ._messageProjectionMappingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ConversationsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).messageProjectionMappingsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'conversation_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$ConversationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ConversationsTable,
+      Conversation,
+      $$ConversationsTableFilterComposer,
+      $$ConversationsTableOrderingComposer,
+      $$ConversationsTableAnnotationComposer,
+      $$ConversationsTableCreateCompanionBuilder,
+      $$ConversationsTableUpdateCompanionBuilder,
+      (Conversation, $$ConversationsTableReferences),
+      Conversation,
+      PrefetchHooks Function({
+        bool messagesRefs,
+        bool messageProjectionMappingsRefs,
+      })
+    >;
+typedef $$MessagesTableCreateCompanionBuilder =
+    MessagesCompanion Function({
+      required String id,
+      required String conversationId,
+      required String role,
+      required String content,
+      Value<String> status,
+      Value<bool> summarized,
+      Value<int?> summarizedAt,
+      Value<String?> replacedBy,
+      Value<String?> sourceMessageId,
+      Value<String?> rawPayload,
+      Value<String?> senderId,
+      Value<String?> conflictOf,
+      Value<int?> deletedAt,
+      Value<int?> purgeAt,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$MessagesTableUpdateCompanionBuilder =
+    MessagesCompanion Function({
+      Value<String> id,
+      Value<String> conversationId,
+      Value<String> role,
+      Value<String> content,
+      Value<String> status,
+      Value<bool> summarized,
+      Value<int?> summarizedAt,
+      Value<String?> replacedBy,
+      Value<String?> sourceMessageId,
+      Value<String?> rawPayload,
+      Value<String?> senderId,
+      Value<String?> conflictOf,
+      Value<int?> deletedAt,
+      Value<int?> purgeAt,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$MessagesTableReferences
+    extends BaseReferences<_$AppDatabase, $MessagesTable, Message> {
+  $$MessagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ConversationsTable _conversationIdTable(_$AppDatabase db) => db
+      .conversations
+      .createAlias('messages__conversation_id__conversations__id');
+
+  $$ConversationsTableProcessedTableManager get conversationId {
+    final $_column = $_itemColumn<String>('conversation_id')!;
+
+    final manager = $$ConversationsTableTableManager(
+      $_db,
+      $_db.conversations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_conversationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $MessageProjectionMappingsTable,
+    List<MessageProjectionMapping>
+  >
+  _messageProjectionMappingsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.messageProjectionMappings,
+        aliasName: 'messages__id__message_projection_mappings__raw_message_id',
+      );
+
+  $$MessageProjectionMappingsTableProcessedTableManager
+  get messageProjectionMappingsRefs {
+    final manager = $$MessageProjectionMappingsTableTableManager(
+      $_db,
+      $_db.messageProjectionMappings,
+    ).filter((f) => f.rawMessageId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _messageProjectionMappingsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$MessageBlocksTable, List<MessageBlock>>
+  _messageBlocksRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.messageBlocks,
+    aliasName: 'messages__id__message_blocks__message_id',
+  );
+
+  $$MessageBlocksTableProcessedTableManager get messageBlocksRefs {
+    final manager = $$MessageBlocksTableTableManager(
+      $_db,
+      $_db.messageBlocks,
+    ).filter((f) => f.messageId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_messageBlocksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$MessagesTableFilterComposer
+    extends Composer<_$AppDatabase, $MessagesTable> {
+  $$MessagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get summarized => $composableBuilder(
+    column: $table.summarized,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get summarizedAt => $composableBuilder(
+    column: $table.summarizedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get replacedBy => $composableBuilder(
+    column: $table.replacedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceMessageId => $composableBuilder(
+    column: $table.sourceMessageId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rawPayload => $composableBuilder(
+    column: $table.rawPayload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get senderId => $composableBuilder(
+    column: $table.senderId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get conflictOf => $composableBuilder(
+    column: $table.conflictOf,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get purgeAt => $composableBuilder(
+    column: $table.purgeAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ConversationsTableFilterComposer get conversationId {
+    final $$ConversationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.conversationId,
+      referencedTable: $db.conversations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableFilterComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> messageProjectionMappingsRefs(
+    Expression<bool> Function($$MessageProjectionMappingsTableFilterComposer f)
+    f,
+  ) {
+    final $$MessageProjectionMappingsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.messageProjectionMappings,
+          getReferencedColumn: (t) => t.rawMessageId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MessageProjectionMappingsTableFilterComposer(
+                $db: $db,
+                $table: $db.messageProjectionMappings,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> messageBlocksRefs(
+    Expression<bool> Function($$MessageBlocksTableFilterComposer f) f,
+  ) {
+    final $$MessageBlocksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.messageBlocks,
+      getReferencedColumn: (t) => t.messageId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessageBlocksTableFilterComposer(
+            $db: $db,
+            $table: $db.messageBlocks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return f(composer);
   }
 }
 
 class $$MessagesTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $MessagesTable> {
-  $$MessagesTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $MessagesTable> {
+  $$MessagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get role => $state.composableBuilder(
-      column: $state.table.role,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get content => $state.composableBuilder(
-      column: $state.table.content,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get status => $state.composableBuilder(
-      column: $state.table.status,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get summarized => $state.composableBuilder(
-      column: $state.table.summarized,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<bool> get summarized => $composableBuilder(
+    column: $table.summarized,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get summarizedAt => $state.composableBuilder(
-      column: $state.table.summarizedAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get summarizedAt => $composableBuilder(
+    column: $table.summarizedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get replacedBy => $state.composableBuilder(
-      column: $state.table.replacedBy,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get replacedBy => $composableBuilder(
+    column: $table.replacedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get sourceMessageId => $state.composableBuilder(
-      column: $state.table.sourceMessageId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get sourceMessageId => $composableBuilder(
+    column: $table.sourceMessageId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rawPayload => $state.composableBuilder(
-      column: $state.table.rawPayload,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get rawPayload => $composableBuilder(
+    column: $table.rawPayload,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get conflictOf => $state.composableBuilder(
-      column: $state.table.conflictOf,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get senderId => $composableBuilder(
+    column: $table.senderId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get deletedAt => $state.composableBuilder(
-      column: $state.table.deletedAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get conflictOf => $composableBuilder(
+    column: $table.conflictOf,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get purgeAt => $state.composableBuilder(
-      column: $state.table.purgeAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get purgeAt => $composableBuilder(
+    column: $table.purgeAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$ConversationsTableOrderingComposer get conversationId {
-    final $$ConversationsTableOrderingComposer composer =
-        $state.composerBuilder(
-            composer: this,
-            getCurrentColumn: (t) => t.conversationId,
-            referencedTable: $state.db.conversations,
-            getReferencedColumn: (t) => t.id,
-            builder: (joinBuilder, parentComposers) =>
-                $$ConversationsTableOrderingComposer(ComposerState($state.db,
-                    $state.db.conversations, joinBuilder, parentComposers)));
+    final $$ConversationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.conversationId,
+      referencedTable: $db.conversations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
 
-typedef $$MessageProjectionMappingsTableCreateCompanionBuilder
-    = MessageProjectionMappingsCompanion Function({
-  required String id,
-  required String conversationId,
-  required String rawMessageId,
-  required String projectedMessageId,
-  Value<String> projectionKind,
-  Value<int> segmentIndex,
-  Value<String?> projectionVersion,
-  required int createdAt,
-  Value<int> rowid,
-});
-typedef $$MessageProjectionMappingsTableUpdateCompanionBuilder
-    = MessageProjectionMappingsCompanion Function({
-  Value<String> id,
-  Value<String> conversationId,
-  Value<String> rawMessageId,
-  Value<String> projectedMessageId,
-  Value<String> projectionKind,
-  Value<int> segmentIndex,
-  Value<String?> projectionVersion,
-  Value<int> createdAt,
-  Value<int> rowid,
-});
+class $$MessagesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MessagesTable> {
+  $$MessagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-class $$MessageProjectionMappingsTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $MessageProjectionMappingsTable,
-    MessageProjectionMapping,
-    $$MessageProjectionMappingsTableFilterComposer,
-    $$MessageProjectionMappingsTableOrderingComposer,
-    $$MessageProjectionMappingsTableCreateCompanionBuilder,
-    $$MessageProjectionMappingsTableUpdateCompanionBuilder> {
-  $$MessageProjectionMappingsTableTableManager(
-      _$AppDatabase db, $MessageProjectionMappingsTable table)
-      : super(TableManagerState(
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<bool> get summarized => $composableBuilder(
+    column: $table.summarized,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get summarizedAt => $composableBuilder(
+    column: $table.summarizedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get replacedBy => $composableBuilder(
+    column: $table.replacedBy,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceMessageId => $composableBuilder(
+    column: $table.sourceMessageId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rawPayload => $composableBuilder(
+    column: $table.rawPayload,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get senderId =>
+      $composableBuilder(column: $table.senderId, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictOf => $composableBuilder(
+    column: $table.conflictOf,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get purgeAt =>
+      $composableBuilder(column: $table.purgeAt, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$ConversationsTableAnnotationComposer get conversationId {
+    final $$ConversationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.conversationId,
+      referencedTable: $db.conversations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> messageProjectionMappingsRefs<T extends Object>(
+    Expression<T> Function($$MessageProjectionMappingsTableAnnotationComposer a)
+    f,
+  ) {
+    final $$MessageProjectionMappingsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.messageProjectionMappings,
+          getReferencedColumn: (t) => t.rawMessageId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$MessageProjectionMappingsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.messageProjectionMappings,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> messageBlocksRefs<T extends Object>(
+    Expression<T> Function($$MessageBlocksTableAnnotationComposer a) f,
+  ) {
+    final $$MessageBlocksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.messageBlocks,
+      getReferencedColumn: (t) => t.messageId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessageBlocksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.messageBlocks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$MessagesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MessagesTable,
+          Message,
+          $$MessagesTableFilterComposer,
+          $$MessagesTableOrderingComposer,
+          $$MessagesTableAnnotationComposer,
+          $$MessagesTableCreateCompanionBuilder,
+          $$MessagesTableUpdateCompanionBuilder,
+          (Message, $$MessagesTableReferences),
+          Message,
+          PrefetchHooks Function({
+            bool conversationId,
+            bool messageProjectionMappingsRefs,
+            bool messageBlocksRefs,
+          })
+        > {
+  $$MessagesTableTableManager(_$AppDatabase db, $MessagesTable table)
+    : super(
+        TableManagerState(
           db: db,
           table: table,
-          filteringComposer: $$MessageProjectionMappingsTableFilterComposer(
-              ComposerState(db, table)),
-          orderingComposer: $$MessageProjectionMappingsTableOrderingComposer(
-              ComposerState(db, table)),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> conversationId = const Value.absent(),
-            Value<String> rawMessageId = const Value.absent(),
-            Value<String> projectedMessageId = const Value.absent(),
-            Value<String> projectionKind = const Value.absent(),
-            Value<int> segmentIndex = const Value.absent(),
-            Value<String?> projectionVersion = const Value.absent(),
-            Value<int> createdAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              MessageProjectionMappingsCompanion(
-            id: id,
-            conversationId: conversationId,
-            rawMessageId: rawMessageId,
-            projectedMessageId: projectedMessageId,
-            projectionKind: projectionKind,
-            segmentIndex: segmentIndex,
-            projectionVersion: projectionVersion,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String conversationId,
-            required String rawMessageId,
-            required String projectedMessageId,
-            Value<String> projectionKind = const Value.absent(),
-            Value<int> segmentIndex = const Value.absent(),
-            Value<String?> projectionVersion = const Value.absent(),
-            required int createdAt,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              MessageProjectionMappingsCompanion.insert(
-            id: id,
-            conversationId: conversationId,
-            rawMessageId: rawMessageId,
-            projectedMessageId: projectedMessageId,
-            projectionKind: projectionKind,
-            segmentIndex: segmentIndex,
-            projectionVersion: projectionVersion,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
-        ));
+          createFilteringComposer: () =>
+              $$MessagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MessagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MessagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> conversationId = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<bool> summarized = const Value.absent(),
+                Value<int?> summarizedAt = const Value.absent(),
+                Value<String?> replacedBy = const Value.absent(),
+                Value<String?> sourceMessageId = const Value.absent(),
+                Value<String?> rawPayload = const Value.absent(),
+                Value<String?> senderId = const Value.absent(),
+                Value<String?> conflictOf = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int?> purgeAt = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MessagesCompanion(
+                id: id,
+                conversationId: conversationId,
+                role: role,
+                content: content,
+                status: status,
+                summarized: summarized,
+                summarizedAt: summarizedAt,
+                replacedBy: replacedBy,
+                sourceMessageId: sourceMessageId,
+                rawPayload: rawPayload,
+                senderId: senderId,
+                conflictOf: conflictOf,
+                deletedAt: deletedAt,
+                purgeAt: purgeAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String conversationId,
+                required String role,
+                required String content,
+                Value<String> status = const Value.absent(),
+                Value<bool> summarized = const Value.absent(),
+                Value<int?> summarizedAt = const Value.absent(),
+                Value<String?> replacedBy = const Value.absent(),
+                Value<String?> sourceMessageId = const Value.absent(),
+                Value<String?> rawPayload = const Value.absent(),
+                Value<String?> senderId = const Value.absent(),
+                Value<String?> conflictOf = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int?> purgeAt = const Value.absent(),
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => MessagesCompanion.insert(
+                id: id,
+                conversationId: conversationId,
+                role: role,
+                content: content,
+                status: status,
+                summarized: summarized,
+                summarizedAt: summarizedAt,
+                replacedBy: replacedBy,
+                sourceMessageId: sourceMessageId,
+                rawPayload: rawPayload,
+                senderId: senderId,
+                conflictOf: conflictOf,
+                deletedAt: deletedAt,
+                purgeAt: purgeAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MessagesTable, Message>(table),
+                  $$MessagesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                conversationId = false,
+                messageProjectionMappingsRefs = false,
+                messageBlocksRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (messageProjectionMappingsRefs)
+                      db.messageProjectionMappings,
+                    if (messageBlocksRefs) db.messageBlocks,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (conversationId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.conversationId,
+                                    referencedTable: $$MessagesTableReferences
+                                        ._conversationIdTable(db),
+                                    referencedColumn: $$MessagesTableReferences
+                                        ._conversationIdTable(db)
+                                        .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (messageProjectionMappingsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Message,
+                          $MessagesTable,
+                          MessageProjectionMapping,
+                          $MessageProjectionMappingsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MessagesTableReferences
+                              ._messageProjectionMappingsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MessagesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).messageProjectionMappingsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'raw_message_id',
+                          typedResults: items,
+                        ),
+                      if (messageBlocksRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Message,
+                          $MessagesTable,
+                          MessageBlock,
+                          $MessageBlocksTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MessagesTableReferences
+                              ._messageBlocksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MessagesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).messageBlocksRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'message_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$MessagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MessagesTable,
+      Message,
+      $$MessagesTableFilterComposer,
+      $$MessagesTableOrderingComposer,
+      $$MessagesTableAnnotationComposer,
+      $$MessagesTableCreateCompanionBuilder,
+      $$MessagesTableUpdateCompanionBuilder,
+      (Message, $$MessagesTableReferences),
+      Message,
+      PrefetchHooks Function({
+        bool conversationId,
+        bool messageProjectionMappingsRefs,
+        bool messageBlocksRefs,
+      })
+    >;
+typedef $$MessageProjectionMappingsTableCreateCompanionBuilder =
+    MessageProjectionMappingsCompanion Function({
+      required String id,
+      required String conversationId,
+      required String rawMessageId,
+      required String projectedMessageId,
+      Value<String> projectionKind,
+      Value<int> segmentIndex,
+      Value<String?> projectionVersion,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$MessageProjectionMappingsTableUpdateCompanionBuilder =
+    MessageProjectionMappingsCompanion Function({
+      Value<String> id,
+      Value<String> conversationId,
+      Value<String> rawMessageId,
+      Value<String> projectedMessageId,
+      Value<String> projectionKind,
+      Value<int> segmentIndex,
+      Value<String?> projectionVersion,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$MessageProjectionMappingsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $MessageProjectionMappingsTable,
+          MessageProjectionMapping
+        > {
+  $$MessageProjectionMappingsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ConversationsTable _conversationIdTable(_$AppDatabase db) =>
+      db.conversations.createAlias(
+        'message_projection_mappings__conversation_id__conversations__id',
+      );
+
+  $$ConversationsTableProcessedTableManager get conversationId {
+    final $_column = $_itemColumn<String>('conversation_id')!;
+
+    final manager = $$ConversationsTableTableManager(
+      $_db,
+      $_db.conversations,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_conversationIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $MessagesTable _rawMessageIdTable(_$AppDatabase db) => db.messages
+      .createAlias('message_projection_mappings__raw_message_id__messages__id');
+
+  $$MessagesTableProcessedTableManager get rawMessageId {
+    final $_column = $_itemColumn<String>('raw_message_id')!;
+
+    final manager = $$MessagesTableTableManager(
+      $_db,
+      $_db.messages,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_rawMessageIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 }
 
 class $$MessageProjectionMappingsTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $MessageProjectionMappingsTable> {
-  $$MessageProjectionMappingsTableFilterComposer(super.$state);
-  ColumnFilters<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $MessageProjectionMappingsTable> {
+  $$MessageProjectionMappingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get projectedMessageId => $state.composableBuilder(
-      column: $state.table.projectedMessageId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get projectedMessageId => $composableBuilder(
+    column: $table.projectedMessageId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get projectionKind => $state.composableBuilder(
-      column: $state.table.projectionKind,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get projectionKind => $composableBuilder(
+    column: $table.projectionKind,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get segmentIndex => $state.composableBuilder(
-      column: $state.table.segmentIndex,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get segmentIndex => $composableBuilder(
+    column: $table.segmentIndex,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get projectionVersion => $state.composableBuilder(
-      column: $state.table.projectionVersion,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get projectionVersion => $composableBuilder(
+    column: $table.projectionVersion,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$ConversationsTableFilterComposer get conversationId {
-    final $$ConversationsTableFilterComposer composer = $state.composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.conversationId,
-        referencedTable: $state.db.conversations,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$ConversationsTableFilterComposer(ComposerState($state.db,
-                $state.db.conversations, joinBuilder, parentComposers)));
+    final $$ConversationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.conversationId,
+      referencedTable: $db.conversations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableFilterComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 
   $$MessagesTableFilterComposer get rawMessageId {
-    final $$MessagesTableFilterComposer composer = $state.composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.rawMessageId,
-        referencedTable: $state.db.messages,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$MessagesTableFilterComposer(ComposerState(
-                $state.db, $state.db.messages, joinBuilder, parentComposers)));
+    final $$MessagesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.rawMessageId,
+      referencedTable: $db.messages,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessagesTableFilterComposer(
+            $db: $db,
+            $table: $db.messages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
 
 class $$MessageProjectionMappingsTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $MessageProjectionMappingsTable> {
-  $$MessageProjectionMappingsTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $MessageProjectionMappingsTable> {
+  $$MessageProjectionMappingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get projectedMessageId => $state.composableBuilder(
-      column: $state.table.projectedMessageId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get projectedMessageId => $composableBuilder(
+    column: $table.projectedMessageId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get projectionKind => $state.composableBuilder(
-      column: $state.table.projectionKind,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get projectionKind => $composableBuilder(
+    column: $table.projectionKind,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get segmentIndex => $state.composableBuilder(
-      column: $state.table.segmentIndex,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get segmentIndex => $composableBuilder(
+    column: $table.segmentIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get projectionVersion => $state.composableBuilder(
-      column: $state.table.projectionVersion,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get projectionVersion => $composableBuilder(
+    column: $table.projectionVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$ConversationsTableOrderingComposer get conversationId {
-    final $$ConversationsTableOrderingComposer composer =
-        $state.composerBuilder(
-            composer: this,
-            getCurrentColumn: (t) => t.conversationId,
-            referencedTable: $state.db.conversations,
-            getReferencedColumn: (t) => t.id,
-            builder: (joinBuilder, parentComposers) =>
-                $$ConversationsTableOrderingComposer(ComposerState($state.db,
-                    $state.db.conversations, joinBuilder, parentComposers)));
+    final $$ConversationsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.conversationId,
+      referencedTable: $db.conversations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableOrderingComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 
   $$MessagesTableOrderingComposer get rawMessageId {
-    final $$MessagesTableOrderingComposer composer = $state.composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.rawMessageId,
-        referencedTable: $state.db.messages,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$MessagesTableOrderingComposer(ComposerState(
-                $state.db, $state.db.messages, joinBuilder, parentComposers)));
+    final $$MessagesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.rawMessageId,
+      referencedTable: $db.messages,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessagesTableOrderingComposer(
+            $db: $db,
+            $table: $db.messages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
 
-typedef $$MessageBlocksTableCreateCompanionBuilder = MessageBlocksCompanion
-    Function({
-  required String id,
-  required String messageId,
-  Value<String?> sourceBlockId,
-  required String type,
-  Value<String> status,
-  required String data,
-  Value<int> sortOrder,
-  Value<int?> deletedAt,
-  required int createdAt,
-  Value<int> rowid,
-});
-typedef $$MessageBlocksTableUpdateCompanionBuilder = MessageBlocksCompanion
-    Function({
-  Value<String> id,
-  Value<String> messageId,
-  Value<String?> sourceBlockId,
-  Value<String> type,
-  Value<String> status,
-  Value<String> data,
-  Value<int> sortOrder,
-  Value<int?> deletedAt,
-  Value<int> createdAt,
-  Value<int> rowid,
-});
+class $$MessageProjectionMappingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MessageProjectionMappingsTable> {
+  $$MessageProjectionMappingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-class $$MessageBlocksTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $MessageBlocksTable,
-    MessageBlock,
-    $$MessageBlocksTableFilterComposer,
-    $$MessageBlocksTableOrderingComposer,
-    $$MessageBlocksTableCreateCompanionBuilder,
-    $$MessageBlocksTableUpdateCompanionBuilder> {
-  $$MessageBlocksTableTableManager(_$AppDatabase db, $MessageBlocksTable table)
-      : super(TableManagerState(
+  GeneratedColumn<String> get projectedMessageId => $composableBuilder(
+    column: $table.projectedMessageId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get projectionKind => $composableBuilder(
+    column: $table.projectionKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get segmentIndex => $composableBuilder(
+    column: $table.segmentIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get projectionVersion => $composableBuilder(
+    column: $table.projectionVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$ConversationsTableAnnotationComposer get conversationId {
+    final $$ConversationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.conversationId,
+      referencedTable: $db.conversations,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.conversations,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$MessagesTableAnnotationComposer get rawMessageId {
+    final $$MessagesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.rawMessageId,
+      referencedTable: $db.messages,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessagesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.messages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MessageProjectionMappingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MessageProjectionMappingsTable,
+          MessageProjectionMapping,
+          $$MessageProjectionMappingsTableFilterComposer,
+          $$MessageProjectionMappingsTableOrderingComposer,
+          $$MessageProjectionMappingsTableAnnotationComposer,
+          $$MessageProjectionMappingsTableCreateCompanionBuilder,
+          $$MessageProjectionMappingsTableUpdateCompanionBuilder,
+          (
+            MessageProjectionMapping,
+            $$MessageProjectionMappingsTableReferences,
+          ),
+          MessageProjectionMapping,
+          PrefetchHooks Function({bool conversationId, bool rawMessageId})
+        > {
+  $$MessageProjectionMappingsTableTableManager(
+    _$AppDatabase db,
+    $MessageProjectionMappingsTable table,
+  ) : super(
+        TableManagerState(
           db: db,
           table: table,
-          filteringComposer:
-              $$MessageBlocksTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$MessageBlocksTableOrderingComposer(ComposerState(db, table)),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> messageId = const Value.absent(),
-            Value<String?> sourceBlockId = const Value.absent(),
-            Value<String> type = const Value.absent(),
-            Value<String> status = const Value.absent(),
-            Value<String> data = const Value.absent(),
-            Value<int> sortOrder = const Value.absent(),
-            Value<int?> deletedAt = const Value.absent(),
-            Value<int> createdAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              MessageBlocksCompanion(
-            id: id,
-            messageId: messageId,
-            sourceBlockId: sourceBlockId,
-            type: type,
-            status: status,
-            data: data,
-            sortOrder: sortOrder,
-            deletedAt: deletedAt,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
-          createCompanionCallback: ({
-            required String id,
-            required String messageId,
-            Value<String?> sourceBlockId = const Value.absent(),
-            required String type,
-            Value<String> status = const Value.absent(),
-            required String data,
-            Value<int> sortOrder = const Value.absent(),
-            Value<int?> deletedAt = const Value.absent(),
-            required int createdAt,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              MessageBlocksCompanion.insert(
-            id: id,
-            messageId: messageId,
-            sourceBlockId: sourceBlockId,
-            type: type,
-            status: status,
-            data: data,
-            sortOrder: sortOrder,
-            deletedAt: deletedAt,
-            createdAt: createdAt,
-            rowid: rowid,
-          ),
-        ));
+          createFilteringComposer: () =>
+              $$MessageProjectionMappingsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$MessageProjectionMappingsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$MessageProjectionMappingsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> conversationId = const Value.absent(),
+                Value<String> rawMessageId = const Value.absent(),
+                Value<String> projectedMessageId = const Value.absent(),
+                Value<String> projectionKind = const Value.absent(),
+                Value<int> segmentIndex = const Value.absent(),
+                Value<String?> projectionVersion = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MessageProjectionMappingsCompanion(
+                id: id,
+                conversationId: conversationId,
+                rawMessageId: rawMessageId,
+                projectedMessageId: projectedMessageId,
+                projectionKind: projectionKind,
+                segmentIndex: segmentIndex,
+                projectionVersion: projectionVersion,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String conversationId,
+                required String rawMessageId,
+                required String projectedMessageId,
+                Value<String> projectionKind = const Value.absent(),
+                Value<int> segmentIndex = const Value.absent(),
+                Value<String?> projectionVersion = const Value.absent(),
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => MessageProjectionMappingsCompanion.insert(
+                id: id,
+                conversationId: conversationId,
+                rawMessageId: rawMessageId,
+                projectedMessageId: projectedMessageId,
+                projectionKind: projectionKind,
+                segmentIndex: segmentIndex,
+                projectionVersion: projectionVersion,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $MessageProjectionMappingsTable,
+                    MessageProjectionMapping
+                  >(table),
+                  $$MessageProjectionMappingsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({conversationId = false, rawMessageId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (conversationId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.conversationId,
+                                referencedTable:
+                                    $$MessageProjectionMappingsTableReferences
+                                        ._conversationIdTable(db),
+                                referencedColumn:
+                                    $$MessageProjectionMappingsTableReferences
+                                        ._conversationIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (rawMessageId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.rawMessageId,
+                                referencedTable:
+                                    $$MessageProjectionMappingsTableReferences
+                                        ._rawMessageIdTable(db),
+                                referencedColumn:
+                                    $$MessageProjectionMappingsTableReferences
+                                        ._rawMessageIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MessageProjectionMappingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MessageProjectionMappingsTable,
+      MessageProjectionMapping,
+      $$MessageProjectionMappingsTableFilterComposer,
+      $$MessageProjectionMappingsTableOrderingComposer,
+      $$MessageProjectionMappingsTableAnnotationComposer,
+      $$MessageProjectionMappingsTableCreateCompanionBuilder,
+      $$MessageProjectionMappingsTableUpdateCompanionBuilder,
+      (MessageProjectionMapping, $$MessageProjectionMappingsTableReferences),
+      MessageProjectionMapping,
+      PrefetchHooks Function({bool conversationId, bool rawMessageId})
+    >;
+typedef $$MessageBlocksTableCreateCompanionBuilder =
+    MessageBlocksCompanion Function({
+      required String id,
+      required String messageId,
+      Value<String?> sourceBlockId,
+      required String type,
+      Value<String> status,
+      required String data,
+      Value<int> sortOrder,
+      Value<int?> deletedAt,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$MessageBlocksTableUpdateCompanionBuilder =
+    MessageBlocksCompanion Function({
+      Value<String> id,
+      Value<String> messageId,
+      Value<String?> sourceBlockId,
+      Value<String> type,
+      Value<String> status,
+      Value<String> data,
+      Value<int> sortOrder,
+      Value<int?> deletedAt,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$MessageBlocksTableReferences
+    extends BaseReferences<_$AppDatabase, $MessageBlocksTable, MessageBlock> {
+  $$MessageBlocksTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MessagesTable _messageIdTable(_$AppDatabase db) =>
+      db.messages.createAlias('message_blocks__message_id__messages__id');
+
+  $$MessagesTableProcessedTableManager get messageId {
+    final $_column = $_itemColumn<String>('message_id')!;
+
+    final manager = $$MessagesTableTableManager(
+      $_db,
+      $_db.messages,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_messageIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 }
 
 class $$MessageBlocksTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $MessageBlocksTable> {
-  $$MessageBlocksTableFilterComposer(super.$state);
-  ColumnFilters<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $MessageBlocksTable> {
+  $$MessageBlocksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get sourceBlockId => $state.composableBuilder(
-      column: $state.table.sourceBlockId,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get sourceBlockId => $composableBuilder(
+    column: $table.sourceBlockId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get type => $state.composableBuilder(
-      column: $state.table.type,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get status => $state.composableBuilder(
-      column: $state.table.status,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get data => $state.composableBuilder(
-      column: $state.table.data,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get sortOrder => $state.composableBuilder(
-      column: $state.table.sortOrder,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get deletedAt => $state.composableBuilder(
-      column: $state.table.deletedAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
   $$MessagesTableFilterComposer get messageId {
-    final $$MessagesTableFilterComposer composer = $state.composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.messageId,
-        referencedTable: $state.db.messages,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$MessagesTableFilterComposer(ComposerState(
-                $state.db, $state.db.messages, joinBuilder, parentComposers)));
+    final $$MessagesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.messageId,
+      referencedTable: $db.messages,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessagesTableFilterComposer(
+            $db: $db,
+            $table: $db.messages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
 
 class $$MessageBlocksTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $MessageBlocksTable> {
-  $$MessageBlocksTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $MessageBlocksTable> {
+  $$MessageBlocksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get sourceBlockId => $state.composableBuilder(
-      column: $state.table.sourceBlockId,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get sourceBlockId => $composableBuilder(
+    column: $table.sourceBlockId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get type => $state.composableBuilder(
-      column: $state.table.type,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get status => $state.composableBuilder(
-      column: $state.table.status,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get data => $state.composableBuilder(
-      column: $state.table.data,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get sortOrder => $state.composableBuilder(
-      column: $state.table.sortOrder,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get deletedAt => $state.composableBuilder(
-      column: $state.table.deletedAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   $$MessagesTableOrderingComposer get messageId {
-    final $$MessagesTableOrderingComposer composer = $state.composerBuilder(
-        composer: this,
-        getCurrentColumn: (t) => t.messageId,
-        referencedTable: $state.db.messages,
-        getReferencedColumn: (t) => t.id,
-        builder: (joinBuilder, parentComposers) =>
-            $$MessagesTableOrderingComposer(ComposerState(
-                $state.db, $state.db.messages, joinBuilder, parentComposers)));
+    final $$MessagesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.messageId,
+      referencedTable: $db.messages,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessagesTableOrderingComposer(
+            $db: $db,
+            $table: $db.messages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
     return composer;
   }
 }
 
-typedef $$ProvidersTableCreateCompanionBuilder = ProvidersCompanion Function({
-  required String id,
-  required String displayName,
-  required String apiBaseUrl,
-  Value<bool> enabled,
-  Value<String> capabilities,
-  Value<String> customConfig,
-  Value<String?> modelType,
-  Value<String> visibleModels,
-  Value<String> hiddenModels,
-  Value<String> apiKeys,
-  Value<String?> conflictOf,
-  Value<int?> deletedAt,
-  Value<int?> purgeAt,
-  required int createdAt,
-  required int updatedAt,
-  Value<int> rowid,
-});
-typedef $$ProvidersTableUpdateCompanionBuilder = ProvidersCompanion Function({
-  Value<String> id,
-  Value<String> displayName,
-  Value<String> apiBaseUrl,
-  Value<bool> enabled,
-  Value<String> capabilities,
-  Value<String> customConfig,
-  Value<String?> modelType,
-  Value<String> visibleModels,
-  Value<String> hiddenModels,
-  Value<String> apiKeys,
-  Value<String?> conflictOf,
-  Value<int?> deletedAt,
-  Value<int?> purgeAt,
-  Value<int> createdAt,
-  Value<int> updatedAt,
-  Value<int> rowid,
-});
+class $$MessageBlocksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MessageBlocksTable> {
+  $$MessageBlocksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-class $$ProvidersTableTableManager extends RootTableManager<
-    _$AppDatabase,
-    $ProvidersTable,
-    Provider,
-    $$ProvidersTableFilterComposer,
-    $$ProvidersTableOrderingComposer,
-    $$ProvidersTableCreateCompanionBuilder,
-    $$ProvidersTableUpdateCompanionBuilder> {
-  $$ProvidersTableTableManager(_$AppDatabase db, $ProvidersTable table)
-      : super(TableManagerState(
-          db: db,
-          table: table,
-          filteringComposer:
-              $$ProvidersTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$ProvidersTableOrderingComposer(ComposerState(db, table)),
-          updateCompanionCallback: ({
-            Value<String> id = const Value.absent(),
-            Value<String> displayName = const Value.absent(),
-            Value<String> apiBaseUrl = const Value.absent(),
-            Value<bool> enabled = const Value.absent(),
-            Value<String> capabilities = const Value.absent(),
-            Value<String> customConfig = const Value.absent(),
-            Value<String?> modelType = const Value.absent(),
-            Value<String> visibleModels = const Value.absent(),
-            Value<String> hiddenModels = const Value.absent(),
-            Value<String> apiKeys = const Value.absent(),
-            Value<String?> conflictOf = const Value.absent(),
-            Value<int?> deletedAt = const Value.absent(),
-            Value<int?> purgeAt = const Value.absent(),
-            Value<int> createdAt = const Value.absent(),
-            Value<int> updatedAt = const Value.absent(),
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              ProvidersCompanion(
-            id: id,
-            displayName: displayName,
-            apiBaseUrl: apiBaseUrl,
-            enabled: enabled,
-            capabilities: capabilities,
-            customConfig: customConfig,
-            modelType: modelType,
-            visibleModels: visibleModels,
-            hiddenModels: hiddenModels,
-            apiKeys: apiKeys,
-            conflictOf: conflictOf,
-            deletedAt: deletedAt,
-            purgeAt: purgeAt,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            rowid: rowid,
+  GeneratedColumn<String> get sourceBlockId => $composableBuilder(
+    column: $table.sourceBlockId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$MessagesTableAnnotationComposer get messageId {
+    final $$MessagesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.messageId,
+      referencedTable: $db.messages,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MessagesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.messages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
           ),
-          createCompanionCallback: ({
-            required String id,
-            required String displayName,
-            required String apiBaseUrl,
-            Value<bool> enabled = const Value.absent(),
-            Value<String> capabilities = const Value.absent(),
-            Value<String> customConfig = const Value.absent(),
-            Value<String?> modelType = const Value.absent(),
-            Value<String> visibleModels = const Value.absent(),
-            Value<String> hiddenModels = const Value.absent(),
-            Value<String> apiKeys = const Value.absent(),
-            Value<String?> conflictOf = const Value.absent(),
-            Value<int?> deletedAt = const Value.absent(),
-            Value<int?> purgeAt = const Value.absent(),
-            required int createdAt,
-            required int updatedAt,
-            Value<int> rowid = const Value.absent(),
-          }) =>
-              ProvidersCompanion.insert(
-            id: id,
-            displayName: displayName,
-            apiBaseUrl: apiBaseUrl,
-            enabled: enabled,
-            capabilities: capabilities,
-            customConfig: customConfig,
-            modelType: modelType,
-            visibleModels: visibleModels,
-            hiddenModels: hiddenModels,
-            apiKeys: apiKeys,
-            conflictOf: conflictOf,
-            deletedAt: deletedAt,
-            purgeAt: purgeAt,
-            createdAt: createdAt,
-            updatedAt: updatedAt,
-            rowid: rowid,
-          ),
-        ));
+    );
+    return composer;
+  }
 }
 
+class $$MessageBlocksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MessageBlocksTable,
+          MessageBlock,
+          $$MessageBlocksTableFilterComposer,
+          $$MessageBlocksTableOrderingComposer,
+          $$MessageBlocksTableAnnotationComposer,
+          $$MessageBlocksTableCreateCompanionBuilder,
+          $$MessageBlocksTableUpdateCompanionBuilder,
+          (MessageBlock, $$MessageBlocksTableReferences),
+          MessageBlock,
+          PrefetchHooks Function({bool messageId})
+        > {
+  $$MessageBlocksTableTableManager(_$AppDatabase db, $MessageBlocksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MessageBlocksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MessageBlocksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MessageBlocksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> messageId = const Value.absent(),
+                Value<String?> sourceBlockId = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String> data = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MessageBlocksCompanion(
+                id: id,
+                messageId: messageId,
+                sourceBlockId: sourceBlockId,
+                type: type,
+                status: status,
+                data: data,
+                sortOrder: sortOrder,
+                deletedAt: deletedAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String messageId,
+                Value<String?> sourceBlockId = const Value.absent(),
+                required String type,
+                Value<String> status = const Value.absent(),
+                required String data,
+                Value<int> sortOrder = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => MessageBlocksCompanion.insert(
+                id: id,
+                messageId: messageId,
+                sourceBlockId: sourceBlockId,
+                type: type,
+                status: status,
+                data: data,
+                sortOrder: sortOrder,
+                deletedAt: deletedAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MessageBlocksTable, MessageBlock>(table),
+                  $$MessageBlocksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({messageId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (messageId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.messageId,
+                                referencedTable: $$MessageBlocksTableReferences
+                                    ._messageIdTable(db),
+                                referencedColumn: $$MessageBlocksTableReferences
+                                    ._messageIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MessageBlocksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MessageBlocksTable,
+      MessageBlock,
+      $$MessageBlocksTableFilterComposer,
+      $$MessageBlocksTableOrderingComposer,
+      $$MessageBlocksTableAnnotationComposer,
+      $$MessageBlocksTableCreateCompanionBuilder,
+      $$MessageBlocksTableUpdateCompanionBuilder,
+      (MessageBlock, $$MessageBlocksTableReferences),
+      MessageBlock,
+      PrefetchHooks Function({bool messageId})
+    >;
+typedef $$ProvidersTableCreateCompanionBuilder =
+    ProvidersCompanion Function({
+      required String id,
+      required String displayName,
+      required String apiBaseUrl,
+      Value<bool> enabled,
+      Value<String> capabilities,
+      Value<String> customConfig,
+      Value<String?> modelType,
+      Value<String> visibleModels,
+      Value<String> hiddenModels,
+      Value<String> apiKeys,
+      Value<String?> conflictOf,
+      Value<int?> deletedAt,
+      Value<int?> purgeAt,
+      required int createdAt,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$ProvidersTableUpdateCompanionBuilder =
+    ProvidersCompanion Function({
+      Value<String> id,
+      Value<String> displayName,
+      Value<String> apiBaseUrl,
+      Value<bool> enabled,
+      Value<String> capabilities,
+      Value<String> customConfig,
+      Value<String?> modelType,
+      Value<String> visibleModels,
+      Value<String> hiddenModels,
+      Value<String> apiKeys,
+      Value<String?> conflictOf,
+      Value<int?> deletedAt,
+      Value<int?> purgeAt,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
 class $$ProvidersTableFilterComposer
-    extends FilterComposer<_$AppDatabase, $ProvidersTable> {
-  $$ProvidersTableFilterComposer(super.$state);
-  ColumnFilters<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $ProvidersTable> {
+  $$ProvidersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get displayName => $state.composableBuilder(
-      column: $state.table.displayName,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get apiBaseUrl => $state.composableBuilder(
-      column: $state.table.apiBaseUrl,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get apiBaseUrl => $composableBuilder(
+    column: $table.apiBaseUrl,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get enabled => $state.composableBuilder(
-      column: $state.table.enabled,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get capabilities => $state.composableBuilder(
-      column: $state.table.capabilities,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get capabilities => $composableBuilder(
+    column: $table.capabilities,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get customConfig => $state.composableBuilder(
-      column: $state.table.customConfig,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get customConfig => $composableBuilder(
+    column: $table.customConfig,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get modelType => $state.composableBuilder(
-      column: $state.table.modelType,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get modelType => $composableBuilder(
+    column: $table.modelType,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get visibleModels => $state.composableBuilder(
-      column: $state.table.visibleModels,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get visibleModels => $composableBuilder(
+    column: $table.visibleModels,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get hiddenModels => $state.composableBuilder(
-      column: $state.table.hiddenModels,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get hiddenModels => $composableBuilder(
+    column: $table.hiddenModels,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get apiKeys => $state.composableBuilder(
-      column: $state.table.apiKeys,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get apiKeys => $composableBuilder(
+    column: $table.apiKeys,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get conflictOf => $state.composableBuilder(
-      column: $state.table.conflictOf,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<String> get conflictOf => $composableBuilder(
+    column: $table.conflictOf,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get deletedAt => $state.composableBuilder(
-      column: $state.table.deletedAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get purgeAt => $state.composableBuilder(
-      column: $state.table.purgeAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get purgeAt => $composableBuilder(
+    column: $table.purgeAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get updatedAt => $state.composableBuilder(
-      column: $state.table.updatedAt,
-      builder: (column, joinBuilders) =>
-          ColumnFilters(column, joinBuilders: joinBuilders));
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$ProvidersTableOrderingComposer
-    extends OrderingComposer<_$AppDatabase, $ProvidersTable> {
-  $$ProvidersTableOrderingComposer(super.$state);
-  ColumnOrderings<String> get id => $state.composableBuilder(
-      column: $state.table.id,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+    extends Composer<_$AppDatabase, $ProvidersTable> {
+  $$ProvidersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get displayName => $state.composableBuilder(
-      column: $state.table.displayName,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get apiBaseUrl => $state.composableBuilder(
-      column: $state.table.apiBaseUrl,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get apiBaseUrl => $composableBuilder(
+    column: $table.apiBaseUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get enabled => $state.composableBuilder(
-      column: $state.table.enabled,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get capabilities => $state.composableBuilder(
-      column: $state.table.capabilities,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get capabilities => $composableBuilder(
+    column: $table.capabilities,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get customConfig => $state.composableBuilder(
-      column: $state.table.customConfig,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get customConfig => $composableBuilder(
+    column: $table.customConfig,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get modelType => $state.composableBuilder(
-      column: $state.table.modelType,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get modelType => $composableBuilder(
+    column: $table.modelType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get visibleModels => $state.composableBuilder(
-      column: $state.table.visibleModels,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get visibleModels => $composableBuilder(
+    column: $table.visibleModels,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get hiddenModels => $state.composableBuilder(
-      column: $state.table.hiddenModels,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get hiddenModels => $composableBuilder(
+    column: $table.hiddenModels,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get apiKeys => $state.composableBuilder(
-      column: $state.table.apiKeys,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get apiKeys => $composableBuilder(
+    column: $table.apiKeys,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get conflictOf => $state.composableBuilder(
-      column: $state.table.conflictOf,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<String> get conflictOf => $composableBuilder(
+    column: $table.conflictOf,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get deletedAt => $state.composableBuilder(
-      column: $state.table.deletedAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get purgeAt => $state.composableBuilder(
-      column: $state.table.purgeAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get purgeAt => $composableBuilder(
+    column: $table.purgeAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get createdAt => $state.composableBuilder(
-      column: $state.table.createdAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get updatedAt => $state.composableBuilder(
-      column: $state.table.updatedAt,
-      builder: (column, joinBuilders) =>
-          ColumnOrderings(column, joinBuilders: joinBuilders));
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
+
+class $$ProvidersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProvidersTable> {
+  $$ProvidersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get apiBaseUrl => $composableBuilder(
+    column: $table.apiBaseUrl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<String> get capabilities => $composableBuilder(
+    column: $table.capabilities,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get customConfig => $composableBuilder(
+    column: $table.customConfig,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get modelType =>
+      $composableBuilder(column: $table.modelType, builder: (column) => column);
+
+  GeneratedColumn<String> get visibleModels => $composableBuilder(
+    column: $table.visibleModels,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get hiddenModels => $composableBuilder(
+    column: $table.hiddenModels,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get apiKeys =>
+      $composableBuilder(column: $table.apiKeys, builder: (column) => column);
+
+  GeneratedColumn<String> get conflictOf => $composableBuilder(
+    column: $table.conflictOf,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get purgeAt =>
+      $composableBuilder(column: $table.purgeAt, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ProvidersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProvidersTable,
+          Provider,
+          $$ProvidersTableFilterComposer,
+          $$ProvidersTableOrderingComposer,
+          $$ProvidersTableAnnotationComposer,
+          $$ProvidersTableCreateCompanionBuilder,
+          $$ProvidersTableUpdateCompanionBuilder,
+          (Provider, BaseReferences<_$AppDatabase, $ProvidersTable, Provider>),
+          Provider,
+          PrefetchHooks Function()
+        > {
+  $$ProvidersTableTableManager(_$AppDatabase db, $ProvidersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProvidersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProvidersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProvidersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String> apiBaseUrl = const Value.absent(),
+                Value<bool> enabled = const Value.absent(),
+                Value<String> capabilities = const Value.absent(),
+                Value<String> customConfig = const Value.absent(),
+                Value<String?> modelType = const Value.absent(),
+                Value<String> visibleModels = const Value.absent(),
+                Value<String> hiddenModels = const Value.absent(),
+                Value<String> apiKeys = const Value.absent(),
+                Value<String?> conflictOf = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int?> purgeAt = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProvidersCompanion(
+                id: id,
+                displayName: displayName,
+                apiBaseUrl: apiBaseUrl,
+                enabled: enabled,
+                capabilities: capabilities,
+                customConfig: customConfig,
+                modelType: modelType,
+                visibleModels: visibleModels,
+                hiddenModels: hiddenModels,
+                apiKeys: apiKeys,
+                conflictOf: conflictOf,
+                deletedAt: deletedAt,
+                purgeAt: purgeAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String displayName,
+                required String apiBaseUrl,
+                Value<bool> enabled = const Value.absent(),
+                Value<String> capabilities = const Value.absent(),
+                Value<String> customConfig = const Value.absent(),
+                Value<String?> modelType = const Value.absent(),
+                Value<String> visibleModels = const Value.absent(),
+                Value<String> hiddenModels = const Value.absent(),
+                Value<String> apiKeys = const Value.absent(),
+                Value<String?> conflictOf = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int?> purgeAt = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ProvidersCompanion.insert(
+                id: id,
+                displayName: displayName,
+                apiBaseUrl: apiBaseUrl,
+                enabled: enabled,
+                capabilities: capabilities,
+                customConfig: customConfig,
+                modelType: modelType,
+                visibleModels: visibleModels,
+                hiddenModels: hiddenModels,
+                apiKeys: apiKeys,
+                conflictOf: conflictOf,
+                deletedAt: deletedAt,
+                purgeAt: purgeAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProvidersTable, Provider>(table),
+                  BaseReferences<_$AppDatabase, $ProvidersTable, Provider>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProvidersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProvidersTable,
+      Provider,
+      $$ProvidersTableFilterComposer,
+      $$ProvidersTableOrderingComposer,
+      $$ProvidersTableAnnotationComposer,
+      $$ProvidersTableCreateCompanionBuilder,
+      $$ProvidersTableUpdateCompanionBuilder,
+      (Provider, BaseReferences<_$AppDatabase, $ProvidersTable, Provider>),
+      Provider,
+      PrefetchHooks Function()
+    >;
+typedef $$GroupMembersTableCreateCompanionBuilder =
+    GroupMembersCompanion Function({
+      required String groupId,
+      required String characterId,
+      Value<int> sortOrder,
+      Value<double> talkativeness,
+      Value<int> cooldownSeconds,
+      Value<bool> muted,
+      Value<String?> groupNickname,
+      Value<String?> activityRatesJson,
+      Value<bool> isUserRole,
+      Value<int> rowid,
+    });
+typedef $$GroupMembersTableUpdateCompanionBuilder =
+    GroupMembersCompanion Function({
+      Value<String> groupId,
+      Value<String> characterId,
+      Value<int> sortOrder,
+      Value<double> talkativeness,
+      Value<int> cooldownSeconds,
+      Value<bool> muted,
+      Value<String?> groupNickname,
+      Value<String?> activityRatesJson,
+      Value<bool> isUserRole,
+      Value<int> rowid,
+    });
+
+class $$GroupMembersTableFilterComposer
+    extends Composer<_$AppDatabase, $GroupMembersTable> {
+  $$GroupMembersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get characterId => $composableBuilder(
+    column: $table.characterId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get talkativeness => $composableBuilder(
+    column: $table.talkativeness,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cooldownSeconds => $composableBuilder(
+    column: $table.cooldownSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get muted => $composableBuilder(
+    column: $table.muted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get groupNickname => $composableBuilder(
+    column: $table.groupNickname,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get activityRatesJson => $composableBuilder(
+    column: $table.activityRatesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isUserRole => $composableBuilder(
+    column: $table.isUserRole,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$GroupMembersTableOrderingComposer
+    extends Composer<_$AppDatabase, $GroupMembersTable> {
+  $$GroupMembersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get groupId => $composableBuilder(
+    column: $table.groupId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get characterId => $composableBuilder(
+    column: $table.characterId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get talkativeness => $composableBuilder(
+    column: $table.talkativeness,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cooldownSeconds => $composableBuilder(
+    column: $table.cooldownSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get muted => $composableBuilder(
+    column: $table.muted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get groupNickname => $composableBuilder(
+    column: $table.groupNickname,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get activityRatesJson => $composableBuilder(
+    column: $table.activityRatesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isUserRole => $composableBuilder(
+    column: $table.isUserRole,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$GroupMembersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $GroupMembersTable> {
+  $$GroupMembersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get groupId =>
+      $composableBuilder(column: $table.groupId, builder: (column) => column);
+
+  GeneratedColumn<String> get characterId => $composableBuilder(
+    column: $table.characterId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<double> get talkativeness => $composableBuilder(
+    column: $table.talkativeness,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get cooldownSeconds => $composableBuilder(
+    column: $table.cooldownSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get muted =>
+      $composableBuilder(column: $table.muted, builder: (column) => column);
+
+  GeneratedColumn<String> get groupNickname => $composableBuilder(
+    column: $table.groupNickname,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get activityRatesJson => $composableBuilder(
+    column: $table.activityRatesJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isUserRole => $composableBuilder(
+    column: $table.isUserRole,
+    builder: (column) => column,
+  );
+}
+
+class $$GroupMembersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $GroupMembersTable,
+          GroupMember,
+          $$GroupMembersTableFilterComposer,
+          $$GroupMembersTableOrderingComposer,
+          $$GroupMembersTableAnnotationComposer,
+          $$GroupMembersTableCreateCompanionBuilder,
+          $$GroupMembersTableUpdateCompanionBuilder,
+          (
+            GroupMember,
+            BaseReferences<_$AppDatabase, $GroupMembersTable, GroupMember>,
+          ),
+          GroupMember,
+          PrefetchHooks Function()
+        > {
+  $$GroupMembersTableTableManager(_$AppDatabase db, $GroupMembersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$GroupMembersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$GroupMembersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$GroupMembersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> groupId = const Value.absent(),
+                Value<String> characterId = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<double> talkativeness = const Value.absent(),
+                Value<int> cooldownSeconds = const Value.absent(),
+                Value<bool> muted = const Value.absent(),
+                Value<String?> groupNickname = const Value.absent(),
+                Value<String?> activityRatesJson = const Value.absent(),
+                Value<bool> isUserRole = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GroupMembersCompanion(
+                groupId: groupId,
+                characterId: characterId,
+                sortOrder: sortOrder,
+                talkativeness: talkativeness,
+                cooldownSeconds: cooldownSeconds,
+                muted: muted,
+                groupNickname: groupNickname,
+                activityRatesJson: activityRatesJson,
+                isUserRole: isUserRole,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String groupId,
+                required String characterId,
+                Value<int> sortOrder = const Value.absent(),
+                Value<double> talkativeness = const Value.absent(),
+                Value<int> cooldownSeconds = const Value.absent(),
+                Value<bool> muted = const Value.absent(),
+                Value<String?> groupNickname = const Value.absent(),
+                Value<String?> activityRatesJson = const Value.absent(),
+                Value<bool> isUserRole = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => GroupMembersCompanion.insert(
+                groupId: groupId,
+                characterId: characterId,
+                sortOrder: sortOrder,
+                talkativeness: talkativeness,
+                cooldownSeconds: cooldownSeconds,
+                muted: muted,
+                groupNickname: groupNickname,
+                activityRatesJson: activityRatesJson,
+                isUserRole: isUserRole,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$GroupMembersTable, GroupMember>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $GroupMembersTable,
+                    GroupMember
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$GroupMembersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $GroupMembersTable,
+      GroupMember,
+      $$GroupMembersTableFilterComposer,
+      $$GroupMembersTableOrderingComposer,
+      $$GroupMembersTableAnnotationComposer,
+      $$GroupMembersTableCreateCompanionBuilder,
+      $$GroupMembersTableUpdateCompanionBuilder,
+      (
+        GroupMember,
+        BaseReferences<_$AppDatabase, $GroupMembersTable, GroupMember>,
+      ),
+      GroupMember,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6251,9 +9667,13 @@ class $AppDatabaseManager {
       $$MessagesTableTableManager(_db, _db.messages);
   $$MessageProjectionMappingsTableTableManager get messageProjectionMappings =>
       $$MessageProjectionMappingsTableTableManager(
-          _db, _db.messageProjectionMappings);
+        _db,
+        _db.messageProjectionMappings,
+      );
   $$MessageBlocksTableTableManager get messageBlocks =>
       $$MessageBlocksTableTableManager(_db, _db.messageBlocks);
   $$ProvidersTableTableManager get providers =>
       $$ProvidersTableTableManager(_db, _db.providers);
+  $$GroupMembersTableTableManager get groupMembers =>
+      $$GroupMembersTableTableManager(_db, _db.groupMembers);
 }

@@ -4,7 +4,7 @@
 
 ## 环境准备
 
-- Flutter SDK 由项目自带入口 `tool/flutterw` 管理（当前 3.44.6，位于 `~/dev-sdks/flutter-3.44.6`），**不要调用机器全局的 `flutter`**。版本与环境变量说明见 [tool/DIAGNOSTICS.md「项目 Flutter SDK」](tool/DIAGNOSTICS.md#项目-flutter-sdk2026-09-12)。
+- Flutter SDK 由项目自带入口 `tool/flutterw` 管理（当前 3.44.6，位于 `D:\ai_tools\ai_sandbox\tools-global\flutter`），**不要调用机器全局的 `flutter`**。版本与环境变量说明见 [tool/DIAGNOSTICS.md「项目 Flutter SDK」](tool/DIAGNOSTICS.md#项目-flutter-sdk2026-09-12)。
 - macOS：Xcode 与 CocoaPods（项目已在 `pubspec.yaml` 关闭 Swift Package Manager 自动迁移）。
 - Android：Android Studio + SDK + 平台工具，真机验收需 ADB 授权。
 

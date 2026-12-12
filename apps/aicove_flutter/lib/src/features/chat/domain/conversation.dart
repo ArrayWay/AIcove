@@ -82,6 +82,15 @@ class Conversation {
   // 角色工作模式（ADR0097）；null 为聊天模式，AIcove酱恒为工具模式
   final RoleAgentMode? agentMode;
 
+  // 群聊：会话类型 'direct'（一对一，默认）| 'group'（多 Agent 群聊）
+  final String kind;
+
+  // 群聊设置 JSON（GroupSettings），仅 kind='group' 时有意义
+  final String? groupSettingsJson;
+
+  /// 是否为群聊会话
+  bool get isGroup => kind == 'group';
+
   /// 旧模式兼容读取：AIcove酱固定工具模式，其余角色没设过时为聊天模式。
   /// 后端能力由插件决定，不再由此值控制。
   RoleAgentMode get effectiveAgentMode => id == kAicoveAssistantId
@@ -143,6 +152,8 @@ class Conversation {
     this.filterPunctuation,
     this.chunkPunctuationSetId,
     this.agentMode,
+    this.kind = 'direct',
+    this.groupSettingsJson,
     this.contextStartMessageId,
     this.lastMessage,
     this.lastMessageTime,
@@ -203,6 +214,8 @@ class Conversation {
         filterPunctuation == other.filterPunctuation &&
         chunkPunctuationSetId == other.chunkPunctuationSetId &&
         agentMode == other.agentMode &&
+        kind == other.kind &&
+        groupSettingsJson == other.groupSettingsJson &&
         contextStartMessageId == other.contextStartMessageId;
   }
 
@@ -256,6 +269,8 @@ class Conversation {
     filterPunctuation,
     chunkPunctuationSetId,
     agentMode,
+    kind,
+    groupSettingsJson,
     contextStartMessageId,
     lastMessage,
     lastMessageTime,
@@ -303,6 +318,8 @@ class Conversation {
     Object? filterPunctuation = _sentinel,
     Object? chunkPunctuationSetId = _sentinel,
     Object? agentMode = _sentinel,
+    Object? kind = _sentinel,
+    Object? groupSettingsJson = _sentinel,
     Object? contextStartMessageId = _sentinel,
     Object? lastMessage = _sentinel,
     Object? lastMessageTime = _sentinel,
@@ -385,6 +402,10 @@ class Conversation {
       agentMode: agentMode == _sentinel
           ? this.agentMode
           : agentMode as RoleAgentMode?,
+      kind: kind == _sentinel ? this.kind : kind as String,
+      groupSettingsJson: groupSettingsJson == _sentinel
+          ? this.groupSettingsJson
+          : groupSettingsJson as String?,
       contextStartMessageId: contextStartMessageId == _sentinel
           ? this.contextStartMessageId
           : contextStartMessageId as String?,

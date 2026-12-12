@@ -26,6 +26,11 @@ class Message {
   /// null 或 'sent' 表示已成功发送（向后兼容）
   final String? status;
 
+  /// 群聊发送者：null=用户；群内 AI 发言=成员角色 conversationId。
+  /// 一对一消息恒为 null。DB 原始消息是唯一事实源，说话人归属只认此字段，
+  /// 不从 UI 推断。
+  final String? senderId;
+
   /// 原始后端消息载荷（仅数据库正式消息使用）
   final Map<String, dynamic>? rawPayload;
 
@@ -38,6 +43,7 @@ class Message {
     required this.createdAt,
     this.status,
     this.rawPayload,
+    this.senderId,
   });
 
   /// 返回可用于定位原始持久化消息的稳定 ID。
@@ -205,6 +211,7 @@ class Message {
     DateTime? createdAt,
     String? status,
     Map<String, dynamic>? rawPayload,
+    String? senderId,
   }) {
     return Message(
       id: id,
@@ -220,6 +227,7 @@ class Message {
       createdAt: createdAt ?? DateTime.now(),
       status: status,
       rawPayload: rawPayload,
+      senderId: senderId,
     );
   }
 
@@ -232,6 +240,7 @@ class Message {
     DateTime? createdAt,
     String? status,
     Map<String, dynamic>? rawPayload,
+    String? senderId,
   }) {
     // 提取文本内容作为fallback
     final textContent =
@@ -246,6 +255,7 @@ class Message {
       createdAt: createdAt ?? DateTime.now(),
       status: status,
       rawPayload: rawPayload,
+      senderId: senderId,
     );
   }
 
@@ -259,6 +269,7 @@ class Message {
     DateTime? createdAt,
     String? status,
     Object? rawPayload = _unset,
+    Object? senderId = _unset,
   }) {
     return Message(
       id: id ?? this.id,
@@ -275,6 +286,9 @@ class Message {
       rawPayload: identical(rawPayload, _unset)
           ? this.rawPayload
           : rawPayload as Map<String, dynamic>?,
+      senderId: identical(senderId, _unset)
+          ? this.senderId
+          : senderId as String?,
     );
   }
 }

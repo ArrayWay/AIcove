@@ -9,6 +9,7 @@ import '../application/chat_ports.dart';
 import '../application/chat_edit.dart';
 import '../domain/chat_context_preview.dart';
 import '../domain/conversation.dart';
+import '../domain/group_speaker_context.dart';
 import '../domain/message.dart';
 import '../services/chat_history_store.dart';
 import '../services/chat_send_service.dart';
@@ -218,6 +219,7 @@ class ChatSendServiceAdapter implements ChatSendPort {
     TraceLogger? trace,
     String? overrideModel,
     String? conversationId,
+    GroupSpeakerContext? speaker,
     TraceContext? traceContext,
     DateTime? requestTime,
     bool forceInlineImageRoute = false,
@@ -229,6 +231,7 @@ class ChatSendServiceAdapter implements ChatSendPort {
       trace: trace,
       overrideModel: overrideModel,
       conversationId: conversationId,
+      speaker: speaker,
       traceContext: traceContext,
       requestTime: requestTime,
       forceInlineImageRoute: forceInlineImageRoute,

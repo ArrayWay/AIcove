@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 
 import '../../../core/api/providers/provider_adapter.dart' show ToolCall;
 import '../../settings/app_settings.dart';
+import '../domain/group_speaker_context.dart';
 import '../domain/message.dart';
 import '../../../core/models/message_block.dart';
 import '../../../core/utils/mime_utils.dart';
@@ -75,6 +76,8 @@ class ChatRequestMessageBuilder {
     bool supportsVision = true,
     ChatPluginContextPolicy? pluginPolicy,
     bool inlineImagePrompts = true,
+    GroupSpeakerContext? groupSpeaker,
+    Map<String, String>? memberDisplayNames,
   }) async {
     final reqMessages = <Map<String, dynamic>>[];
     final lastCompletedAssistantIndex = history.lastIndexWhere(
@@ -85,6 +88,8 @@ class ChatRequestMessageBuilder {
               m.rawPayload?['runStatus'] == 'completed') &&
           m.rawPayload?['stopReason'] != 'inProgress',
     );
+    // 当处于群聊发言模式时，跟踪每条请求消息对应的源 Message（用于视角转换）。
+    final messageOwnership = <int, int>{}; // reqMessages index → history index
     for (final (i, message) in history.indexed) {
       final convertedMessages = await _toRequestMessages(
         message,
@@ -101,19 +106,114 @@ class ChatRequestMessageBuilder {
           message.content.trim().isNotEmpty) {
         throw StateError('当前消息过滤已关闭插件的标签后为空，请输入正文或添加附件。');
       }
+      final baseIndex = reqMessages.length;
+      for (final (j, _) in convertedMessages.indexed) {
+        messageOwnership[baseIndex + j] = i;
+      }
       reqMessages.addAll(convertedMessages);
       final payload = message.rawPayload;
       if (message.role == 'assistant' &&
           (payload?['runStatus'] == 'cancelled' ||
               payload?['runStatus'] == 'failed' ||
               payload?['stopReason'] == 'inProgress')) {
+        final interruptionIndex = reqMessages.length;
         reqMessages.add({
           'role': 'assistant',
           'content': '[本次请求已中断。以上工具可能已产生副作用；未拿到结果的调用需先核实状态，再继续任务。]',
         });
+        messageOwnership[interruptionIndex] = i;
       }
     }
-    return _mergeAdjacentAssistantTextMessages(reqMessages);
+    var result = reqMessages;
+    if (groupSpeaker != null) {
+      result = applyGroupPerspective(
+        result,
+        history: history,
+        messageOwnership: messageOwnership,
+        speaker: groupSpeaker,
+        memberDisplayNames: memberDisplayNames ?? const {},
+      );
+    }
+    return _mergeAdjacentAssistantTextMessages(result);
+  }
+
+  /// 群聊视角转换：将多成员历史转换为"当前发言角色"视角。
+  ///
+  /// 规则（设计文档 §2.3）：
+  /// - 自己的发言（senderId == speakerConversationId）→ 保持 `assistant`
+  /// - 其他成员的发言（senderId != null && != speakerConversationId）→ 转为
+  ///   `user`，内容加 `[显示名]: ` 前缀；丢弃 tool_calls
+  /// - 用户消息（senderId == null）→ 保持 `user`
+  /// - `tool` 消息仅保留属于当前发言角色的轮次；其他成员的工具消息整体丢弃
+  ///
+  /// 注意：前缀仅存在于模型请求中，DB 中的原始消息不受影响。
+  static List<Map<String, dynamic>> applyGroupPerspective(
+    List<Map<String, dynamic>> reqMessages, {
+    required List<Message> history,
+    required Map<int, int> messageOwnership,
+    required GroupSpeakerContext speaker,
+    required Map<String, String> memberDisplayNames,
+  }) {
+    final result = <Map<String, dynamic>>[];
+    for (final (idx, msg) in reqMessages.indexed) {
+      final role = msg['role'] as String?;
+      final historyIdx = messageOwnership[idx];
+      final sourceMessage =
+          historyIdx != null && historyIdx < history.length
+              ? history[historyIdx]
+              : null;
+      final senderId = sourceMessage?.senderId;
+
+      // 用户消息或无归属消息 → 原样保留
+      if (senderId == null) {
+        result.add(msg);
+        continue;
+      }
+
+      final isOwnTurn = senderId == speaker.speakerConversationId;
+
+      if (role == 'assistant') {
+        if (isOwnTurn) {
+          result.add(msg); // 自己的发言保持 assistant
+        } else {
+          // 其他成员：转为 user，加前缀，丢弃 tool_calls
+          final text = _extractPlainText(msg['content']);
+          if (text.trim().isNotEmpty) {
+            final name = memberDisplayNames[senderId] ?? senderId;
+            result.add({'role': 'user', 'content': '[$name]: $text'});
+          }
+          // 纯 tool_calls 无文本 → 跳过（其他成员的工具调用对当前角色不可见）
+        }
+      } else if (role == 'tool') {
+        // 工具结果消息仅在属于当前发言角色时保留
+        if (isOwnTurn) {
+          result.add(msg);
+        }
+        // 其他成员的 tool 结果 → 丢弃
+      } else {
+        // user / system 等 → 原样保留
+        result.add(msg);
+      }
+    }
+    return result;
+  }
+
+  /// 从请求消息的 content（可能是 String 或 List）中提取纯文本。
+  static String _extractPlainText(dynamic content) {
+    if (content is String) return content;
+    if (content is List) {
+      final parts = <String>[];
+      for (final part in content) {
+        if (part is Map<String, dynamic>) {
+          final type = part['type'];
+          if (type == 'text') {
+            parts.add(part['text'] as String? ?? '');
+          }
+        }
+      }
+      return parts.join();
+    }
+    return '';
   }
 
   List<Map<String, dynamic>> _mergeAdjacentAssistantTextMessages(

@@ -847,6 +847,8 @@ class ConversationImporter {
       enabledPlugins: nullableString('enabled_plugins', plugins),
       recipeId: nullableString('recipe_id', (v) => v as String),
       thinkingLevels: nullableString('thinking_levels', levels),
+      kind: nullableString('kind', (v) => v as String),
+      groupSettingsJson: nullableString('group_settings_json', (v) => v as String),
       chatBackgroundBlurSigma: !data.containsKey('chat_background_blur_sigma') || (merge && data['chat_background_blur_sigma'] == null)
           ? const Value.absent() : Value((data['chat_background_blur_sigma'] as num?)?.toDouble()),
       defaultProvider: field('default_provider', (v) => v as String),
@@ -896,6 +898,8 @@ class ConversationImporter {
       enabledPlugins: Value(conv['enabled_plugins'] as String?),
       recipeId: Value(conv['recipe_id'] as String?),
       thinkingLevels: Value(conv['thinking_levels'] as String?),
+      kind: Value(conv['kind'] as String? ?? 'direct'),
+      groupSettingsJson: Value(conv['group_settings_json'] as String?),
       chatBackgroundBlurSigma: Value((conv['chat_background_blur_sigma'] as num?)?.toDouble()),
       createdAt: conv['created_at'] as int? ?? nowMs,
       updatedAt: nowMs,
@@ -989,6 +993,7 @@ class ConversationImporter {
       createdAt: msg['created_at'] as int? ?? nowMs,
       sourceMessageId:
           Value(_sourceId(msg['source_message_id'], originalMsgId)),
+      senderId: Value(msg['sender_id'] as String?),
     ));
 
     // 导入 blocks

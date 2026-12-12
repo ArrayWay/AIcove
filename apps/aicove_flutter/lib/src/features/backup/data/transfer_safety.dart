@@ -41,6 +41,7 @@ const _settingsKeys = {
   'notification_sound',
   'session_provider', 'enabled_plugins', 'recipe_id', 'thinking_levels',
   'chat_background_blur_sigma',
+  'kind', 'group_settings_json',
 };
 const _chatHistoryKeys = {'context_start_message_id', 'context_summaries'};
 
@@ -54,6 +55,10 @@ void validateTransferConversation(
     for (final key in ['session_provider', 'recipe_id', 'enabled_plugins', 'thinking_levels']) {
       if (source[key] != null && source[key] is! String) { invalid(); }
     }
+    // 群聊字段：kind 必须是枚举值；group_settings_json 需可解析为对象
+    if (source['kind'] != null &&
+        !const {'direct', 'group'}.contains(source['kind'])) { invalid(); }
+    if (source['group_settings_json'] != null && source['group_settings_json'] is! String) { invalid(); }
     final blur = source['chat_background_blur_sigma'];
     if (blur != null && (blur is! num || !blur.isFinite)) { invalid(); }
     for (final key in ['enabled_plugins', 'thinking_levels']) {

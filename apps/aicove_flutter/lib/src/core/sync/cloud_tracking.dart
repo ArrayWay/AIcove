@@ -22,7 +22,9 @@ const cloudTables = <String, String>{
 // 21：conversations 新增 agent_mode（角色工作模式，ADR0097）。
 // 22：conversations 新增 image_preview_scale、expand_audio_text、hide_user_avatar、
 //     chunk_enabled、filter_punctuation、chunk_punctuation_set_id。
-const kCloudRowSchema = 22;
+// 23：conversations 新增 kind（direct|group）、group_settings_json；messages
+//     新增 sender_id（群聊发言归属）。group_members 本机表不入同步。
+const kCloudRowSchema = 24;
 
 /// 已退役、不再同步的类型（ADR0038）。本地不采集、不上传；
 /// 云端推下来的旧记录只清掉收件箱，不写本地，也不回传删除。

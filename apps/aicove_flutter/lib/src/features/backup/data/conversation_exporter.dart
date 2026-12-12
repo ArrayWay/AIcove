@@ -456,6 +456,8 @@ class ConversationExporter {
       'enabled_plugins': dbConv.enabledPlugins,
       'recipe_id': dbConv.recipeId,
       'thinking_levels': dbConv.thinkingLevels,
+      'kind': dbConv.kind,
+      'group_settings_json': dbConv.groupSettingsJson,
       'chat_background_blur_sigma': dbConv.chatBackgroundBlurSigma,
       'context_start_message_id': dbConv.contextStartMessageId,
       'created_at': _toEpochMillis(dbConv.createdAt),
@@ -829,6 +831,7 @@ class ConversationExporter {
       'content': receiptLine ?? dbMsg.content,
       'status': dbMsg.status,
       'created_at': _toEpochMillis(dbMsg.createdAt),
+      'sender_id': dbMsg.senderId,
       'blocks': updatedBlocks,
     };
   }

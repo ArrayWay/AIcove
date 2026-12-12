@@ -12,6 +12,7 @@ import '../../observability/trace_models.dart' show TraceContext;
 import '../../settings/app_settings.dart';
 import '../domain/chat_context_preview.dart';
 import '../domain/conversation.dart';
+import '../domain/group_speaker_context.dart';
 import '../domain/message.dart';
 import '../domain/chat_timeline_deletion.dart';
 import '../services/chat_types.dart'
@@ -122,6 +123,7 @@ abstract interface class ChatSendPort {
     TraceLogger? trace,
     String? overrideModel,
     String? conversationId,
+    GroupSpeakerContext? speaker,
     TraceContext? traceContext,
     DateTime? requestTime,
     bool forceInlineImageRoute = false,

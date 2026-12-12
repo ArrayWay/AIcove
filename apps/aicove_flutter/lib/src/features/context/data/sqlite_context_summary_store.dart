@@ -15,7 +15,8 @@ class SqliteContextSummaryStore
     implements
         ContextSummaryStorePort,
         ContextSummaryManagementStorePort,
-        VoiceBriefStorePort {
+        VoiceBriefStorePort,
+        GroupMemoryStorePort {
   SqliteContextSummaryStore(
     this.database,
     this.loadMessages, {
@@ -493,4 +494,60 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       [ownerId],
     ),
   );
+
+  // ── 群聊记忆（kind='group_memory'，写入方为 group_director）────────────
+  //
+  // 该 kind 是字符串字面量（同 voice_brief 先例），不进入
+  // ContextSummaryKind 枚举，因此不影响 manual/auto 的压缩、校验与
+  // listHistory 展示链路。
+
+  static const _groupMemoryLimit = 200;
+
+  @override
+  Future<List<GroupMemoryEntry>> recentGroupMemories(
+    String ownerId, {
+    int limit = 20,
+  }) async {
+    if (ownerId.trim().isEmpty || limit <= 0) return const [];
+    // 取最近 limit 条（DESC），再反转成时间升序，注入时按时间线呈现。
+    final rows = await database
+        .customSelect(
+          "SELECT summary, created_at FROM context_summaries "
+          "WHERE owner_id = ? AND kind = 'group_memory' "
+          'ORDER BY created_at DESC, rowid DESC LIMIT ?',
+          variables: [Variable(ownerId), Variable(limit)],
+        )
+        .get();
+    return [
+      for (final row in rows.reversed)
+        GroupMemoryEntry(
+          summary: row.read<String>('summary'),
+          createdAt: DateTime.fromMillisecondsSinceEpoch(
+            row.read<int>('created_at'),
+          ),
+        ),
+    ];
+  }
+
+  @override
+  Future<int> trimGroupMemories(String ownerId, {required int keep}) {
+    if (ownerId.trim().isEmpty || keep < 0) return Future.value(0);
+    return _writeTransaction(() async {
+      final rows = await database
+          .customSelect(
+            "SELECT id FROM context_summaries "
+            "WHERE owner_id = ? AND kind = 'group_memory' "
+            'ORDER BY created_at DESC, rowid DESC LIMIT -1 OFFSET ?',
+            variables: [Variable(ownerId), Variable(keep)],
+          )
+          .get();
+      if (rows.isEmpty) return 0;
+      final ids = [for (final row in rows) Variable(row.read<String>('id'))];
+      await database.customStatement(
+        "DELETE FROM context_summaries WHERE id IN (${List.filled(ids.length, '?').join(',')})",
+        ids,
+      );
+      return rows.length;
+    });
+  }
 }

@@ -2,10 +2,13 @@ import '../../../theme/moe_interaction_theme.dart';
 import 'chat_image_export_page.dart';
 import '../widgets/voice_autoplay_prompt.dart';
 import '../widgets/chat_share_sheet.dart';
+import '../widgets/group_autonomous_status_bar.dart';
 import '../../plugins/widgets/drawing_preset_picker_sheet.dart';
 import '../widgets/chat_message_selection.dart';
 import 'chat_interface_settings_page.dart';
 import 'chat_tavern_preset_page.dart';
+import 'create_group_dialog.dart';
+import 'group_member_management_dialog.dart';
 import 'dart:async';
 import 'dart:io';
 import '../../../shared/widgets/desktop_window_frame.dart';
@@ -988,6 +991,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               // 消息列表（填满全屏，自带 bottom padding 避开 Composer 和键盘）
               Column(
                 children: [
+                  // 群聊自主聊天状态条（仅群聊且自主开启时显示）
+                  if (conv != null && conv.isGroup)
+                    GroupAutonomousStatusBar(groupId: conv.id),
                   Expanded(
                     child: conv == null
                         ? const Center(child: CircularProgressIndicator())

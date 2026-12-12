@@ -46,9 +46,23 @@ void main(List<String> args) async {
 Future<void> _buildWindows(BuildInput input, BuildOutputBuilder output) async {
   final compiler = input.config.code.cCompiler;
   final prompt = compiler?.windows.developerCommandPrompt;
-  final environment = prompt == null
-      ? <String, String>{}
-      : await _batchEnvironment(prompt.script, prompt.arguments);
+  // Start from the full parent environment: when no Visual Studio is
+  // installed (portable MSVC/LLVM toolchain on a custom drive), the INCLUDE/
+  // LIB/PATH exported by the caller are the only source of header and library
+  // locations, and Dart's Process.run replaces the child environment when a
+  // non-empty map is passed. Deltas from a real developer command prompt,
+  // when available, win over the parent values.
+  final environment = Map<String, String>.of(Platform.environment);
+  if (prompt != null) {
+    environment.addAll(await _batchEnvironment(prompt.script, prompt.arguments));
+  }
+  // Portable toolchain support (no Visual Studio installed). The hooks runner
+  // strips most environment variables from this process, so a portable
+  // MSVC/LLVM/CRT layout exported by the caller is invisible here. Probe the
+  // well-known portable layout instead and synthesize INCLUDE/LIB when the
+  // detected environment has none.
+  final portable = _portableMsvcEnvironment(environment);
+  environment.addAll(portable);
   final clang = _findClangCl(compiler?.compiler, environment);
   final target = switch (input.config.code.targetArchitecture) {
     Architecture.arm64 => 'aarch64-pc-windows-msvc',
@@ -80,7 +94,7 @@ Future<void> _buildWindows(BuildInput input, BuildOutputBuilder output) async {
       '--target=$target',
       '/nologo',
       '/O2',
-      '/MD',
+      '/MT',
       '/LD',
       '/w',
       '/clang:-fwrapv',
@@ -96,6 +110,9 @@ Future<void> _buildWindows(BuildInput input, BuildOutputBuilder output) async {
       '/link',
       '/NOIMPLIB',
       '/NOEXP',
+      // Portable toolchains may lack oldnames.lib; the win_compat layer
+      // implements the POSIX names itself, so the alias library is unused.
+      '/NODEFAULTLIB:OLDNAMES',
       // 128-bit division in dtoa.c needs compiler-rt (__udivti3).
       builtins.toFilePath(),
     ],
@@ -174,8 +191,70 @@ Future<Uri> _findClangBuiltins(
   );
 }
 
-Uri _findClangCl(Uri? msvcCompiler, Map<String, String> environment) {
-  final candidates = <String>[
+/// Portable MSVC toolchain probing (no Visual Studio installed).
+///
+/// Layout (all on a custom drive, e.g. F:\vscoding-tools):
+///   extract\llvm-clang\Contents\VC\Tools\Llvm\x64\bin\clang-cl.exe
+///   extract\msvc-base\Contents\VC\Tools\MSVC\<ver>\bin\Hostx64\x64   (cl/link/lib)
+///   extract\crt-headers\Contents\VC\Tools\MSVC\<ver>\include
+///   extract\crt-x64\Contents\VC\Tools\MSVC\<ver>\lib\x64
+/// plus the stock Windows SDK under `C:\Program Files (x86)\Windows Kits\10`.
+///
+/// Returns INCLUDE/LIB when they are missing from [environment]; otherwise an
+/// empty map (a real VS developer prompt already provided them).
+Map<String, String> _portableMsvcEnvironment(Map<String, String> environment) {
+  if ((environment['INCLUDE'] ?? '').isNotEmpty) return const {};
+  const root = r'F:\vscoding-tools\extract';
+  final msvcBin =
+      '$root\\msvc-base\\Contents\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64';
+  if (!File('$msvcBin\\link.exe').existsSync()) return const {};
+  final crtInclude =
+      '$root\\crt-headers\\Contents\\VC\\Tools\\MSVC\\14.44.35207\\include';
+  final crtLib =
+      '$root\\crt-x64\\Contents\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64';
+  if (!File('$crtInclude\\vcruntime.h').existsSync()) return const {};
+
+  const sdk = r'C:\Program Files (x86)\Windows Kits\10';
+  final sdkInc = _firstExistingSubdir(
+    '$sdk\\Include',
+    ['10.0.26100.0', '10.0.22621.0', '10.0.19041.0'],
+  );
+  if (sdkInc == null) return const {};
+  final sdkLib = sdkInc.replaceFirst('\\Include\\', '\\Lib\\');
+
+  final include = [
+    crtInclude,
+    '$sdkInc\\ucrt',
+    '$sdkInc\\um',
+    '$sdkInc\\shared',
+    '$sdkInc\\winrt',
+    '$sdkInc\\cppwinrt',
+  ].join(';');
+  final lib = [
+    crtLib,
+    '$sdkLib\\ucrt\\x64',
+    '$sdkLib\\um\\x64',
+  ].join(';');
+  // LLVM bin must come first so `_findClangCl`'s PATH scan resolves the
+  // portable clang-cl (the hooks runner strips the caller's PATH).
+  final clangBin = '$root\\llvm-clang\\Contents\\VC\\Tools\\Llvm\\x64\\bin';
+  return {
+    'INCLUDE': include,
+    'LIB': lib,
+    'PATH': '$clangBin;$msvcBin;${environment['PATH'] ?? ''}',
+  };
+}
+
+/// First `<base>\<name>` that exists and contains a `ucrt` subdirectory.
+String? _firstExistingSubdir(String base, List<String> names) {
+  for (final name in names) {
+    final dir = '$base\\$name';
+    if (Directory('$dir\\ucrt').existsSync()) return dir;
+  }
+  return null;
+}
+
+Uri _findClangCl(Uri? msvcCompiler, Map<String, String> environment) {  final candidates = <String>[
     if (environment['VCINSTALLDIR'] case final vc?) ...[
       '${vc}Tools\\Llvm\\x64\\bin\\clang-cl.exe',
       '${vc}Tools\\Llvm\\bin\\clang-cl.exe',
@@ -188,6 +267,17 @@ Uri _findClangCl(Uri? msvcCompiler, Map<String, String> environment) {
     r'C:\Program Files\LLVM\bin\clang-cl.exe',
   ];
   for (final candidate in candidates) {
+    if (File(candidate).existsSync()) return File(candidate).uri;
+  }
+  // The hooks runner strips most of the caller's environment, so `where`
+  // below sees a bare PATH. Instead, scan the directories of the (possibly
+  // synthesized) environment PATH — this covers portable LLVM layouts that
+  // live outside Program Files.
+  for (final dir in (environment['PATH'] ?? '').split(';')) {
+    final trimmed = dir.trim();
+    if (trimmed.isEmpty) continue;
+    final candidate =
+        trimmed.endsWith('\\') ? '$trimmed${'clang-cl.exe'}' : '$trimmed\\clang-cl.exe';
     if (File(candidate).existsSync()) return File(candidate).uri;
   }
   final where = Process.runSync('where', ['clang-cl'], runInShell: true);

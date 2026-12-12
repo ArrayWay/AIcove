@@ -4,6 +4,7 @@ import '../../../core/app_logger.dart' show TraceLogger;
 import '../../observability/trace_models.dart' show TraceContext;
 import '../../settings/app_settings.dart';
 import '../domain/conversation.dart';
+import '../domain/group_speaker_context.dart';
 import '../domain/message.dart';
 import '../services/chat_types.dart'
     show ApiCallResult, ApiConfig, AssistantMessageBuildResult;
@@ -146,6 +147,7 @@ class ChatSendUseCase {
       trace: command.trace,
       settings: settings,
       history: preparedTurn.history,
+      speaker: command.speaker,
       modelsToTry: modelsToTry,
       transformApiResult: preparedTurn.transformApiResult,
       executeWithFailover: options.executeWithFailover,
@@ -175,6 +177,7 @@ class ChatSendUseCase {
     TraceLogger? trace,
     required AppSettings settings,
     required List<Message> history,
+    GroupSpeakerContext? speaker,
     required List<String> modelsToTry,
     ApiCallResult Function(ApiCallResult rawResult)? transformApiResult,
     required ChatFailoverExecutor executeWithFailover,
@@ -191,6 +194,7 @@ class ChatSendUseCase {
         trace: trace,
         overrideModel: model,
         conversationId: conversation.id,
+        speaker: speaker,
         traceContext: traceContext,
       ),
       execute: execute,

@@ -102,7 +102,7 @@ python3 tool/collect_diagnostics.py --device 3a845d3f --since 7d
 
 当前项目基线为 **Flutter 3.44.6 stable / Dart 3.12.2**，`pubspec.yaml` 设置最低版本，`pubspec.lock` 固定解析结果。保留旧 SDK，不修改机器全局 PATH。
 
-在 `apps/aicove_flutter/` 中以 `tool/flutterw` 代替本文及其它文档命令中的 `flutter`；脚本在 `$HOME/dev-sdks/` 下的 `flutter`、`flutter-*` 里自动挑满足 `pubspec.yaml` 最低版本（`flutter: '>=…'`）的最新版，装新版只需放进该目录，不用改脚本或环境变量；其它安装位置用 `AICOVE_FLUTTER_SDK` 指定。沙箱里 SDK 缓存不可写时自动在 `/tmp/aicove-<SDK目录名>-shadow` 建可写影子副本，副本不完整会自动重建。`AICOVE_FLUTTERW_WHICH=1 tool/flutterw` 只打印选中的 SDK 路径。它会同时设置子进程的 PATH 和 FLUTTER_ROOT，避免 Dart 与 Flutter 来自不同 SDK。
+在 `apps/aicove_flutter/` 中以 `tool/flutterw` 代替本文及其它文档命令中的 `flutter`；脚本在全局工具根目录（Windows 默认 `/d/ai_tools/ai_sandbox/tools-global`，或 `$HOME/dev-sdks` 经 `AICOVE_SDK_ROOT` 覆盖）下的 `flutter`、`flutter-*` 里自动挑满足 `pubspec.yaml` 最低版本（`flutter: '>=…'`）的最新版，装新版只需放进该目录，不用改脚本或环境变量；其它安装位置用 `AICOVE_FLUTTER_SDK` 指定。沙箱里 SDK 缓存不可写时自动在 `/tmp/aicove-<SDK目录名>-shadow` 建可写影子副本，副本不完整会自动重建。`AICOVE_FLUTTERW_WHICH=1 tool/flutterw` 只打印选中的 SDK 路径。它会同时设置子进程的 PATH 和 FLUTTER_ROOT，避免 Dart 与 Flutter 来自不同 SDK。
 
 ```bash
 cd apps/aicove_flutter

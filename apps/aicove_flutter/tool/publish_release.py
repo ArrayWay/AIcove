@@ -92,6 +92,8 @@ class Private:
     def sanitize(self, text):
         text = text.replace(str(REPO_ROOT), '/path/to/aicove')
         text = text.replace(f'{self.home}/dev-sdks', '/path/to')
+        text = text.replace('D:/ai_tools/ai_sandbox/tools-global', '/path/to')
+        text = text.replace('/d/ai_tools/ai_sandbox/tools-global', '/path/to')
         text = text.replace(self.home, f'/home/{PUBLIC_USER}')
         text = text.replace(self.username, PUBLIC_USER)
         text = re.sub(re.escape(USERS_DIR) + r'[^/\s"\'`<>]+', '/path/to/home', text)
