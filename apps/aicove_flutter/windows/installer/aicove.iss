@@ -2,8 +2,9 @@
 ; Built by .github/workflows/windows-release.yml:
 ;   ISCC /DAppVersion=<version> /DBuildDir=<Release dir> /DOutputDir=<dir> /DOutputBaseName=<name> aicove.iss
 ; Installs per user (no admin). AppId must never change: running a newer
-; installer upgrades the existing install in place. User data lives outside
-; {app}, so upgrading or uninstalling never touches it.
+; installer upgrades the existing install in place. Since 0.5.0 the app keeps
+; its database, preferences and media under {app}\data, so nothing here may
+; delete that folder wholesale; the uninstaller leaves it behind on purpose.
 
 #ifndef AppVersion
   #error AppVersion is required
@@ -50,8 +51,10 @@ RestartApplications=no
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [InstallDelete]
-; Drop files of the previous version so removed assets do not linger.
-Type: filesandordirs; Name: "{app}\data"
+; Drop the bundled assets of the previous version so removed files do not
+; linger. Do not widen this to {app}\data: the user database, preferences and
+; media live there, and an upgrade must never wipe them.
+Type: filesandordirs; Name: "{app}\data\flutter_assets"
 
 [Files]
 Source: "{#BuildDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
