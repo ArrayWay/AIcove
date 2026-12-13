@@ -262,6 +262,9 @@ class ChatFrontendMessageProjectionService {
       id: id,
       sourceMessageId: raw.id,
       createdAt: raw.createdAt,
+      // 群聊发言者归属只挂在原文上：投影/重放时必须跟着原文走，否则每次
+      // 重载都会掉回群会话自己的头像和名字，全群看起来是同一个人在说话。
+      senderId: projected.senderId ?? raw.senderId,
       rawPayload: null,
       blocks: projected.blocks == null
           ? null
@@ -549,6 +552,7 @@ class ChatFrontendMessageProjectionService {
             ],
             createdAt: rawMessage.createdAt,
             status: 'sent',
+            senderId: rawMessage.senderId,
           ),
         );
       case 'audio':
@@ -574,6 +578,7 @@ class ChatFrontendMessageProjectionService {
             ],
             createdAt: rawMessage.createdAt,
             status: 'sent',
+            senderId: rawMessage.senderId,
           ),
         );
     }

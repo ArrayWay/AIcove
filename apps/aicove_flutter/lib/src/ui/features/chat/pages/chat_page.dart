@@ -7,7 +7,6 @@ import '../../plugins/widgets/drawing_preset_picker_sheet.dart';
 import '../widgets/chat_message_selection.dart';
 import 'chat_interface_settings_page.dart';
 import 'chat_tavern_preset_page.dart';
-import 'create_group_dialog.dart';
 import 'group_member_management_dialog.dart';
 import 'dart:async';
 import 'dart:io';
@@ -41,6 +40,8 @@ import '../../../../features/chat/conversation_timeline_providers.dart'
         kConversationVisiblePageSize;
 import '../../../../features/chat/services/conversation_short_window_store.dart'
     show ConversationTimelineCache, conversationTimelineCacheProvider;
+import '../../../../features/chat/services/group_director.dart'
+    show groupDirectorProvider;
 import '../../../../features/chat/domain/conversation.dart';
 import '../../../../features/chat/domain/message.dart';
 import '../../../../features/chat/domain/model_request_error_report.dart';
@@ -226,6 +227,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   bool _imagePrecachePending = false;
   bool _deferredEntryShellActive = false;
   String? _entrySideEffectsConversationId;
+  /// 本页启动了自主聊天循环的群 id（离开页面时停掉）。
+  String? _autonomousGroupId;
   String? _timelineDisplayCacheConversationId;
   List<Message> _timelineDisplayCacheMessages = const <Message>[];
   int? _activeFailoverPromptRequestId;
@@ -300,6 +303,35 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _scheduleConversationActivation(conversationId);
     _scheduleUnreadClear(conversationId);
     _scheduleImagePrecache();
+    _startGroupAutonomousLoop(conversationId);
+  }
+
+  /// 进入群聊时启动自主聊天循环。
+  ///
+  /// 没有这一步，成员只会在被提问时说话——「主动发起话题」永远不会发生。
+  void _startGroupAutonomousLoop(String conversationId) {
+    final groupConv =
+        ref.read(resolvedConversationByIdProvider(conversationId));
+    if (groupConv == null || !groupConv.isGroup) return;
+    final settings = ref.read(appSettingsProvider).valueOrNull;
+    if (settings == null) return;
+    _autonomousGroupId = conversationId;
+    ref.read(groupDirectorProvider).startAutonomousLoop(
+          groupConv: groupConv,
+          executionOptions: ref
+              .read(chatActionsProvider)
+              .autonomousGroupExecutionOptions(
+                groupConv: groupConv,
+                settings: settings,
+              ),
+        );
+  }
+
+  void _stopGroupAutonomousLoop() {
+    final groupId = _autonomousGroupId;
+    if (groupId == null) return;
+    _autonomousGroupId = null;
+    ref.read(groupDirectorProvider).stopAutonomousLoop(groupId);
   }
 
   void _ensureImplicitConversationEntrySideEffects(String? conversationId) {
@@ -685,6 +717,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _entryRouteAnimation?.removeStatusListener(_onEntryRouteStatus);
     _imagePrecacheTimer?.cancel();
     _clearUnreadTimer?.cancel();
+    _stopGroupAutonomousLoop();
     _lifecycle.dispose();
     _selection.removeListener(_selectionChanged);
     _selection.dispose();

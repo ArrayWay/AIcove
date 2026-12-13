@@ -189,16 +189,20 @@ extension ChatActionsStreamDelivery on ChatActions {
       return;
     }
     if (text.trim().isEmpty) return;
-    final built = _sendPort.buildAssistantMessages(
-      apiResult: ApiCallResult(
-        status: status,
-        replyText: text,
-        processedText: text,
-        pluginEvents: const [],
-        toolResults: const [],
-      ),
-      settings: await settings,
-    );
+    // 半截回复也算发言：群聊里同样要挂到发言者名下，否则停止后气泡
+    // 会跳回群会话的名字和头像。
+    final built = _sendPort
+        .buildAssistantMessages(
+          apiResult: ApiCallResult(
+            status: status,
+            replyText: text,
+            processedText: text,
+            pluginEvents: const [],
+            toolResults: const [],
+          ),
+          settings: await settings,
+        )
+        .stampSender(task?.toolProgress.senderId);
     var rawMessage = built.rawMessage;
     if (rawMessage == null) return;
     if (streamStart != null && streamStart.isBefore(rawMessage.createdAt)) {
@@ -441,6 +445,8 @@ extension ChatActionsStreamDelivery on ChatActions {
     required ChatTurnCommand command,
     required Future<AppSettings> Function() loadSettings,
     List<String> Function(AppSettings settings)? resolveModelsToTry,
+    List<String> Function(AppSettings settings, GroupSpeakerContext speaker)?
+        resolveSpeakerModelsToTry,
     Future<ChatPreparedTurn> Function(AppSettings settings)? prepareTurn,
     required ChatFailoverExecutor executeWithFailover,
     required String convId,
@@ -455,6 +461,7 @@ extension ChatActionsStreamDelivery on ChatActions {
       command: command,
       loadSettings: loadSettings,
       resolveModelsToTry: resolveModelsToTry,
+      resolveSpeakerModelsToTry: resolveSpeakerModelsToTry,
       prepareTurn: prepareTurn,
       executeWithFailover: executeWithFailover,
       onToolExecuting: (toolName) => _updateStatusForTool(convId, toolName),

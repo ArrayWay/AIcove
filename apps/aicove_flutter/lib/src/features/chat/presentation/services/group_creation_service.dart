@@ -163,9 +163,11 @@ class GroupCreationService {
   Map<String, dynamic> _defaultGroupSettings() {
     return {
       'maxRoundsPerTrigger': 6,
-      'maxSpeakersPerRound': 2,
-      'autonomousEnabled': false,
-      'autonomousIntervalMinutes': [30, 120],
+      'maxSpeakersPerRound': 3,
+      'autonomousEnabled': true,
+      'autonomousIntervalMinutes': [1, 3],
+      'followUpDelaySeconds': [8, 25],
+      'followUpRounds': 2,
       'autoMaxRounds': 10,
       'dailyTokenBudget': 200000,
       'useMemberPresets': false,

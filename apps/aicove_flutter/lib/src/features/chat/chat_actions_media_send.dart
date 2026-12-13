@@ -53,6 +53,39 @@ extension ChatActionsMediaSend on ChatActions {
         convId: convId,
         task: () async {
           final apiText = hasText ? userText : '[image]';
+          final traceLogger = AppLogger.startTrace('AI消息发送(图片)',
+              source: 'ChatActions', traceId: traceContext?.traceId);
+          // 群聊里带图/带文件的消息同样由导演分派给成员，用户消息已落库，
+          // 导演每一轮自己按成员重建请求。
+          if (conv.isGroup) {
+            final groupResult = await _ref
+                .read(groupDirectorProvider)
+                .dispatchOnUserMessage(
+                  groupConv: conv,
+                  userMessage: userMsg,
+                  executionOptions: _buildGroupTurnOptions(
+                    conv: conv,
+                    convId: convId,
+                    runId: runId,
+                    userMsgId: userMsg.id,
+                    settings: await _ref.read(appSettingsProvider.future),
+                    traceContext: traceContext,
+                    trace: traceLogger,
+                    streamDelivery: () => null,
+                    onStreamCommitted: () {},
+                  ),
+                );
+            if (!_isGenerationCurrent(convId, runId)) return;
+            if (groupResult.completed.isEmpty && groupResult.errors.isNotEmpty) {
+              _setConversationError(convId, groupResult.errors.first);
+              return;
+            }
+            traceLogger.end(additionalMessage: '群聊发言完成');
+            _recordTurnTrace(traceContext, TraceStage.turnCompleted);
+            turnSucceeded = true;
+            return;
+          }
+
           final turnResult = await _executeTurnCommand(
             command: ChatTurnCommand.nonStreaming(
               conversation: conv,
@@ -213,6 +246,39 @@ extension ChatActionsMediaSend on ChatActions {
         entry: entry,
         convId: convId,
         task: () async {
+          final traceLogger = AppLogger.startTrace('AI消息发送(文件)',
+              source: 'ChatActions', traceId: traceContext?.traceId);
+          // 群聊里带图/带文件的消息同样由导演分派给成员，用户消息已落库，
+          // 导演每一轮自己按成员重建请求。
+          if (conv.isGroup) {
+            final groupResult = await _ref
+                .read(groupDirectorProvider)
+                .dispatchOnUserMessage(
+                  groupConv: conv,
+                  userMessage: userMsg,
+                  executionOptions: _buildGroupTurnOptions(
+                    conv: conv,
+                    convId: convId,
+                    runId: runId,
+                    userMsgId: userMsg.id,
+                    settings: await _ref.read(appSettingsProvider.future),
+                    traceContext: traceContext,
+                    trace: traceLogger,
+                    streamDelivery: () => null,
+                    onStreamCommitted: () {},
+                  ),
+                );
+            if (!_isGenerationCurrent(convId, runId)) return;
+            if (groupResult.completed.isEmpty && groupResult.errors.isNotEmpty) {
+              _setConversationError(convId, groupResult.errors.first);
+              return;
+            }
+            traceLogger.end(additionalMessage: '群聊发言完成');
+            _recordTurnTrace(traceContext, TraceStage.turnCompleted);
+            turnSucceeded = true;
+            return;
+          }
+
           final turnResult = await _executeTurnCommand(
             command: ChatTurnCommand.nonStreaming(
               conversation: conv,

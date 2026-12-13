@@ -10,6 +10,7 @@ import 'package:aicove_flutter/src/features/chat/chat_actions.dart';
 import 'package:aicove_flutter/src/features/chat/conversation_providers.dart';
 import 'package:aicove_flutter/src/features/chat/domain/conversation.dart';
 import 'package:aicove_flutter/src/features/chat/domain/message.dart';
+import 'package:aicove_flutter/src/features/chat/domain/group_speaker_context.dart';
 import 'package:aicove_flutter/src/features/chat/services/chat_send_service.dart';
 import 'package:aicove_flutter/src/features/chat/services/chat_send_api_runner.dart';
 import 'package:aicove_flutter/src/features/plugins/domain/handlers/ai_tool.dart';
@@ -67,6 +68,7 @@ class _ControlledSend extends ChatSendService {
     TraceLogger? trace,
     String? overrideModel,
     String? conversationId,
+    GroupSpeakerContext? speaker,
     TraceContext? traceContext,
     DateTime? requestTime,
     bool persistSideEffects = true,

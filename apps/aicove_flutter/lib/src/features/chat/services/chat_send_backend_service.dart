@@ -281,12 +281,12 @@ class ChatSendBackendService {
     // speaker == null 时：configConv = conv，现行为不变。
     final Conversation configConv = speaker == null
         ? conv
-        : await _loadSpeakerConversation(speaker!, conv);
+        : await _loadSpeakerConversation(speaker, conv);
     // 群聊发言模式：加载成员显示名映射（senderId → 群昵称或角色 displayName），
     // 用于历史视角转换（其他成员消息加 [名字]: 前缀）和群规则 system 块。
     final Map<String, String> memberDisplayNames = speaker == null
         ? const <String, String>{}
-        : await _loadGroupMemberDisplayNames(speaker!);
+        : await _loadGroupMemberDisplayNames(speaker);
     final configTrace = trace?.startChild('读取配置');
 
     await ensurePluginConfigsLoaded(_ref);
@@ -634,15 +634,36 @@ class ChatSendBackendService {
       );
       final systemParts = <String>[];
       if (speaker != null) {
+        final speakerPersona = contextPolicy.filterText(personaParts.rolePrompt);
+        if (speakerPersona.isEmpty) {
+          // 成员会话缺失或没写角色设定时，模型只剩一个名字可使用，
+          // 表现就是「进群后忘记自己是谁」。留痕便于定位配置问题。
+          AppLogger.warning(
+            _logTag,
+            '群聊发言者缺少角色设定，本轮只能靠群聊规则约束身份',
+            metadata: {
+              'groupId': speaker.groupId,
+              'speaker': speaker.speakerDisplayName,
+              'speakerConversationId': speaker.speakerConversationId,
+            },
+          );
+        }
         final groupRules = buildGroupRulesSystemBlock(
           speakerDisplayName: speaker.speakerDisplayName,
           roster: [
             for (final entry in memberDisplayNames.values) entry,
           ],
+          // 群聊里模型只看到自己名字，看不到人设，会丢失身份。
+          // 把当前说话者的人设摘要一并写进规则块，身份以它为准。
+          speakerPersona: speakerPersona,
         );
         systemParts.add(contextPolicy.filterText(groupRules));
       }
-      if (boundPreset == null && personaParts.rolePrompt.isNotEmpty) {
+      // 群聊发言时人设已写进上面的群聊规则块，这里不再重复注入，
+      // 避免模型看到两份设定而前后摇摆。
+      if (speaker == null &&
+          boundPreset == null &&
+          personaParts.rolePrompt.isNotEmpty) {
         systemParts.add(contextPolicy.filterText(personaParts.rolePrompt));
       }
       if (handoffPrompt.isNotEmpty) {
@@ -662,7 +683,7 @@ class ChatSendBackendService {
       // 让角色在群里也能延续和用户的私人关系。
       if (speaker != null) {
         final privateMemoryPrompt = await _loadPrivateMemoryForGroup(
-          speaker!,
+          speaker,
           personaParts.rolePrompt,
         );
         if (privateMemoryPrompt != null) {
@@ -1667,15 +1688,40 @@ class ChatSendBackendService {
   static String buildGroupRulesSystemBlock({
     required String speakerDisplayName,
     required List<String> roster,
+    String speakerPersona = '',
   }) {
     final otherMembers =
         roster.where((name) => name != speakerDisplayName).join('、');
+    final persona = speakerPersona.trim();
     final buffer = StringBuffer()
       ..writeln('【群聊规则】')
       ..writeln('你正在参与一个多人群聊。群成员：${roster.join('、')}。')
-      ..writeln('你只以「$speakerDisplayName」的身份发言，不要替其他成员说话。')
+      ..writeln(
+        '你在群里的身份是「$speakerDisplayName」。你的名字、性格、说话方式、'
+        '经历都以下面的角色设定为准，不要把自己当成通用的聊天助手。',
+      );
+    if (persona.isNotEmpty) {
+      buffer
+        ..writeln('【你的角色设定】')
+        ..writeln(persona);
+    }
+    buffer
+      ..writeln('你只以「$speakerDisplayName」的身份发言，不要替其他成员说话，'
+          '也不要模仿其他成员的说话风格。')
       ..writeln('回复保持简洁，通常 1-3 句。')
-      ..writeln('可以用「@显示名」来指定回复对象。');
+      ..writeln('可以用「@显示名」来指定回复对象。')
+      ..writeln(
+        '这是群聊而不是私聊：话题和其他成员有关时，用「@显示名」把话抛给他们，'
+        '让他们也能接话，而不是自己一个人把话说完。',
+      )
+      ..writeln(
+        '如果最近几轮都没人说话、或者你有想聊的话题（你的近况、兴趣、'
+        '刚想到的问题），可以主动开启话题，不需要等人提问。',
+      )
+      ..writeln(
+        '看到别人正在讨论、而你对该话题有看法时，直接接话即可，'
+        '不必等到被叫到名字。',
+      );
     if (otherMembers.isNotEmpty) {
       buffer.writeln('其他成员：$otherMembers。');
     }

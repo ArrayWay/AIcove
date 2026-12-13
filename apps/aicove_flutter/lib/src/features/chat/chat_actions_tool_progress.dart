@@ -31,7 +31,10 @@ extension ChatActionsToolProgress on ChatActions {
       ),
       settings: await _ref.read(appSettingsProvider.future),
     );
-    final raw = built.rawMessage;
+    // 群聊发言者的过程记录和正式回复必须挂在同一个人身上，否则工具卡片
+    // 会显示成群会话的头像。
+    final raw =
+        built.stampSender(progress.senderId).rawMessage;
     if (raw == null) return;
     // Keep the existing tool-card projection; request replay reads the complete
     // product-stage snapshot, including calls whose execution has not settled.
@@ -220,6 +223,9 @@ class _ToolProgress {
 
   /// 本轮正式回复的 raw id，交付开始时记下。
   String? formalRawId;
+
+  /// 群聊发言者的 conversationId；一对一发送时为 null。
+  String? senderId;
 
   /// 写入时标在过程消息上的状态：取消、失败收尾时改掉。
   ApiRunStatus status = ApiRunStatus.completed;

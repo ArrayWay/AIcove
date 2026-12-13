@@ -5,6 +5,8 @@ extension ChatActionsTurnRunner on ChatActions {
     required ChatTurnCommand command,
     required Future<AppSettings> Function() loadSettings,
     List<String> Function(AppSettings settings)? resolveModelsToTry,
+    List<String> Function(AppSettings settings, GroupSpeakerContext speaker)?
+        resolveSpeakerModelsToTry,
     Future<ChatPreparedTurn> Function(AppSettings settings)? prepareTurn,
     required ChatFailoverExecutor executeWithFailover,
     required void Function(String toolName) onToolExecuting,
@@ -22,6 +24,7 @@ extension ChatActionsTurnRunner on ChatActions {
         loadSettings: loadSettings,
         prepareTurn: prepareTurn,
         resolveModelsToTry: resolveModelsToTry,
+        resolveSpeakerModelsToTry: resolveSpeakerModelsToTry,
         executeWithFailover: executeWithFailover,
         onToolExecuting: onToolExecuting,
         deliverResult: ({
@@ -56,6 +59,154 @@ extension ChatActionsTurnRunner on ChatActions {
         onStreamToolCallObserved: onStreamToolCallObserved,
         onStreamingFallback: onStreamingFallback,
       ),
+    );
+  }
+
+  /// 群聊成员的执行选项：每个成员一套流式交付与失败切换。
+  ///
+  /// 导演在每个成员发言前才调用这里，所以发言者已经确定：模型链、过程记录
+  /// 归属和交付都能按成员各自的会话走，而不是压在群会话上。
+  ChatTurnExecutionOptions _buildGroupTurnOptions({
+    required Conversation conv,
+    required String convId,
+    required int runId,
+    required String userMsgId,
+    required AppSettings settings,
+    required TraceContext? traceContext,
+    required TraceLogger? trace,
+    required _StreamPlaceholderDelivery? Function() streamDelivery,
+    required void Function() onStreamCommitted,
+  }) {
+    bool isCurrent() => _isGenerationCurrent(convId, runId);
+    final task = _activeGenerations[convId];
+    return ChatTurnExecutionOptions(
+      loadSettings: () async => settings,
+      // 每个成员用自己的模型：模型是发言者会话的一部分，不是群的。
+      resolveSpeakerModelsToTry: (settings, speaker) {
+        final speakerConv = _ref.read(
+          resolvedConversationByIdProvider(speaker.speakerConversationId),
+        );
+        return _resolvePreferredChatModels(settings, speakerConv ?? conv);
+      },
+      executeWithFailover: ({
+        required modelsToTry,
+        required buildConfig,
+        required execute,
+        required settings,
+      }) =>
+          _executeWithFailover(
+        convId: convId,
+        modelsToTry: modelsToTry,
+        buildConfig: buildConfig,
+        execute: (config) {
+          streamDelivery()?.setTransportStreaming(
+            config.presetScript?.hasContentTransport ?? false,
+          );
+          return execute(config.copyWith(
+            onTransportStreamingChanged: (enabled) =>
+                streamDelivery()?.setTransportStreaming(enabled),
+          ));
+        },
+        settings: settings,
+      ),
+      onToolExecuting: (toolName) => _updateStatusForTool(convId, toolName),
+      deliverResult: ({
+        required settings,
+        required apiResult,
+        required buildResult,
+      }) async {
+        task?.toolProgress.formalRawId = buildResult.rawMessage?.id;
+        final delivery = streamDelivery();
+        final finalText = _resolveFinalStreamText(apiResult, buildResult);
+        if (delivery != null && delivery.canFinalizeWith(finalText: finalText)) {
+          await delivery.finalize(finalText: finalText);
+          if (!isCurrent()) return;
+          await _commitStreamDelivery(
+            streamDelivery: delivery,
+            runId: runId,
+            convId: convId,
+            userMsgId: userMsgId,
+            buildResult: buildResult,
+            replyText: apiResult.rawReplyText,
+            pluginEvents: apiResult.pluginEvents,
+            ttsEnabled: settings.ttsEnabled,
+            trace: trace,
+          );
+          onStreamCommitted();
+          return;
+        }
+        await delivery?.removePlaceholders();
+        if (!isCurrent()) return;
+        await _ttsHandler.deliverSegmentedMessages(
+          convId: convId,
+          userMsgId: userMsgId,
+          buildResult: buildResult,
+          replyText: apiResult.rawReplyText,
+          pluginEvents: apiResult.pluginEvents,
+          ttsEnabled: settings.ttsEnabled,
+          shouldCommit: isCurrent,
+          trace: trace,
+        );
+      },
+      isCurrent: isCurrent,
+      onStreamTextDelta: (delta) {
+        if (!isCurrent()) return;
+        if (delta.isNotEmpty) _setConversationRetryStatus(convId, null);
+        streamDelivery()?.onDelta(delta);
+      },
+      onStreamTextReset: () {
+        if (!isCurrent()) return;
+        streamDelivery()?.onStreamReset();
+      },
+      onStreamToolCallObserved: () {
+        if (!isCurrent()) return;
+        streamDelivery()?.onToolCallObserved();
+      },
+      onStreamingFallback: () {
+        if (!isCurrent()) return;
+        streamDelivery()?.onStreamingFallback();
+      },
+    );
+  }
+
+  /// 自主聊天（模式 B）用的执行选项。
+  ///
+  /// 自主轮次没有前台消息、没有输入框，但仍然是一次真实的模型调用：
+  /// 失败切换、工具执行、结果落库都必须照常走，否则成员「主动说的话」
+  /// 不会进入历史，也拿不到自己的模型。这里只把流式占位等交互相关部分关掉。
+  ChatTurnExecutionOptions autonomousGroupExecutionOptions({
+    required Conversation groupConv,
+    required AppSettings settings,
+  }) {
+    final convId = groupConv.id;
+    return ChatTurnExecutionOptions(
+      loadSettings: () async => settings,
+      resolveSpeakerModelsToTry: (settings, speaker) {
+        final speakerConv = _ref.read(
+          resolvedConversationByIdProvider(speaker.speakerConversationId),
+        );
+        return _resolvePreferredChatModels(settings, speakerConv ?? groupConv);
+      },
+      executeWithFailover: ({
+        required modelsToTry,
+        required buildConfig,
+        required execute,
+        required settings,
+      }) =>
+          _executeWithFailover(
+        convId: convId,
+        modelsToTry: modelsToTry,
+        buildConfig: buildConfig,
+        execute: execute,
+        settings: settings,
+      ),
+      onToolExecuting: (toolName) {},
+      deliverResult: ({
+        required settings,
+        required apiResult,
+        required buildResult,
+      }) async {},
+      isCurrent: () => true,
     );
   }
 
@@ -218,6 +369,43 @@ extension ChatActionsTurnRunner on ChatActions {
               traceContext: traceContext,
             );
             await streamDelivery!.start();
+          }
+
+          // 群聊不由单个助手代答：交给导演按成员逐个发言，每条消息才会带上
+          // 自己的发言者、人设和模型。
+          if (conv.isGroup) {
+            final groupResult = await _ref
+                .read(groupDirectorProvider)
+                .dispatchOnUserMessage(
+                  groupConv: conv,
+                  userMessage: userMsg,
+                  executionOptions: _buildGroupTurnOptions(
+                    conv: conv,
+                    convId: convId,
+                    runId: runId,
+                    userMsgId: userMsg.id,
+                    settings: settings,
+                    traceContext: traceContext,
+                    trace: trace,
+                    streamDelivery: () => streamDelivery,
+                    onStreamCommitted: () => streamCommitted = true,
+                  ),
+                );
+            if (!_isGenerationCurrent(convId, runId)) return;
+            if (groupResult.completed.isEmpty && groupResult.errors.isNotEmpty) {
+              AppLogger.warning(
+                'ChatActions',
+                '群聊本轮没有成员完成发言',
+                metadata: {
+                  'convId': convId,
+                  'errors': groupResult.errors.join(' | '),
+                },
+              );
+              _setConversationError(convId, groupResult.errors.first);
+            }
+            trace?.end(additionalMessage: '群聊发言完成');
+            _recordTurnTrace(traceContext, TraceStage.turnCompleted);
+            return;
           }
 
           final turnResult = await _executeStreamingTurn(

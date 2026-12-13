@@ -33,6 +33,7 @@ import 'package:aicove_flutter/src/features/chat/application/active_stream_proje
 import 'package:aicove_flutter/src/features/chat/conversation_providers.dart';
 import 'package:aicove_flutter/src/features/chat/domain/conversation.dart';
 import 'package:aicove_flutter/src/features/chat/domain/message.dart';
+import 'package:aicove_flutter/src/features/chat/domain/group_speaker_context.dart';
 import 'package:aicove_flutter/src/features/chat/services/chat_history_store.dart';
 import 'package:aicove_flutter/src/features/chat/services/chat_message_projection_codec.dart';
 import 'package:aicove_flutter/src/features/chat/services/chat_send_service.dart';
@@ -391,6 +392,7 @@ class _ScriptedStreamingSendService extends ChatSendService {
     TraceLogger? trace,
     String? overrideModel,
     String? conversationId,
+    GroupSpeakerContext? speaker,
     TraceContext? traceContext,
     DateTime? requestTime,
     bool persistSideEffects = true,

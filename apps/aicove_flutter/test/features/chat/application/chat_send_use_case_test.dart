@@ -5,6 +5,7 @@ import 'package:aicove_flutter/src/features/chat/application/chat_ports.dart';
 import 'package:aicove_flutter/src/features/chat/application/chat_send_use_case.dart';
 import 'package:aicove_flutter/src/features/chat/application/chat_turn_command.dart';
 import 'package:aicove_flutter/src/features/chat/domain/conversation.dart';
+import 'package:aicove_flutter/src/features/chat/domain/group_speaker_context.dart';
 import 'package:aicove_flutter/src/features/chat/domain/message.dart';
 import 'package:aicove_flutter/src/features/chat/services/chat_types.dart';
 import 'package:aicove_flutter/src/features/plugins/domain/plugin.dart';
@@ -131,6 +132,7 @@ class _FakeChatSendPort implements ChatSendPort {
     trace,
     String? overrideModel,
     String? conversationId,
+    GroupSpeakerContext? speaker,
     traceContext,
     DateTime? requestTime,
     bool forceInlineImageRoute = false,

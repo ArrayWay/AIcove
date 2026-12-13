@@ -8,14 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart';
 
 import '../../../core/app_logger.dart';
-import '../../../core/database/database.dart' show GroupMember, GroupMembers;
+import '../../../core/database/database.dart' show GroupMember;
 import '../../../core/database/converters/database_converters.dart'
     show MessageConverter;
 import '../../../core/database/database_provider.dart';
 import '../../auto_reply/data/proactive_planner.dart' show QuietHours;
 import '../../context/providers/context_providers.dart'
     show contextSummaryStoreProvider;
-import '../../settings/app_settings.dart' show AppSettings, appSettingsProvider;
+import '../../settings/app_settings.dart' show appSettingsProvider;
 import '../application/chat_ports.dart';
 import '../application/chat_send_use_case.dart';
 import '../application/chat_turn_command.dart';
@@ -24,6 +24,7 @@ import '../domain/conversation.dart';
 import '../domain/group_activity.dart';
 import '../domain/group_speaker_context.dart';
 import '../domain/message.dart';
+import '../domain/persona_prompt_codec.dart';
 import 'group_memory_prompt.dart';
 
 /// 群聊设置（从 Conversation.groupSettingsJson 解析）。
@@ -41,6 +42,19 @@ class GroupSettings {
   final bool useMemberPresets;
   final bool writeToMemberMemory;
 
+  /// 接话延迟（秒）：一轮发言结束后，其他成员在这个区间内自然接上。
+  ///
+  /// 这是群聊节奏的核心——真人聊天是「有人说 → 几秒到几十秒后有人接」，
+  /// 而不是「等几分钟再来一轮」。分钟级的 autonomousIntervalMinutes
+  /// 只负责「很久没人说话时主动开新话题」，不负责回合内的接话。
+  final List<int> followUpDelaySeconds;
+
+  /// 每次触发后最多接话几层。
+  ///
+  /// 1 层 = 用户发一句、成员回一轮就结束（现在的行为，像私聊）；
+  /// 2 层 = 成员回完后，相关的人再互相接一句（像群聊）。
+  final int followUpRounds;
+
   /// 旁听模式：用户不参与群聊，只观察 AI 角色之间的互动。
   /// true = 游客/旁听模式（用户消息不触发 AI 回复，仅自主调度运行）；
   /// false = 正常模式（用户消息正常触发群聊回复）。
@@ -48,15 +62,17 @@ class GroupSettings {
 
   const GroupSettings({
     this.maxRoundsPerTrigger = 6,
-    this.maxSpeakersPerRound = 2,
+    this.maxSpeakersPerRound = 3,
     this.replyDelaySeconds = const [1, 4],
-    this.autonomousEnabled = false,
-    this.autonomousIntervalMinutes = const [30, 120],
+    this.autonomousEnabled = true,
+    this.autonomousIntervalMinutes = const [1, 3],
     this.autoMaxRounds = 10,
     this.dailyTokenBudget = 200000,
     this.useMemberPresets = false,
     this.writeToMemberMemory = true,
     this.spectatorMode = false,
+    this.followUpDelaySeconds = const [8, 25],
+    this.followUpRounds = 2,
   });
 
   factory GroupSettings.fromJson(String? json) {
@@ -65,21 +81,27 @@ class GroupSettings {
       final map = jsonDecode(json) as Map<String, dynamic>;
       return GroupSettings(
         maxRoundsPerTrigger: (map['maxRoundsPerTrigger'] as num?)?.toInt() ?? 6,
-        maxSpeakersPerRound: (map['maxSpeakersPerRound'] as num?)?.toInt() ?? 2,
+        maxSpeakersPerRound:
+            (map['maxSpeakersPerRound'] as num?)?.toInt() ?? 3,
         replyDelaySeconds: switch (map['replyDelaySeconds']) {
           final List l => l.map((e) => (e as num).toInt()).toList(),
           _ => const [1, 4],
         },
-        autonomousEnabled: map['autonomousEnabled'] as bool? ?? false,
+        autonomousEnabled: map['autonomousEnabled'] as bool? ?? true,
         autonomousIntervalMinutes: switch (map['autonomousIntervalMinutes']) {
           final List l => l.map((e) => (e as num).toInt()).toList(),
-          _ => const [30, 120],
+          _ => const [1, 3],
         },
         autoMaxRounds: (map['autoMaxRounds'] as num?)?.toInt() ?? 10,
         dailyTokenBudget: (map['dailyTokenBudget'] as num?)?.toInt() ?? 200000,
         useMemberPresets: map['useMemberPresets'] as bool? ?? false,
         writeToMemberMemory: map['writeToMemberMemory'] as bool? ?? true,
         spectatorMode: map['spectatorMode'] as bool? ?? false,
+        followUpDelaySeconds: switch (map['followUpDelaySeconds']) {
+          final List l => l.map((e) => (e as num).toInt()).toList(),
+          _ => const [8, 25],
+        },
+        followUpRounds: (map['followUpRounds'] as num?)?.toInt() ?? 2,
       );
     } catch (_) {
       return const GroupSettings();
@@ -106,7 +128,7 @@ class GroupSpeechPlan {
   final GroupSpeakerContext speakerContext;
 
   /// 触发原因：'mention'（@必答）、'interjection'（概率插话）、'manual'（手动点名）、
-  /// 'autonomous'（自主聊天）。
+  /// 'autonomous'（自主聊天）、'followUp'（回合内接话）。
   final String reason;
 
   /// 活动类型：决定 AI 发言时的多模态引导。
@@ -179,6 +201,10 @@ class GroupDirector {
   /// 定时器到期后触发一轮自主聊天。
   final Map<String, Timer> _autonomousTimers = {};
 
+  /// 每群的接话定时器：groupId → Timer。
+  /// 一轮发言结束后的几秒内触发，让相关成员自然接话。
+  final Map<String, Timer> _followUpTimers = {};
+
   /// 模式 A：用户消息触发的群聊调度。
   ///
   /// [groupConv] 必须是 kind='group' 的 Conversation。
@@ -224,24 +250,49 @@ class GroupDirector {
     // 解析 @提及（先加载显示名以支持 @显示名 匹配）
     final displayNameMap = await _loadDisplayNames(members);
     _populateDisplayNameCache(members, displayNameMap);
+    // 相关度判定需要成员的人设关键词，没有它就退化成固定的随机插话
+    await _prepareRelevanceMaterials(members, displayNameMap);
     final mentionedIds = _parseMentions(userMessage.content, members);
     final mentionMembers = members
         .where((m) => mentionedIds.contains(m.characterId))
         .toList()
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
-    // 概率插话候选：未被 @ 的成员按 talkativeness × 相关度 概率参与
+    // 概率插话候选：未被 @ 的成员按 talkativeness × 相关度 概率参与。
+    // 相关度来自真实的话题命中（名字/人设关键词/兴趣），不再是固定基线：
+    // 固定基线会让「和谁都有关」与「和谁都无关」在调度上完全等价，
+    // 群聊就退化成「只有一个角色接话」的单聊。
     final nonMentioned = members.where(
       (m) => !mentionedIds.contains(m.characterId) && !m.muted,
     );
+    final relevanceScores = <String, double>{
+      for (final member in nonMentioned)
+        member.characterId: _estimateRelevance(
+          userMessage.content,
+          member,
+          displayNameMap: displayNameMap,
+        ),
+    };
+    final topRelevance =
+        relevanceScores.values.fold<double>(0, (a, b) => a > b ? a : b);
     final interjectionCandidates = <GroupMember>[];
     for (final member in nonMentioned) {
-      final relevance = _estimateRelevance(userMessage.content, member);
-      final p = member.talkativeness * relevance;
-      if (_random.nextDouble() < p) {
+      final relevance = relevanceScores[member.characterId] ?? 0;
+      // 与话题强相关的成员保底参与（否则一群人都无动于衷），
+      // 其余按 talkativeness × 相关度 概率参与。
+      final nearTop =
+          topRelevance >= _kHighRelevance && relevance >= topRelevance - 0.15;
+      final p =
+          relevance >= _kHighRelevance ? 1.0 : member.talkativeness * relevance;
+      if (nearTop || _random.nextDouble() < p) {
         interjectionCandidates.add(member);
       }
     }
+    // 相关度高者先开口：第一个人定调，后面的人才有接话的空间。
+    interjectionCandidates.sort(
+      (a, b) => (relevanceScores[b.characterId] ?? 0)
+          .compareTo(relevanceScores[a.characterId] ?? 0),
+    );
 
     // 合并候选：@必答优先，插话随后，限制 maxSpeakersPerRound
     final plans = <GroupSpeechPlan>[];
@@ -260,7 +311,12 @@ class GroupDirector {
       ));
     }
     for (final member in interjectionCandidates) {
-      if (plans.length >= settings.maxSpeakersPerRound) break;
+      // maxSpeakersPerRound 只用作「单轮插话上限」，不再截断 @ 必答者；
+      // 关键是不要把「和话题都相关的人」砍到只剩一个——那样就不是群聊了。
+      if (plans.length >=
+          mentionMembers.length + settings.maxSpeakersPerRound) {
+        break;
+      }
       plans.add(GroupSpeechPlan(
         member: member,
         speakerContext: GroupSpeakerContext(
@@ -347,7 +403,9 @@ class GroupDirector {
   /// 同时会停止自主调度定时器（用户消息中断自主轮次）。
   void cancelGroup(String groupId) {
     _cancelled[groupId] = true;
-    // 用户发消息时停止当前自主轮次，但保留定时器（下一轮自主会照常触发）
+    // 用户发消息时停止当前自主轮次，但保留定时器（下一轮自主会照常触发）。
+    // 待触发的接话必须取消：用户刚开口，成员不该抢着说上一轮的旧话题。
+    _followUpTimers.remove(groupId)?.cancel();
   }
 
   // ────────────────────────────────────────────────────────────────
@@ -412,6 +470,10 @@ class GroupDirector {
       AppLogger.info(_logTag, '停止自主聊天循环', metadata: {'groupId': entry.key});
     }
     _autonomousTimers.clear();
+    for (final timer in _followUpTimers.values) {
+      timer.cancel();
+    }
+    _followUpTimers.clear();
   }
 
   /// 检查当前是否在群的自主聊天循环中。
@@ -578,10 +640,10 @@ class GroupDirector {
   Duration _randomAutonomousDelay(GroupSettings settings) {
     final min = settings.autonomousIntervalMinutes.isNotEmpty
         ? settings.autonomousIntervalMinutes.first
-        : 30;
+        : 1;
     final max = settings.autonomousIntervalMinutes.length > 1
         ? settings.autonomousIntervalMinutes.last
-        : 120;
+        : 3;
     if (max <= min) return Duration(minutes: min);
     return Duration(minutes: min + _random.nextInt(max - min + 1));
   }
@@ -733,6 +795,7 @@ class GroupDirector {
     required GroupSettings settings,
     required ChatTurnExecutionOptions executionOptions,
     required Message userMessage,
+    int followUpDepth = 0,
   }) async {
     // 等待队列空闲（串行）
     while (_inFlight[groupId] == true) {
@@ -745,6 +808,9 @@ class GroupDirector {
     final skipped = <GroupSpeechPlan>[];
     final errors = <String>[];
     var round = 0;
+    // _cancelled 在 finally 里会被清空，接话必须改看这个本地标记：
+    // 用户在接话等待期间发了消息，cancelGroup 会把它置为 true。
+    var interrupted = false;
 
     try {
       for (final plan in plans) {
@@ -779,7 +845,7 @@ class GroupDirector {
               : '${userMessage.content}\n$activityPrompt';
 
           // 每轮上下文重新从 DB 读（宪法要求）
-          final freshHistory = await _sendPort.prepareHistoryFromStore(
+          await _sendPort.prepareHistoryFromStore(
             conv: groupConv,
             userMsg: userMessage.copyWith(content: effectiveContent),
           );
@@ -787,7 +853,7 @@ class GroupDirector {
           final command = ChatTurnCommand.streaming(
             conversation: groupConv,
             userMessage: userMessage.copyWith(content: effectiveContent),
-            sessionId: '${groupId}-director-${round}',
+            sessionId: '$groupId-director-$round',
             apiText: effectiveContent,
             traceContext: null,
             speaker: plan.speakerContext,
@@ -829,14 +895,139 @@ class GroupDirector {
     } finally {
       _inFlight[groupId] = false;
       _inFlightSpeaker[groupId] = null;
+      if (_cancelled[groupId] == true) interrupted = true;
       _cancelled.remove(groupId);
     }
 
-    return GroupDirectorResult(
+    final result = GroupDirectorResult(
       completed: completed,
       skipped: skipped,
       errors: errors,
     );
+
+    // 一轮说完不等于话题结束：相关但没轮到的人应当在几秒内接上，
+    // 而不是等下一个分钟级定时器。这就是「群聊」和「轮流单聊」的分界。
+    if (followUpDepth < settings.followUpRounds &&
+        completed.isNotEmpty &&
+        !interrupted) {
+      _scheduleFollowUp(
+        groupId: groupId,
+        groupConv: groupConv,
+        settings: settings,
+        executionOptions: executionOptions,
+        plans: plans,
+        completed: completed,
+        depth: followUpDepth,
+        cancelled: () => _cancelled[groupId] == true,
+      );
+    }
+
+    return result;
+  }
+
+  /// 为一轮发言安排「接话」：换一批相关成员在几秒后接着说。
+  ///
+  /// 与自主聊天（模式 B）的区别：
+  /// - 自主聊天是「很久没人说话时主动开新话题」，间隔以分钟计；
+  /// - 接话是「刚有人说完，话题还在」的即时延续，间隔以秒计。
+  ///
+  /// 已经被 @ 或刚说过话的人不重复安排，避免同一个人连续霸屏。
+  void _scheduleFollowUp({
+    required String groupId,
+    required Conversation groupConv,
+    required GroupSettings settings,
+    required ChatTurnExecutionOptions executionOptions,
+    required List<GroupSpeechPlan> plans,
+    required List<GroupSpeechPlan> completed,
+    required int depth,
+    required bool Function() cancelled,
+  }) {
+    // 一轮接话之后要重新读库拿最新发言，所以延后到事件循环再取样。
+    final delay = _randomFollowUpDelay(settings);
+    _followUpTimers[groupId]?.cancel();
+    _followUpTimers[groupId] = Timer(delay, () async {
+      _followUpTimers.remove(groupId);
+      if (cancelled()) return;
+      if (_inFlight[groupId] == true) return;
+
+      final members = await _loadGroupMembers(groupId);
+      if (members.isEmpty) return;
+
+      final displayNameMap = await _loadDisplayNames(members);
+      await _prepareRelevanceMaterials(members, displayNameMap);
+
+      // 刚说过的成员本轮不再安排，避免「一个人把话说完」。
+      final spokenIds = completed.map((p) => p.member.characterId).toSet();
+      final anchorText = completed
+          .map((p) => p.speakerContext.speakerDisplayName)
+          .join('、');
+      final lastMessage = await _getLastGroupMessage(groupId);
+      final contextText = '${lastMessage.content} $anchorText'
+          .trim();
+
+      final candidates = <GroupMember>[];
+      for (final member in members) {
+        if (spokenIds.contains(member.characterId)) continue;
+        final relevance = _estimateRelevance(
+          contextText,
+          member,
+          displayNameMap: displayNameMap,
+        );
+        // 接话的门槛比「主动插话」低：话题还热，愿意接的人就该接上。
+        final p = relevance >= _kHighRelevance
+            ? 1.0
+            : member.talkativeness * relevance * 2;
+        if (relevance >= _kBaselineRelevance * 2 || _random.nextDouble() < p) {
+          candidates.add(member);
+        }
+      }
+      if (candidates.isEmpty) return;
+
+      final followUpPlans = <GroupSpeechPlan>[];
+      for (final member in candidates) {
+        if (followUpPlans.length >= settings.maxSpeakersPerRound) break;
+        followUpPlans.add(GroupSpeechPlan(
+          member: member,
+          speakerContext: GroupSpeakerContext(
+            groupId: groupId,
+            speakerConversationId: member.characterId,
+            speakerDisplayName: displayNameMap[member.characterId] ??
+                member.groupNickname ??
+                member.characterId,
+          ),
+          reason: 'followUp',
+        ));
+      }
+      if (followUpPlans.isEmpty) return;
+
+      AppLogger.info(_logTag, '安排接话', metadata: {
+        'groupId': groupId,
+        'depth': depth + 1,
+        'speakers': followUpPlans
+            .map((p) => p.speakerContext.speakerDisplayName)
+            .join(','),
+      });
+
+      await _executeQueue(
+        groupId: groupId,
+        groupConv: groupConv,
+        plans: followUpPlans,
+        settings: settings,
+        executionOptions: executionOptions,
+        userMessage: lastMessage,
+        followUpDepth: depth + 1,
+      );
+    });
+  }
+
+  /// 接话延迟：followUpDelaySeconds[0] ~ [1] 秒。
+  Duration _randomFollowUpDelay(GroupSettings settings) {
+    final delay = settings.followUpDelaySeconds;
+    if (delay.isEmpty) return const Duration(seconds: 12);
+    final minSec = delay.first;
+    final maxSec = delay.length > 1 ? delay.last : minSec;
+    if (maxSec <= minSec) return Duration(seconds: minSec);
+    return Duration(seconds: minSec + _random.nextInt(maxSec - minSec + 1));
   }
 
   /// 加载群成员（非 muted，按 sortOrder 排序）。
@@ -985,20 +1176,108 @@ class GroupDirector {
     };
   }
 
+  /// 是否算「与话题强相关」的阈值。
+  ///
+  /// 达到这个分数的成员本轮保底发言，不再靠随机数掷骰子决定。
+  static const double _kHighRelevance = 0.75;
+
   /// 估算消息与成员的相关度（0~1）。
   ///
-  /// 一期简化实现：基线 0.5。二期可接入语义相关度计算。
-  double _estimateRelevance(String messageText, GroupMember member) {
-    // 简单规则：消息中包含成员显示名/昵称 → 高相关（0.9）
-    // 否则基线 0.5
-    final names = [
-      member.groupNickname,
+  /// 只有真的点名到某位成员、或消息里出现该成员的兴趣/身份关键词时才给高分；
+  /// 完全不沾边的成员应当接近 0，这样「和谁都相关」和「和谁都不相关」才在
+  /// 调度上有区别。相关度越高的成员越可能开口，也越先开口。
+  double _estimateRelevance(
+    String messageText,
+    GroupMember member, {
+    Map<String, String> displayNameMap = const {},
+  }) {
+    final text = messageText.toLowerCase();
+    if (text.trim().isEmpty) return 0;
+
+    // 1) 被叫到名字：最强信号。
+    final names = <String>{
+      ?member.groupNickname,
       ...?_memberDisplayNamesCache[member.characterId],
-    ].whereType<String>().where((n) => n.trim().isNotEmpty);
+      ?displayNameMap[member.characterId],
+    }.where((n) => n.trim().isNotEmpty);
     for (final name in names) {
-      if (messageText.contains(name)) return 0.9;
+      if (text.contains(name.toLowerCase())) return 1.0;
     }
-    return 0.5;
+
+    // 2) 命中了该成员的设定关键词（从人设里抽出来的特征词）。
+    var score = 0.0;
+    final keywords = _memberKeywords[member.characterId] ?? const <String>[];
+    for (final keyword in keywords) {
+      if (keyword.isEmpty) continue;
+      if (text.contains(keyword.toLowerCase())) {
+        score = score > 0.8 ? score : 0.8;
+      }
+    }
+    if (score > 0) return score;
+
+    // 3) 群昵称/设定都没沾边：只给很弱的基线，靠 talkativeness 决定是否插话。
+    return _kBaselineRelevance;
+  }
+
+  /// 完全没沾边时的相关度基线。
+  ///
+  /// 刻意压得很低：默认 talkativeness=0.5 时插话概率只有 0.1 左右，
+  /// 保证「随机插话」是点缀而不是主要发言来源。
+  static const double _kBaselineRelevance = 0.2;
+
+  /// 成员人设关键词缓存：characterId → 关键词列表（首次使用时从会话人设提取）。
+  final Map<String, List<String>> _memberKeywords = {};
+
+  /// 为群成员准备话题相关度所需的材料（显示名、人设关键词）。
+  ///
+  /// 人设关键词来自成员自己的会话（名字 + 角色设定里的高频特征词），
+  /// 让「聊到音乐时音乐系角色会接话」这种相关性可判定。
+  Future<void> _prepareRelevanceMaterials(
+    List<GroupMember> members,
+    Map<String, String> displayNameMap,
+  ) async {
+    final repo = _ref.read(conversationRepositoryProvider);
+    for (final member in members) {
+      if (_memberKeywords.containsKey(member.characterId)) continue;
+      try {
+        final conv = await repo.getById(member.characterId);
+        final persona = PersonaPromptCodec.parse(conv?.personaPrompt ?? '')
+            .rolePrompt
+            .trim();
+        final keywords = <String>{};
+        for (final name in <String?>[
+          conv?.displayName,
+          conv?.title,
+          member.groupNickname,
+        ]) {
+          final trimmed = name?.trim();
+          if (trimmed != null && trimmed.length >= 2) keywords.add(trimmed);
+        }
+        keywords.addAll(_extractPersonaKeywords(persona));
+        _memberKeywords[member.characterId] = keywords.toList();
+      } catch (_) {
+        _memberKeywords[member.characterId] = const [];
+      }
+    }
+  }
+
+  /// 从角色设定里抽特征词。
+  ///
+  /// 不做分词，只取「看起来像话题标签」的片段：设定里出现的中文 2-4 字词
+  /// 由调用方自己给出；这里保守地取「、」「，」「。」分隔的短词与英文单词，
+  /// 宁可少几个关键词，也不要把整段人设塞进匹配里导致人人高相关。
+  List<String> _extractPersonaKeywords(String persona) {
+    if (persona.isEmpty) return const [];
+    final keywords = <String>{};
+    for (final chunk in persona.split(RegExp(r'[\s，。、；;,.!?！？\[\]【】（）()]+'))) {
+      final word = chunk.trim();
+      if (word.length < 2 || word.length > 8) continue;
+      // 过滤掉明显是句子成分的片段（含数字或纯虚词）
+      if (RegExp(r'^[0-9]+$').hasMatch(word)) continue;
+      keywords.add(word);
+      if (keywords.length >= 24) break;
+    }
+    return keywords.toList();
   }
 }
 

@@ -50,6 +50,8 @@ import 'services/chat_types.dart'
         AssistantMessageBuildResult,
         isProviderRefreshTimingError;
 import 'services/chat_tts_handler.dart';
+import 'services/group_director.dart';
+import 'domain/group_speaker_context.dart';
 import 'domain/message.dart';
 import 'domain/chat_display_policy.dart';
 import 'domain/conversation.dart';
@@ -364,6 +366,7 @@ class ChatActions {
     required String convId,
     String? userMsgId,
     _QueuedSend? queued,
+    String? senderId,
   }) {
     final runId = ++_generationSerial;
     _clearToolActivity(convId);
@@ -372,7 +375,7 @@ class ChatActions {
       convId: convId,
       userMsgId: userMsgId,
       queued: queued,
-    );
+    )..toolProgress.senderId = senderId;
     _applyQueuedSteer(convId, task);
     _setConversationSending(convId, true);
     _setConversationStatus(convId, ChatStatus.thinking);

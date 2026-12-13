@@ -409,9 +409,11 @@ class _CreateGroupDialogState extends ConsumerState<CreateGroupDialog> {
       // 构建群设置 JSON
       final groupSettings = <String, dynamic>{
         'maxRoundsPerTrigger': 6,
-        'maxSpeakersPerRound': 2,
-        'autonomousEnabled': false,
-        'autonomousIntervalMinutes': [30, 120],
+        'maxSpeakersPerRound': 3,
+        'autonomousEnabled': true,
+        'autonomousIntervalMinutes': [1, 3],
+        'followUpDelaySeconds': [8, 25],
+        'followUpRounds': 2,
         'autoMaxRounds': 10,
         'dailyTokenBudget': 200000,
         'useMemberPresets': false,

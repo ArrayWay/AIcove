@@ -717,6 +717,17 @@ class ChatHistoryStore {
   }) async {
     rawMessage = markNewVoicesUnread([rawMessage]).single;
     projectedMessages = markNewVoicesUnread(projectedMessages);
+    // 群聊发言者归属挂在原文上，投影必须继承，否则消息列表只能回落到群
+    // 会话自己的名字和头像，群里所有人都显示成同一个人。
+    final senderId = rawMessage.senderId;
+    if (senderId != null) {
+      projectedMessages = [
+        for (final message in projectedMessages)
+          message.senderId == null
+              ? message.copyWith(senderId: senderId)
+              : message,
+      ];
+    }
     if (rawMessage.rawPayload?['proactive'] == true) {
       projectedMessages = ChatMessageProjectionCodec.applyRunStatus(
         projectedMessages,

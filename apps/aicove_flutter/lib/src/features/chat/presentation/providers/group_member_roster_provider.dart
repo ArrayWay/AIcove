@@ -3,9 +3,7 @@ library;
 import 'package:drift/drift.dart' show OrderingTerm, Variable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/database/database.dart' show GroupMember, GroupMembers;
 import '../../../../core/database/database_provider.dart';
-import '../../domain/conversation.dart';
 import '../../domain/group_activity.dart';
 
 /// 单个群成员的 UI 信息（显示名 + 头像 URL + 多模态频率）。
@@ -24,6 +22,10 @@ class GroupMemberInfo {
   /// 是否为用户的 Agent 角色。
   final bool isUserRole;
 
+  /// 该成员自己选的聊天模型（角色会话的 session_provider 原值）；
+  /// null 表示跟随全局默认模型队列。
+  final String? sessionModel;
+
   const GroupMemberInfo({
     required this.characterId,
     required this.displayName,
@@ -34,6 +36,7 @@ class GroupMemberInfo {
     this.muted = false,
     this.activityRates = GroupMemberActivityRates.defaultRates,
     this.isUserRole = false,
+    this.sessionModel,
   });
 
   bool get hasGroupNickname =>
@@ -108,6 +111,7 @@ final groupMemberRosterProvider =
   for (final row in memberRows) {
     String displayName = row.characterId;
     String? avatarUrl;
+    String? sessionModel;
 
     try {
       final conv = await repo.getById(row.characterId);
@@ -121,6 +125,8 @@ final groupMemberRosterProvider =
           displayName = conv.title;
         }
         avatarUrl = conv.avatarUrl ?? conv.characterImage;
+        final model = conv.sessionProvider?.trim();
+        sessionModel = (model == null || model.isEmpty) ? null : model;
       }
     } catch (_) {
       // 降级：使用 characterId 作为显示名
@@ -142,6 +148,7 @@ final groupMemberRosterProvider =
           ? GroupMemberActivityRates.fromJson(ratesJson)
           : GroupMemberActivityRates.fromTalkativeness(row.talkativeness),
       isUserRole: isUserRole,
+      sessionModel: sessionModel,
     );
   }
 

@@ -310,11 +310,13 @@ class ChatTtsHandler {
             );
           }
       }
-      if (message != null) {
+      final builtMessage = message;
+      if (builtMessage != null) {
         messages.add(
-          message!.copyWith(
+          builtMessage.copyWith(
             sourceMessageId: rawMessage.id,
             createdAt: rawMessage.createdAt,
+            senderId: builtMessage.senderId ?? rawMessage.senderId,
           ),
         );
       }
@@ -377,6 +379,8 @@ class ChatTtsHandler {
     final hasTtsEvents = pluginEvents.any((e) => e.type == 'tts_convert');
     final hasImageEvents = pluginEvents.any((e) => e.type == 'image_generate');
     final sourceMessageId = buildResult.rawMessage?.id;
+    // 群聊归属：每个分段消息都必须继承原始回复的 senderId，否则会被渲染成群名。
+    final senderId = buildResult.rawMessage?.senderId;
     final diagnostics = _ref.read(frontendDiagnosticsProvider);
     final diagnosticContext = diagnostics.forTurn(userMsgId);
     if (sourceMessageId != null) {
@@ -418,6 +422,7 @@ class ChatTtsHandler {
         streamTtsResolutionManaged: streamTtsResolutionManaged,
         shouldCommit: supplementGuard,
         sourceMessageId: sourceMessageId,
+        senderId: senderId,
         trace: trace,
       );
       return;
@@ -459,6 +464,7 @@ class ChatTtsHandler {
       pluginEvents: pluginEvents,
       canGenerateTts: canGenerateTts,
       sourceMessageId: sourceMessageId,
+      senderId: senderId,
       shouldCommit: supplementGuard,
       trace: trace,
     );
@@ -485,6 +491,7 @@ class ChatTtsHandler {
     required List<Message>? streamPendingTtsMessages,
     required bool streamTtsResolutionManaged,
     required String? sourceMessageId,
+    String? senderId,
     TraceLogger? trace,
     FutureOr<bool> Function()? shouldCommit,
   }) async {
@@ -534,6 +541,7 @@ class ChatTtsHandler {
             markUserMessageAsSent: false,
             allowTtsTextFallback: true,
             sourceMessageId: sourceMessageId,
+            senderId: senderId ?? buildResult.rawMessage?.senderId,
             trace: trace,
           );
         });
@@ -572,6 +580,7 @@ class ChatTtsHandler {
         startOrder: insertOps.length,
         includeTts: !hasStreamTts,
         sourceMessageId: sourceMessageId,
+        senderId: senderId ?? buildResult.rawMessage?.senderId,
         trace: trace,
       );
     }
@@ -653,6 +662,7 @@ class ChatTtsHandler {
     required int startOrder,
     required bool includeTts,
     required String? sourceMessageId,
+    String? senderId,
     TraceLogger? trace,
     FutureOr<bool> Function()? shouldCommit,
   }) async {
@@ -674,20 +684,41 @@ class ChatTtsHandler {
           _buildPendingTtsPlaceholderMessage(
             ttsText,
             sourceMessageId: sourceMessageId,
+            senderId: senderId,
           ),
       stickerMessageBuilder: (segment) => _buildStickerMessageFromSegment(
         segment,
         sourceMessageId: sourceMessageId,
+        senderId: senderId,
       ),
     );
+    final planSenderId = senderId;
+    var insertOps = plan.insertOps;
+    if (planSenderId != null) {
+      insertOps = plan.insertOps
+          .map(
+            (op) => ChatSupplementInsertOp(
+              textCharsBefore: op.textCharsBefore,
+              order: op.order,
+              message: op.message.copyWith(senderId: planSenderId),
+              forceAppendToTail: op.forceAppendToTail,
+            ),
+          )
+          .toList(growable: false);
+      for (var i = 0; i < plan.pendingTtsMessages.length; i++) {
+        plan.pendingTtsMessages[i] = plan.pendingTtsMessages[i].copyWith(
+          senderId: planSenderId,
+        );
+      }
+    }
 
-    if (plan.insertOps.isNotEmpty) {
-      _sortInsertOps(plan.insertOps);
+    if (insertOps.isNotEmpty) {
+      _sortInsertOps(insertOps);
       await _insertSupplementsAroundStreamTextSequentially(
         shouldCommit: shouldCommit,
         convId: convId,
         streamTextMessageIds: streamTextMessageIds,
-        insertOps: plan.insertOps,
+        insertOps: insertOps,
         trace: trace,
       );
     }
@@ -811,6 +842,7 @@ class ChatTtsHandler {
   Message? _buildStickerMessageFromSegment(
     MultimodalSegment segment, {
     String? sourceMessageId,
+    String? senderId,
   }) {
     final assetPath = segment.stickerData?['assetPath'] as String?;
     if (assetPath == null || assetPath.isEmpty) return null;
@@ -834,6 +866,7 @@ class ChatTtsHandler {
       ],
       createdAt: DateTime.now(),
       status: 'sent',
+      senderId: senderId,
     );
   }
 
@@ -842,13 +875,14 @@ class ChatTtsHandler {
     String? messageId,
     DateTime? createdAt,
     String? sourceMessageId,
+    String? senderId,
   }) {
     return _pendingTtsResolver.buildPendingPlaceholderMessage(
       ttsText,
       messageId: messageId ?? genId('msg'),
       createdAt: createdAt,
       sourceMessageId: sourceMessageId,
-    );
+    ).copyWith(senderId: senderId);
   }
 
   void _scheduleSinglePendingTtsResolution({
@@ -941,6 +975,7 @@ class ChatTtsHandler {
     required List<PluginEvent> pluginEvents,
     required bool canGenerateTts,
     required String? sourceMessageId,
+    String? senderId,
     bool skipTextSegments = false,
     bool markUserMessageAsSent = true,
     bool allowTtsTextFallback = true,
@@ -954,6 +989,7 @@ class ChatTtsHandler {
       pluginEvents,
     );
     final segmentDelay = await _loadSequentialSegmentDelay();
+    final segmentSenderId = senderId;
 
     if (segments.isEmpty) {
       if (skipTextSegments && !allowTtsTextFallback) {
@@ -971,6 +1007,7 @@ class ChatTtsHandler {
         content: chatMessageProcessor.stripPluginTags(replyText),
         createdAt: DateTime.now(),
         status: 'sent',
+        senderId: segmentSenderId,
       );
       await _waitSequentialSegmentDelay(segmentDelay);
       await _ref
@@ -1066,6 +1103,7 @@ class ChatTtsHandler {
             content: text,
             createdAt: nextSegmentTime(),
             status: 'sent',
+            senderId: segmentSenderId,
           );
           await _appendMessageToConversation(
             shouldCommit: shouldCommit,
@@ -1081,7 +1119,10 @@ class ChatTtsHandler {
           );
           break;
         case ChatSequentialMultimodalStepType.sticker:
-          final stickerMsg = step.message?.copyWith(createdAt: nextSegmentTime());
+          final stickerMsg = step.message?.copyWith(
+            createdAt: nextSegmentTime(),
+            senderId: segmentSenderId,
+          );
           if (stickerMsg == null) continue;
           await _waitSequentialSegmentDelay(segmentDelay);
           await _appendMessageToConversation(
@@ -1099,6 +1140,7 @@ class ChatTtsHandler {
         case ChatSequentialMultimodalStepType.pendingTts:
           final pendingMessage = step.message?.copyWith(
             createdAt: nextSegmentTime(),
+            senderId: segmentSenderId,
           );
           if (pendingMessage == null) continue;
           await _waitSequentialSegmentDelay(segmentDelay);
@@ -1122,13 +1164,15 @@ class ChatTtsHandler {
           final imagePrompt = step.imagePrompt?.trim() ?? '';
           if (imagePrompt.isEmpty) continue;
           await _waitSequentialSegmentDelay(segmentDelay);
-          final pending = _deferredImageDelivery.buildPendingPlaceholderMessage(
-            messageId: genId('img'),
-            prompt: imagePrompt,
-            createdAt: nextSegmentTime(),
-            sourceMessageId: sourceMessageId,
-            drawingSnapshot: _drawingSnapshot(pluginEvents),
-          );
+          final pending = _deferredImageDelivery
+              .buildPendingPlaceholderMessage(
+                messageId: genId('img'),
+                prompt: imagePrompt,
+                createdAt: nextSegmentTime(),
+                sourceMessageId: sourceMessageId,
+                drawingSnapshot: _drawingSnapshot(pluginEvents),
+              )
+              .copyWith(senderId: segmentSenderId);
           await _appendMessageToConversation(
             shouldCommit: shouldCommit,
             convId: convId,

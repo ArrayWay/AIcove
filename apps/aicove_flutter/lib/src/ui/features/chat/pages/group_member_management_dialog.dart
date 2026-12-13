@@ -9,6 +9,8 @@ import '../../../../features/chat/domain/group_activity.dart';
 import '../../../../features/chat/conversation_providers.dart';
 import '../../../../features/chat/presentation/providers/group_member_roster_provider.dart';
 import '../../../../features/chat/presentation/services/group_creation_service.dart';
+import '../../../../features/chat/presentation/widgets/composer_model_picker_sheet.dart';
+import '../../../../features/settings/app_settings.dart';
 
 /// 群成员管理对话框：查看/添加/移除/编辑成员。
 class GroupMemberManagementDialog extends ConsumerStatefulWidget {
@@ -77,12 +79,23 @@ class _GroupMemberManagementDialogState
                                   member.displayName,
                                 ),
                                 title: Text(member.displayName),
-                                subtitle: member.hasGroupNickname
-                                    ? Text('群昵称: ${member.groupNickname}')
-                                    : null,
+                                subtitle: Text(
+                                  [
+                                    if (member.hasGroupNickname)
+                                      '群昵称: ${member.groupNickname}',
+                                    '模型: ${_modelLabel(member)}',
+                                  ].join(' · '),
+                                ),
+                                onTap: () => _editMemberModel(member),
                                 trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
+                                    IconButton(
+                                      icon:
+                                          const Icon(Icons.smart_toy_outlined),
+                                      tooltip: '成员模型',
+                                      onPressed: () => _editMemberModel(member),
+                                    ),
                                     IconButton(
                                       icon: const Icon(Icons.tune,
                                           color: Colors.blue),
@@ -221,6 +234,35 @@ class _GroupMemberManagementDialogState
       groupId: widget.groupId,
       members: current,
     );
+  }
+
+  /// 成员当前模型的展示文案：成员自己选过就显示它，否则跟随默认。
+  String _modelLabel(GroupMemberInfo member) {
+    final settings = ref.read(appSettingsProvider).valueOrNull;
+    final modelRef = member.sessionModel;
+    if (modelRef == null) return '跟随默认模型';
+    if (settings == null) return modelRef;
+    if (!settings.modelList.contains(modelRef)) {
+      return '原选模型已不可用（跟随默认）';
+    }
+    return settings.getModelDisplayName(modelRef);
+  }
+
+  /// 给单个成员单独配置模型。
+  ///
+  /// 模型写在成员自己的角色会话上（sessionProvider），群导演在成员发言前
+  /// 读取它的模型链，所以这里改完立即对群聊生效，也不需要新增群侧字段。
+  Future<void> _editMemberModel(GroupMemberInfo member) async {
+    final selection = await showComposerModelPickerSheet(
+      context,
+      sessionModel: member.sessionModel,
+    );
+    if (selection == null || !mounted) return;
+
+    await ref
+        .read(conversationsProvider.notifier)
+        .setConversationModel(member.characterId, selection.modelRef);
+    ref.invalidate(groupMemberRosterProvider(widget.groupId));
   }
 
   /// 编辑成员的多模态活动频率。

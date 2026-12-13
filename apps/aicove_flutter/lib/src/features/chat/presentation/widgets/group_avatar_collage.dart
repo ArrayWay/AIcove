@@ -1,10 +1,8 @@
 library;
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/utils/avatar_helper.dart';
-import '../../../../core/utils/data_image.dart';
 
 /// 群聊头像拼贴（2x2 grid）。
 ///

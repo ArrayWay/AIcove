@@ -391,4 +391,25 @@ class AssistantMessageBuildResult {
     required this.messages,
     required this.lastMessageText,
   });
+
+  /// 给本轮构建出的原始消息与投影消息打上发言者标记。
+  ///
+  /// 群聊里每条 assistant 消息都必须带着「是谁说的」：渲染侧按 senderId 取
+  /// 成员自己的头像和群昵称，请求侧按 senderId 区分自己与其他成员。缺了它，
+  /// 群里所有人都会显示成群会话自己的名字和头像。
+  AssistantMessageBuildResult stampSender(String? senderId) {
+    final id = senderId?.trim() ?? '';
+    if (id.isEmpty) return this;
+    final raw = rawMessage;
+    return AssistantMessageBuildResult(
+      rawMessage: raw?.copyWith(senderId: id),
+      messages: [
+        for (final message in messages)
+          message.senderId == null
+              ? message.copyWith(senderId: id)
+              : message,
+      ],
+      lastMessageText: lastMessageText,
+    );
+  }
 }

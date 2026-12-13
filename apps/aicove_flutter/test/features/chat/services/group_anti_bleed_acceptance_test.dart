@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:aicove_flutter/src/features/chat/domain/group_speaker_context.dart';
+import 'package:aicove_flutter/src/features/chat/services/chat_send_backend_service.dart';
 import 'package:aicove_flutter/src/features/chat/services/group_director.dart';
 
 /// 防串味验收测试（设计文档 §五 风险表 + §六 验收标准）。
@@ -17,14 +18,14 @@ void main() {
   group('GroupSettings.fromJson', () {
     test('null/empty → defaults', () {
       expect(GroupSettings.fromJson(null).maxRoundsPerTrigger, 6);
-      expect(GroupSettings.fromJson(null).maxSpeakersPerRound, 2);
+      expect(GroupSettings.fromJson(null).maxSpeakersPerRound, 3);
       expect(GroupSettings.fromJson('').maxRoundsPerTrigger, 6);
-      expect(GroupSettings.fromJson('  ').maxSpeakersPerRound, 2);
+      expect(GroupSettings.fromJson('  ').maxSpeakersPerRound, 3);
     });
 
     test('malformed JSON → defaults', () {
       expect(GroupSettings.fromJson('{broken').maxRoundsPerTrigger, 6);
-      expect(GroupSettings.fromJson('not json').maxSpeakersPerRound, 2);
+      expect(GroupSettings.fromJson('not json').maxSpeakersPerRound, 3);
     });
 
     test('valid JSON with all fields', () {
@@ -54,7 +55,9 @@ void main() {
       expect(s.maxSpeakersPerRound, 3);
       expect(s.maxRoundsPerTrigger, 6); // default
       expect(s.replyDelaySeconds, [1, 4]); // default
-      expect(s.autonomousEnabled, false); // default
+      // 默认开启：没人点开过的群也要能自己聊起来，否则「主动发起话题」永远
+      // 不会发生。想安静的用户可以在群设置里关掉。
+      expect(s.autonomousEnabled, true); // default
     });
 
     test('replyDelaySeconds non-list → default', () {
@@ -214,6 +217,40 @@ void main() {
       // 不存在 senderId 交叉（同一条消息不会属于两个角色）
       final senderIds = messages.map((m) => m['senderId']).toSet();
       expect(senderIds.length, messages.length);
+    });
+  });
+
+  group('群聊规则块必须带当前发言者的人设', () {
+    // 回归：角色被拉进群后只知道自己叫「X」，却不知道 X 是谁，
+    // 于是把通用助手口吻带进群聊，表现为「忘记自己是谁」。
+    test('注入人设后规则块包含角色设定原文', () {
+      final block = ChatSendBackendService.buildGroupRulesSystemBlock(
+        speakerDisplayName: '爱丽丝',
+        roster: ['爱丽丝', '波波'],
+        speakerPersona: '爱丽丝：十七岁的草药学徒，说话常带草药名。',
+      );
+      expect(block, contains('十七岁的草药学徒'));
+      expect(block, contains('【你的角色设定】'));
+      expect(block, contains('「爱丽丝」'));
+      expect(block, contains('波波'));
+    });
+
+    test('未提供人设时不出现空设定小节', () {
+      final block = ChatSendBackendService.buildGroupRulesSystemBlock(
+        speakerDisplayName: '爱丽丝',
+        roster: ['爱丽丝', '波波'],
+      );
+      expect(block, isNot(contains('【你的角色设定】')));
+      expect(block, contains('「爱丽丝」'));
+    });
+
+    test('人设为空白时按缺失处理', () {
+      final block = ChatSendBackendService.buildGroupRulesSystemBlock(
+        speakerDisplayName: '爱丽丝',
+        roster: ['爱丽丝'],
+        speakerPersona: '   ',
+      );
+      expect(block, isNot(contains('【你的角色设定】')));
     });
   });
 }

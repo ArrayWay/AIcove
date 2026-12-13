@@ -57,6 +57,7 @@ class ChatTurnExecutionOptions {
     required this.loadSettings,
     this.prepareTurn,
     this.resolveModelsToTry,
+    this.resolveSpeakerModelsToTry,
     required this.executeWithFailover,
     required this.onToolExecuting,
     required this.deliverResult,
@@ -70,6 +71,13 @@ class ChatTurnExecutionOptions {
   final Future<AppSettings> Function() loadSettings;
   final Future<ChatPreparedTurn> Function(AppSettings settings)? prepareTurn;
   final List<String> Function(AppSettings settings)? resolveModelsToTry;
+
+  /// 群聊发言时的模型链：每个成员用自己的模型，而不是群或全局默认。
+  ///
+  /// 与 [resolveModelsToTry] 分开，是因为成员只在轮到它发言时才知道是谁，
+  /// 提前按群会话解析会把全群都压到同一个模型上。
+  final List<String> Function(AppSettings settings, GroupSpeakerContext speaker)?
+      resolveSpeakerModelsToTry;
   final ChatFailoverExecutor executeWithFailover;
   final void Function(String toolName) onToolExecuting;
   final ChatResultDelivery deliverResult;
@@ -133,9 +141,16 @@ class ChatSendUseCase {
           );
     if (!options.isCurrent()) return null;
 
+    final speakerModels = command.speaker == null
+        ? null
+        : options.resolveSpeakerModelsToTry?.call(
+            settings,
+            command.speaker!,
+          );
     final modelsToTry = _normalizeModelsToTry(
       settings: settings,
       candidates: preparedTurn.modelsToTry ??
+          speakerModels ??
           options.resolveModelsToTry?.call(settings),
     );
 
@@ -206,10 +221,14 @@ class ChatSendUseCase {
     // 旧的“消息整理中”阶段会在 API 返回后额外切一次前端状态，
     // 但当前多模态链路已经在 deliverResult 内按顺序直接交付，
     // 再切一层 post-processing 状态只会制造闪烁，不再参与运行时流程。
-    final buildResult = _sendPort.buildAssistantMessages(
-      apiResult: apiResult,
-      settings: usedSettings,
-    );
+    // 群聊发言：把发言者的 conversationId 写进 senderId，UI 才能按成员
+    // 还原各自的头像与群昵称；缺了它整段群聊都会显示成群自己的名字和头像。
+    final buildResult = _sendPort
+        .buildAssistantMessages(
+          apiResult: apiResult,
+          settings: usedSettings,
+        )
+        .stampSender(speaker?.speakerConversationId);
     if (!isCurrent()) return null;
 
     await deliverResult(
