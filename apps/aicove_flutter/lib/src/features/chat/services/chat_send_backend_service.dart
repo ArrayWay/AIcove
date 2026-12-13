@@ -211,12 +211,14 @@ class ChatSendBackendService {
   Future<ChatContextPreview> previewContext({
     required Conversation conv,
     required List<Message> history,
+    GroupSpeakerContext? speaker,
   }) async {
     final collector = _ContextPreviewCollector();
     final config = await _prepareApiConfig(
       conv: conv,
       history: history,
       userText: null,
+      speaker: speaker,
       preview: collector,
     );
     final tools = config.tools ?? const <Map<String, dynamic>>[];
@@ -1334,6 +1336,7 @@ class ChatSendBackendService {
         boundImageArtistPresetName: boundImageArtistPresetName,
         drawingConfig: imageConfig,
         voiceRequest: voiceRequest,
+        configOwnerId: configConv.id,
         reminders: deferReminders ? remindersAt : null,
         responseProcessors: pluginRuntime.responseProcessors(
           pluginRuntime.snapshot(),
@@ -1368,8 +1371,10 @@ class ChatSendBackendService {
     void Function()? onStreamingFallback,
     void Function(bool)? onTransportStreamingChanged,
   }) async {
+    // 语音是按装配时的发声角色取的；群聊发言时它是发言成员，不是群 id。
+    final voiceOwner = config.configOwnerId ?? sessionId;
     if (config.voiceRequest != null &&
-        config.voiceRequest!.ownerId != sessionId) {
+        config.voiceRequest!.ownerId != voiceOwner) {
       throw StateError('语音请求与当前发送角色不一致');
     }
     return ModelRunScope(

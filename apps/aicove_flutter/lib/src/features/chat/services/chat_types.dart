@@ -215,6 +215,12 @@ class ApiConfig {
   final ImageConfig? drawingConfig;
   final VoiceRequest? voiceRequest;
 
+  /// 装配本轮请求时替哪个角色取了配置（人设/语音/插件）。
+  ///
+  /// 群聊发言时它是发言成员自己的会话 id，单聊时等于请求的 sessionId；
+  /// 语音归属要按它校验，不能拿群 id 去比（成员≠群）。
+  final String? configOwnerId;
+
   /// Reply processors fixed when the request was prepared, so plugin
   /// changes after prepare do not affect this turn.
   final List<PluginResponseProcessor> responseProcessors;
@@ -272,6 +278,7 @@ class ApiConfig {
     this.boundImageArtistPresetName,
     this.drawingConfig,
     this.voiceRequest,
+    this.configOwnerId,
     this.responseProcessors = const [],
     this.toolPolicy,
     this.reminders,
@@ -347,6 +354,7 @@ class ApiConfig {
     boundImageArtistPresetName: boundImageArtistPresetName,
     drawingConfig: drawingConfig,
     voiceRequest: voiceRequest,
+    configOwnerId: configOwnerId,
     // A copy must never lose the run's tool gate.
     toolPolicy: toolPolicy ?? this.toolPolicy,
     reminders: reminders,

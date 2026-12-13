@@ -316,10 +316,13 @@ List<ChatMessageListItem> buildChatMessageListItems({
                 .inMinutes >=
             5;
     bool computeShowAvatar() {
+      // 群聊里同一个 role 可能是不同成员交替发言；只比 role 会把
+      // 「A 说 → B 说」看成连续同一人，把 B 的头像吞掉。所以还要比 senderId。
       final result =
           hasTimeDivider ||
           previousShown == null ||
-          previousShown!.role != currentMessage.role;
+          previousShown!.role != currentMessage.role ||
+          previousShown!.senderId != currentMessage.senderId;
       previousShown = currentMessage;
       if (hasTimeDivider && showTimeDividers) {
         items.add(

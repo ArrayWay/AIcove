@@ -106,6 +106,10 @@ class MessageBubble extends ConsumerWidget {
   final bool showAvatar;
   final bool hideContactAvatar;
 
+  /// 群聊模式：每个发言者都要能看见自己的头像和名字，单聊里按联系人
+  /// 配置的「隐藏用户头像」在群聊里不生效。
+  final bool isGroupChat;
+
   /// 文档模式（ADR0047）：助手消息不画气泡、占满宽度、按 Markdown 渲染；
   /// 用户消息改为中性浅色块。
   final bool documentStyle;
@@ -127,6 +131,7 @@ class MessageBubble extends ConsumerWidget {
     this.showAvatar = true,
     this.selectionWrapper,
     this.hideContactAvatar = false,
+    this.isGroupChat = false,
     this.documentStyle = false,
   });
 
@@ -148,6 +153,7 @@ class MessageBubble extends ConsumerWidget {
     this.showAvatar = true,
     this.selectionWrapper,
     this.hideContactAvatar = false,
+    this.isGroupChat = false,
     this.documentStyle = false,
   }) : message = Message.text(
          id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -205,7 +211,9 @@ class MessageBubble extends ConsumerWidget {
         : null;
     // 头像、图片预览大小、语音展开按所在联系人生效（ChatViewScope）。
     final viewPrefs = ChatViewPrefs.watch(context, ref);
-    final hideUserAvatar = viewPrefs.hideUserAvatar;
+    // 群聊里必须能看见是谁在说话：单聊那套「隐藏用户头像」的默认值
+    // （未配置时为 true）会把第一视角的头像整个吞掉，群聊里不再生效。
+    final hideUserAvatar = viewPrefs.hideUserAvatar && !isGroupChat;
     final imagePreviewScale = viewPrefs.imagePreviewScale;
     final localExpandAudio = ref.watch(
       audioMessageTextExpandedProvider(message.id),

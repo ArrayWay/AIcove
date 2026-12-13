@@ -7,23 +7,23 @@ bool _isTaskReceiptMessage(Message message) =>
 
 extension _ChatMessageListPresentationX on _ChatMessageListState {
   /// 群聊模式下根据 message.senderId 解析成员显示名。
-  /// 非群聊或无法解析时返回 widget.displayName（回退）。
+  /// 群聊里名字必须属于发言者本人：解析不出成员时宁可不显示名字，
+  /// 也不能回退成群名——那会让所有成员都顶着群的名字说话。
   String? _resolveGroupDisplayName(Message message) {
     if (!widget.isGroup) return widget.displayName;
     final roster = _groupRoster;
-    if (roster == null) return widget.displayName;
-    final member = roster.resolve(message.senderId);
-    return member?.displayName ?? widget.displayName;
+    if (roster == null) return null;
+    return roster.resolve(message.senderId)?.displayName;
   }
 
   /// 群聊模式下根据 message.senderId 解析成员头像。
-  /// 非群聊或无法解析时返回 widget.avatarUrl（回退）。
+  /// 群聊里每个发言者用自己的头像；用户消息没有成员归属，交回调用方
+  /// 用用户头像，绝不借用群头像。
   String? _resolveGroupAvatarUrl(Message message) {
     if (!widget.isGroup) return widget.avatarUrl;
     final roster = _groupRoster;
-    if (roster == null) return widget.avatarUrl;
-    final member = roster.resolve(message.senderId);
-    return member?.avatarUrl ?? widget.avatarUrl;
+    if (roster == null) return null;
+    return roster.resolve(message.senderId)?.avatarUrl;
   }
 
   /// 当前群成员花名册（群聊模式下从 provider 读取）。
@@ -464,12 +464,13 @@ extension _ChatMessageListPresentationX on _ChatMessageListState {
             message: chunkMessage,
             selectionWrapper: (child) =>
                 ChatSelectableMessage(messageId: chunkMessage.id, child: child),
-            avatarUrl: isMe ? null : _resolveGroupAvatarUrl(message),
-            displayName: isMe ? null : _resolveGroupDisplayName(message),
+            avatarUrl: _resolveGroupAvatarUrl(message),
+            displayName: _resolveGroupDisplayName(message),
             showCorner: item.showCorner,
             showName: widget.isGroup && !isMe,
             showAvatar: item.showAvatar,
             hideContactAvatar: widget.selection?.active == true,
+            isGroupChat: widget.isGroup,
             chatImages: _cachedChatImages,
             documentStyle: _documentStyle,
             onRetry: null,
@@ -530,12 +531,13 @@ extension _ChatMessageListPresentationX on _ChatMessageListState {
         message: message,
         selectionWrapper: (child) =>
             ChatSelectableMessage(messageId: message.id, child: child),
-        avatarUrl: isMe ? null : _resolveGroupAvatarUrl(message),
-        displayName: isMe ? null : _resolveGroupDisplayName(message),
+        avatarUrl: _resolveGroupAvatarUrl(message),
+        displayName: _resolveGroupDisplayName(message),
         showCorner: item.showCorner,
         showName: widget.isGroup && !isMe,
         showAvatar: item.showAvatar,
         hideContactAvatar: widget.selection?.active == true,
+        isGroupChat: widget.isGroup,
         chatImages: _cachedChatImages,
         documentStyle: _documentStyle,
         onRetry: (isMe && message.status == 'failed')

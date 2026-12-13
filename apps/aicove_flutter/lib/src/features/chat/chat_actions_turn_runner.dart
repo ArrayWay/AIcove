@@ -81,6 +81,11 @@ extension ChatActionsTurnRunner on ChatActions {
     final task = _activeGenerations[convId];
     return ChatTurnExecutionOptions(
       loadSettings: () async => settings,
+      // 中途停止、工具过程这些提前落库的路径拿的是任务上的身份，
+      // 发言者一确定就写进去，别让它们退化成群会话的名字和头像。
+      onSpeakerResolved: (speaker) {
+        task?.toolProgress.senderId = speaker.speakerConversationId;
+      },
       // 每个成员用自己的模型：模型是发言者会话的一部分，不是群的。
       resolveSpeakerModelsToTry: (settings, speaker) {
         final speakerConv = _ref.read(
@@ -179,8 +184,12 @@ extension ChatActionsTurnRunner on ChatActions {
     required AppSettings settings,
   }) {
     final convId = groupConv.id;
+    final task = _activeGenerations[convId];
     return ChatTurnExecutionOptions(
       loadSettings: () async => settings,
+      onSpeakerResolved: (speaker) {
+        task?.toolProgress.senderId = speaker.speakerConversationId;
+      },
       resolveSpeakerModelsToTry: (settings, speaker) {
         final speakerConv = _ref.read(
           resolvedConversationByIdProvider(speaker.speakerConversationId),

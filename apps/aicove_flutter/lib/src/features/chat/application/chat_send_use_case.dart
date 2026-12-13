@@ -57,6 +57,7 @@ class ChatTurnExecutionOptions {
     required this.loadSettings,
     this.prepareTurn,
     this.resolveModelsToTry,
+    this.onSpeakerResolved,
     this.resolveSpeakerModelsToTry,
     required this.executeWithFailover,
     required this.onToolExecuting,
@@ -71,6 +72,10 @@ class ChatTurnExecutionOptions {
   final Future<AppSettings> Function() loadSettings;
   final Future<ChatPreparedTurn> Function(AppSettings settings)? prepareTurn;
   final List<String> Function(AppSettings settings)? resolveModelsToTry;
+
+  /// 群聊发言者确定后通知宿主，让「这次生成归属谁」在流式占位、
+  /// 中途停止、工具过程这些提前落库的路径上也有身份可用。
+  final void Function(GroupSpeakerContext speaker)? onSpeakerResolved;
 
   /// 群聊发言时的模型链：每个成员用自己的模型，而不是群或全局默认。
   ///
@@ -141,11 +146,13 @@ class ChatSendUseCase {
           );
     if (!options.isCurrent()) return null;
 
-    final speakerModels = command.speaker == null
+    final speaker = command.speaker;
+    if (speaker != null) options.onSpeakerResolved?.call(speaker);
+    final speakerModels = speaker == null
         ? null
         : options.resolveSpeakerModelsToTry?.call(
             settings,
-            command.speaker!,
+            speaker,
           );
     final modelsToTry = _normalizeModelsToTry(
       settings: settings,
