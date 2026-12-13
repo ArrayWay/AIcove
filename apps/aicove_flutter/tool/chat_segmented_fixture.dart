@@ -18,6 +18,7 @@ import 'package:aicove_flutter/src/features/chat/application/active_stream_proje
 import 'package:aicove_flutter/src/features/chat/chat_actions.dart';
 import 'package:aicove_flutter/src/features/chat/conversation_providers.dart';
 import 'package:aicove_flutter/src/features/chat/domain/conversation.dart';
+import 'package:aicove_flutter/src/features/chat/domain/group_speaker_context.dart';
 import 'package:aicove_flutter/src/features/chat/domain/message.dart';
 import 'package:aicove_flutter/src/features/chat/services/chat_send_service.dart';
 import 'package:aicove_flutter/src/features/chat/services/conversation_short_window_store.dart';
@@ -274,6 +275,7 @@ class _OfflineSendService extends ChatSendService {
     TraceLogger? trace,
     String? overrideModel,
     String? conversationId,
+    GroupSpeakerContext? speaker,
     TraceContext? traceContext,
     DateTime? requestTime,
     bool persistSideEffects = true,

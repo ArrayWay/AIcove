@@ -336,6 +336,8 @@ class ChatTtsHandler {
   /// [replyText] 无 raw 展示载荷时的回复文本；有载荷时优先使用 displayReplyText
   /// [pluginEvents] 插件事件列表
   /// [ttsEnabled] 是否启用 TTS
+  /// [explicitTts] 本轮的语音是否由角色主动发声（群聊成员）而来：此时
+  /// [ttsEnabled] 只表示 TTS 插件打开，合成不被降级成文本。
   Future<void> deliverSegmentedMessages({
     required String convId,
     required String userMsgId,
@@ -343,6 +345,7 @@ class ChatTtsHandler {
     required String replyText,
     required List<PluginEvent> pluginEvents,
     required bool ttsEnabled,
+    bool explicitTts = false,
     bool appendAfterStreamText = false,
     List<String>? streamTextMessageIds,
     List<Message>? streamPendingTtsMessages,
@@ -362,6 +365,7 @@ class ChatTtsHandler {
           replyText: replyText,
           pluginEvents: pluginEvents,
           ttsEnabled: ttsEnabled,
+          explicitTts: explicitTts,
           appendAfterStreamText: appendAfterStreamText,
           streamTextMessageIds: streamTextMessageIds,
           streamPendingTtsMessages: streamPendingTtsMessages,
@@ -394,8 +398,15 @@ class ChatTtsHandler {
     final hasToolAudio = buildResult.messages.any(
       (m) => m.blocks?.any((b) => b is AudioBlock) ?? false,
     );
-    final canGenerateTts =
-        hasTtsEvents && ttsEnabled && _ttsManager != null && !hasToolAudio;
+    // 群聊成员主动发声时，全局的「语音合成」开关只管插件是否可用，
+    // 不再因为它关着就把角色说出来的话降级成文本。
+    final canGenerateTts = hasTtsEvents &&
+        (ttsEnabled || explicitTts) &&
+        _ttsManager != null &&
+        !hasToolAudio;
+    // 语音归属跟着本轮请求走：群聊成员的回复用成员自己的 VoiceRequest 合成，
+    // 分段占位里落下的音色才是发言角色的音色。
+    final ttsOwner = VoiceRequest.forEvents(pluginEvents);
 
     FutureOr<bool> Function()? supplementGuard;
     if (shouldCommit != null) {
@@ -423,6 +434,7 @@ class ChatTtsHandler {
         shouldCommit: supplementGuard,
         sourceMessageId: sourceMessageId,
         senderId: senderId,
+        voiceRequest: ttsOwner,
         trace: trace,
       );
       return;
@@ -465,6 +477,7 @@ class ChatTtsHandler {
       canGenerateTts: canGenerateTts,
       sourceMessageId: sourceMessageId,
       senderId: senderId,
+      voiceRequest: ttsOwner,
       shouldCommit: supplementGuard,
       trace: trace,
     );
@@ -492,6 +505,8 @@ class ChatTtsHandler {
     required bool streamTtsResolutionManaged,
     required String? sourceMessageId,
     String? senderId,
+    /// 本轮语音的归属角色；群聊成员的分段语音要按成员自己的音色合成。
+    VoiceRequest? voiceRequest,
     TraceLogger? trace,
     FutureOr<bool> Function()? shouldCommit,
   }) async {
@@ -542,6 +557,7 @@ class ChatTtsHandler {
             allowTtsTextFallback: true,
             sourceMessageId: sourceMessageId,
             senderId: senderId ?? buildResult.rawMessage?.senderId,
+            voiceRequest: voiceRequest,
             trace: trace,
           );
         });
@@ -581,6 +597,7 @@ class ChatTtsHandler {
         includeTts: !hasStreamTts,
         sourceMessageId: sourceMessageId,
         senderId: senderId ?? buildResult.rawMessage?.senderId,
+        voiceRequest: voiceRequest,
         trace: trace,
       );
     }
@@ -663,6 +680,7 @@ class ChatTtsHandler {
     required bool includeTts,
     required String? sourceMessageId,
     String? senderId,
+    VoiceRequest? voiceRequest,
     TraceLogger? trace,
     FutureOr<bool> Function()? shouldCommit,
   }) async {
@@ -728,6 +746,7 @@ class ChatTtsHandler {
         shouldCommit: shouldCommit,
         convId: convId,
         message: pendingMessage,
+        voiceRequest: voiceRequest,
       );
     }
 
@@ -888,12 +907,14 @@ class ChatTtsHandler {
   void _scheduleSinglePendingTtsResolution({
     required String convId,
     required Message message,
+    VoiceRequest? voiceRequest,
     FutureOr<bool> Function()? shouldCommit,
   }) {
     _runBackgroundTask('pending_tts_${message.id}', () async {
       await _pendingTtsResolver.resolveSinglePendingMessage(
         convId: convId,
         message: message,
+        voiceRequest: voiceRequest,
         shouldCommit: shouldCommit,
       );
     });
@@ -976,6 +997,9 @@ class ChatTtsHandler {
     required bool canGenerateTts,
     required String? sourceMessageId,
     String? senderId,
+    /// 语音归属：群聊成员发言时是成员自己的 VoiceRequest（发声角色 = 成员），
+    /// 合成时按它取音色，而不是拿群会话去解析。
+    VoiceRequest? voiceRequest,
     bool skipTextSegments = false,
     bool markUserMessageAsSent = true,
     bool allowTtsTextFallback = true,

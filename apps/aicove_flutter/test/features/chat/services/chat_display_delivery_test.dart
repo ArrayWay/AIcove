@@ -40,7 +40,10 @@ class _PresetPort implements TavernCompatibilityPort {
 
 class _VoicePort implements VoicePresetApplicationPort {
   @override
-  Future<VoiceRequest> forRole(Conversation owner) async =>
+  Future<VoiceRequest> forRole(
+    Conversation owner, {
+    bool allowPlugins = false,
+  }) async =>
       VoiceRequest(ownerId: owner.id, error: 'disabled');
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

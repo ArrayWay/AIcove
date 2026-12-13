@@ -131,6 +131,9 @@ class ChatPendingTtsResolver {
     bool persistResult = true,
     bool Function()? shouldApplyResult,
     FutureOr<bool> Function()? shouldCommit,
+    /// 语音归属：群聊成员发言时由调用方传入成员自己的 VoiceRequest，
+    /// 这时 message 落库的会话仍是群聊，音色必须按成员解析。
+    VoiceRequest? voiceRequest,
   }) async {
     final diagnostics = _ref.read(frontendDiagnosticsProvider);
     final context = diagnostics.child(
@@ -168,6 +171,7 @@ class ChatPendingTtsResolver {
       persistResult: persistResult,
       shouldApplyResult: shouldApplyResult,
       shouldCommit: shouldCommit,
+      voiceRequest: voiceRequest,
     );
     _inFlightResolutions[message.id] = future;
     try {
@@ -187,6 +191,7 @@ class ChatPendingTtsResolver {
     required bool persistResult,
     bool Function()? shouldApplyResult,
     FutureOr<bool> Function()? shouldCommit,
+    VoiceRequest? voiceRequest,
   }) async {
     final audioBlocks = message.blocks?.whereType<AudioBlock>().toList();
     final block = (audioBlocks != null && audioBlocks.isNotEmpty)
@@ -222,7 +227,8 @@ class ChatPendingTtsResolver {
       var shouldFallbackToText = false;
       try {
         final audioUrl = await _convertTtsText(
-            ttsText, diagnostics, diagnosticContext, message.id, convId);
+            ttsText, diagnostics, diagnosticContext, message.id, convId,
+            voiceRequest: voiceRequest);
         if (!(shouldApplyResult?.call() ?? true)) {
           record(FrontendStage.ttsApplyDecision, DiagnosticReason.ownerRejected,
               phase: DiagnosticPhase.skip);
@@ -332,7 +338,8 @@ class ChatPendingTtsResolver {
       String text,
       FrontendDiagnosticsPort diagnostics,
       FrontendDiagnosticContext diagnosticContext,
-      String messageId, String convId) async {
+      String messageId, String convId,
+      {VoiceRequest? voiceRequest}) async {
     final manager = _ttsManager;
     if (manager == null) return null;
 
@@ -346,9 +353,14 @@ class ChatPendingTtsResolver {
       },
       id: eventId,
     );
-    final request = VoiceRequest.current ??
+    // 群聊成员的分段语音由成员自己的请求合成，ownerId 因此不等于消息所在的
+    // 群会话；只有没有显式归属时，才回落到会话自己的音色。
+    final request = voiceRequest ??
+        VoiceRequest.current ??
         await _ref.read(voicePresetApplicationProvider).forOwnerId(convId);
-    if (request.ownerId != convId) throw StateError('语音请求角色不匹配，已阻止合成');
+    if (voiceRequest == null && request.ownerId != convId) {
+      throw StateError('语音请求角色不匹配，已阻止合成');
+    }
     if (request.error != null) throw StateError(request.error!);
     request.attach(event);
     final resultFuture = manager.processedStream.firstWhere(

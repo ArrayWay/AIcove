@@ -20,7 +20,10 @@ import '../../../core/storage/app_data_directory.dart';
 
 abstract interface class VoicePresetApplicationPort {
   Future<void> initialize();
-  Future<VoiceRequest> forRole(Conversation owner);
+
+  /// [allowPlugins] 为 true 时不按角色勾选的插件表拦语音：群聊成员发言走的是
+  /// 自己的身份，但群会话本身不挂插件，不能因此判定成员"没开语音"。
+  Future<VoiceRequest> forRole(Conversation owner, {bool allowPlugins = false});
   Future<VoiceRequest> forOwnerId(String ownerId);
   Future<VoiceRequest> preview(VoicePreset preset);
   Future<VoiceListResult> catalog(String providerId, String modelId);
@@ -106,12 +109,16 @@ class VoicePresetApplication implements VoicePresetApplicationPort {
   }
 
   @override
-  Future<VoiceRequest> forRole(Conversation owner) async {
+  Future<VoiceRequest> forRole(
+    Conversation owner, {
+    bool allowPlugins = false,
+  }) async {
     try {
       await initialize();
       final config = ref.read(ttsPluginConfigProvider);
       if (!config.enabled ||
-          (owner.enabledPlugins != null &&
+          (!allowPlugins &&
+              owner.enabledPlugins != null &&
               !owner.enabledPlugins!.contains('tts'))) {
         return VoiceRequest(ownerId: owner.id, error: '此角色未启用语音插件');
       }

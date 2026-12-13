@@ -18,7 +18,11 @@ class _Voices implements VoicePresetApplicationPort {
   final VoiceRequest request;
 
   @override
-  Future<VoiceRequest> forRole(Conversation owner) async => request;
+  Future<VoiceRequest> forRole(
+    Conversation owner, {
+    bool allowPlugins = false,
+  }) async =>
+      request;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();

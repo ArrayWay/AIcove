@@ -83,7 +83,10 @@ class _Voice implements VoicePresetApplicationPort {
   final owners = <String>[];
 
   @override
-  Future<VoiceRequest> forRole(Conversation owner) async {
+  Future<VoiceRequest> forRole(
+    Conversation owner, {
+    bool allowPlugins = false,
+  }) async {
     owners.add(owner.id);
     return _voice();
   }

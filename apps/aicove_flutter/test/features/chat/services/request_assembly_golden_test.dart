@@ -87,7 +87,11 @@ AppSettings _settings({required CallFlowMode mode, required bool tools}) =>
 
 class _Voice implements VoicePresetApplicationPort {
   @override
-  Future<VoiceRequest> forRole(Conversation owner) async => VoiceRequest(
+  Future<VoiceRequest> forRole(
+    Conversation owner, {
+    bool allowPlugins = false,
+  }) async =>
+      VoiceRequest(
         ownerId: owner.id,
         service: TtsService(
           config: TtsConfig(enabled: true),

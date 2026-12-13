@@ -228,6 +228,8 @@ extension ChatActionsStreamDelivery on ChatActions {
     required String replyText,
     required List<PluginEvent> pluginEvents,
     required bool ttsEnabled,
+    /// 群聊成员主动发声的回合：语音合成不看全局开关的降级。
+    bool explicitTts = false,
     TraceLogger? trace,
   }) async {
     if (!_isGenerationCurrent(convId, runId)) return;
@@ -351,6 +353,7 @@ extension ChatActionsStreamDelivery on ChatActions {
       replyText: replyText,
       pluginEvents: pluginEvents,
       ttsEnabled: ttsEnabled,
+      explicitTts: explicitTts,
       shouldCommit: () => _isGenerationCurrent(convId, runId),
       appendAfterStreamText: true,
       streamTextMessageIds: projectedTextMessageIds,

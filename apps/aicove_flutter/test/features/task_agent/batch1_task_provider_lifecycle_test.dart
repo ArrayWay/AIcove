@@ -152,6 +152,7 @@ class _Delivery implements ChatTtsHandler {
     required String replyText,
     required List<PluginEvent> pluginEvents,
     required bool ttsEnabled,
+    bool explicitTts = false,
     bool appendAfterStreamText = false,
     List<String>? streamTextMessageIds,
     List<Message>? streamPendingTtsMessages,

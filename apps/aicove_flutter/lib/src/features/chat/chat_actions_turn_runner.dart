@@ -135,6 +135,7 @@ extension ChatActionsTurnRunner on ChatActions {
             replyText: apiResult.rawReplyText,
             pluginEvents: apiResult.pluginEvents,
             ttsEnabled: settings.ttsEnabled,
+            explicitTts: true,
             trace: trace,
           );
           onStreamCommitted();
@@ -149,6 +150,7 @@ extension ChatActionsTurnRunner on ChatActions {
           replyText: apiResult.rawReplyText,
           pluginEvents: apiResult.pluginEvents,
           ttsEnabled: settings.ttsEnabled,
+          explicitTts: true,
           shouldCommit: isCurrent,
           trace: trace,
         );

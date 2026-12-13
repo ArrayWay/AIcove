@@ -814,8 +814,7 @@ extension _ChatPageAppBarAndSheets on _ChatPageState {
           return;
         }
         final convId = _resolveCurrentConversationId();
-        if (ref.read(appSettingsProvider).valueOrNull?.allowMultiMessageSend ??
-            false) {
+        if (_shouldStageBeforeSending(convId)) {
           _forceChatListToBottom();
           await actions.stageWithFile(filePath, text: text, convId: convId);
           return;

@@ -533,6 +533,18 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _resolveCurrentConversationId() == conversationId &&
       ref.read(activeConversationProvider)?.id == conversationId;
 
+  /// 「先暂存、再确认发送」是单聊里的多次输入便利。群聊里点发送就是让大家
+  /// 开口，多一步确认只会让人以为消息没发出去，所以群聊一律直接发送。
+  bool _shouldStageBeforeSending(String? convId) {
+    if (convId == null ||
+        ref.read(appSettingsProvider).valueOrNull?.allowMultiMessageSend !=
+            true) {
+      return false;
+    }
+    return !(ref.read(resolvedConversationByIdProvider(convId))?.isGroup ??
+        false);
+  }
+
   /// 返回 bool 表示已同步判定；返回 Future 表示还要走识图检查。
   FutureOr<bool> _preparePlainTextSend() {
     if (!mounted) return false;
@@ -568,8 +580,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (!prepared || !_isCurrentSendOwner(owner) || ref.read(sendingProvider)) {
       return false;
     }
-    if (ref.read(appSettingsProvider).valueOrNull?.allowMultiMessageSend ??
-        false) {
+    if (_shouldStageBeforeSending(owner)) {
       _forceChatListToBottom();
       ref.read(chatActionsProvider).stageComposerText(text, convId: owner);
       return true;
@@ -597,8 +608,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (!ok || !_isCurrentSendOwner(conv.id) || ref.read(sendingProvider)) {
       return false;
     }
-    if (ref.read(appSettingsProvider).valueOrNull?.allowMultiMessageSend ??
-        false) {
+    if (_shouldStageBeforeSending(conv.id)) {
       _forceChatListToBottom();
       ref
           .read(chatActionsProvider)
@@ -630,8 +640,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (!ok || !_isCurrentSendOwner(conv.id) || ref.read(sendingProvider)) {
       return false;
     }
-    if (ref.read(appSettingsProvider).valueOrNull?.allowMultiMessageSend ??
-        false) {
+    if (_shouldStageBeforeSending(conv.id)) {
       _forceChatListToBottom();
       ref.read(chatActionsProvider).stageSticker(sticker, convId: conv.id);
       return true;

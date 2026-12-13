@@ -477,10 +477,21 @@ class ChatSendBackendService {
     // 旧选择已经在预设迁移中收成值，不能在执行时再覆盖快照。
     const String? boundImageToolPresetName = null;
     const String? boundImageArtistPresetName = null;
-    final enabledPluginIds = configConv.enabledPlugins?.toSet();
+    // 群会话本身不挂插件（群不需要人设插件），成员在群里发言时用的却是自己的
+    // 身份，语音是成员的表达方式：空列表不能当成"这个成员什么插件都不许用"，
+    // 否则群里永远凑不出 <tts> 事件，声音这一路就整条断掉。
+    final speakerInGroup = speaker != null && !identical(configConv, conv);
+    final roleEnabledPlugins = speakerInGroup &&
+            (configConv.enabledPlugins?.isEmpty ?? true)
+        ? null
+        : configConv.enabledPlugins;
+    final enabledPluginIds = roleEnabledPlugins?.toSet();
     var voiceRequest = await _ref
         .read(voicePresetApplicationProvider)
-        .forRole(configConv);
+        .forRole(
+          configConv,
+          allowPlugins: speakerInGroup || enabledPluginIds == null,
+        );
     final ttsWanted =
         _ref.read(ttsPluginConfigProvider).enabled &&
         (enabledPluginIds == null || enabledPluginIds.contains('tts'));
