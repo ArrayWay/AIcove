@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart';
 
@@ -16,12 +17,10 @@ import '../../auto_reply/data/proactive_planner.dart' show QuietHours;
 import '../../context/providers/context_providers.dart'
     show contextSummaryStoreProvider;
 import '../../settings/app_settings.dart' show appSettingsProvider;
-import '../application/chat_ports.dart';
 import '../application/chat_send_use_case.dart';
 import '../application/chat_turn_command.dart';
 import '../chat_actions.dart' show chatActionsProvider;
-import '../chat_layer_providers.dart'
-    show chatSendPortProvider, chatSendUseCaseProvider;
+import '../chat_layer_providers.dart' show chatSendUseCaseProvider;
 import '../conversation_providers.dart' show conversationsProvider;
 import '../domain/conversation.dart';
 import '../domain/group_activity.dart';
@@ -74,7 +73,7 @@ class GroupSettings {
     this.useMemberPresets = false,
     this.writeToMemberMemory = true,
     this.spectatorMode = false,
-    this.followUpDelaySeconds = const [8, 25],
+    this.followUpDelaySeconds = const [3, 10],
     this.followUpRounds = 2,
   });
 
@@ -102,7 +101,7 @@ class GroupSettings {
         spectatorMode: map['spectatorMode'] as bool? ?? false,
         followUpDelaySeconds: switch (map['followUpDelaySeconds']) {
           final List l => l.map((e) => (e as num).toInt()).toList(),
-          _ => const [8, 25],
+          _ => const [3, 10],
         },
         followUpRounds: (map['followUpRounds'] as num?)?.toInt() ?? 2,
       );
@@ -260,17 +259,19 @@ class GroupDirectorResult {
 ///   当前发言完成后排空队列（后续计划标记为 skipped）。
 /// - 每轮上下文重新从 DB 读（宪法要求）。
 class GroupDirector {
-  GroupDirector(this._ref, this._sendUseCase, this._sendPort);
+  GroupDirector(this._ref, this._sendUseCase);
 
   final Ref _ref;
   final ChatSendUseCase _sendUseCase;
-  final ChatSendPort _sendPort;
   final Random _random = Random();
 
   static const _logTag = 'GroupDirector';
 
   /// 每群的串行队列：groupId → 是否正在执行。
   final Map<String, bool> _inFlight = {};
+
+  /// 排队等待队列空闲的接话请求：groupId → 完成信号。
+  final Map<String, Completer<void>> _idleWaiters = {};
 
   /// 每群的取消令牌：groupId → 是否有新消息打断了当前队列。
   final Map<String, bool> _cancelled = {};
@@ -358,15 +359,23 @@ class GroupDirector {
     final topRelevance =
         relevanceScores.values.fold<double>(0, (a, b) => a > b ? a : b);
     final interjectionCandidates = <GroupMember>[];
+    // 相关度最高的那位保底开口：群聊得有人接第一句，
+    // 「所有人都没掷中骰子」等于用户发完消息石沉大海，只能靠 @ 才有人答。
+    String? frontRunnerId;
+    if (nonMentioned.isNotEmpty && topRelevance > 0) {
+      frontRunnerId = relevanceScores.entries
+          .reduce((a, b) => a.value >= b.value ? a : b)
+          .key;
+    }
     for (final member in nonMentioned) {
       final relevance = relevanceScores[member.characterId] ?? 0;
       // 与话题强相关的成员保底参与（否则一群人都无动于衷），
       // 其余按 talkativeness × 相关度 概率参与。
       final nearTop =
           topRelevance >= _kHighRelevance && relevance >= topRelevance - 0.15;
-      final p =
-          relevance >= _kHighRelevance ? 1.0 : member.talkativeness * relevance;
-      if (nearTop || _random.nextDouble() < p) {
+      final p = _interjectionProbability(relevance, member.talkativeness);
+      final isFrontRunner = member.characterId == frontRunnerId;
+      if (isFrontRunner || nearTop || _random.nextDouble() < p) {
         interjectionCandidates.add(member);
       }
     }
@@ -920,9 +929,11 @@ class GroupDirector {
     required Message userMessage,
     int followUpDepth = 0,
   }) async {
-    // 等待队列空闲（串行）
+    // 等待队列空闲（串行）：用 Completer 挂起，不要 100ms 轮询，
+    // 否则每个接话请求都要白白多等最多一个轮询周期才排队。
     while (_inFlight[groupId] == true) {
-      await Future.delayed(const Duration(milliseconds: 100));
+      final pending = _idleWaiters.putIfAbsent(groupId, Completer.new);
+      await pending.future;
     }
     _inFlight[groupId] = true;
     _cancelled[groupId] = false;
@@ -947,13 +958,16 @@ class GroupDirector {
           continue;
         }
 
-        // 拟人延迟
-        await settings.simulateHumanDelay(_random);
+        // 拟人延迟只用于成员之间：第一个开口的人不该让用户干等 1-4 秒，
+        // 那几秒是「回复慢」体感的主要来源。后面的成员才需要打字间隔。
+        if (round > 0) {
+          await settings.simulateHumanDelay(_random);
 
-        // 再次检查取消（延迟期间可能被中断）
-        if (_cancelled[groupId] == true) {
-          skipped.add(plan);
-          continue;
+          // 再次检查取消（延迟期间可能被中断）
+          if (_cancelled[groupId] == true) {
+            skipped.add(plan);
+            continue;
+          }
         }
 
         // 标记当前发言者（供 UI "who is typing" 指示器）
@@ -967,12 +981,8 @@ class GroupDirector {
               ? activityPrompt
               : '${userMessage.content}\n$activityPrompt';
 
-          // 每轮上下文重新从 DB 读（宪法要求）
-          await _sendPort.prepareHistoryFromStore(
-            conv: groupConv,
-            userMsg: userMessage.copyWith(content: effectiveContent),
-          );
-
+          // 每轮上下文重新从 DB 读（宪法要求）：executeTurn 内部本来就会
+          // 按发言者重建一次历史，这里再读一遍纯属白跑一次全量 IO。
           final command = ChatTurnCommand.streaming(
             conversation: groupConv,
             userMessage: userMessage.copyWith(content: effectiveContent),
@@ -1020,6 +1030,7 @@ class GroupDirector {
       _inFlightSpeaker[groupId] = null;
       if (_cancelled[groupId] == true) interrupted = true;
       _cancelled.remove(groupId);
+      _idleWaiters.remove(groupId)?.complete();
     }
 
     final result = GroupDirectorResult(
@@ -1344,9 +1355,14 @@ class GroupDirector {
 
   /// 完全没沾边时的相关度基线。
   ///
-  /// 刻意压得很低：默认 talkativeness=0.5 时插话概率只有 0.1 左右，
-  /// 保证「随机插话」是点缀而不是主要发言来源。
+  /// 它只表示「这人跟当前话题没关系」，不直接当发言概率用：
+  /// 发言概率在 [interjectionProbability] 里由 talkativeness 决定，
+  /// 两者分开，才能既让无关成员愿意接话、又让相关成员抢在前面。
   static const double _kBaselineRelevance = 0.2;
+
+  /// 插话概率：相关度决定「谁抢答」，talkativeness 决定「谁愿意凑话」。
+  double _interjectionProbability(double relevance, double talkativeness) =>
+      interjectionProbability(relevance, talkativeness);
 
   /// 成员人设关键词缓存：characterId → 关键词列表（首次使用时从会话人设提取）。
   final Map<String, List<String>> _memberKeywords = {};
@@ -1404,11 +1420,34 @@ class GroupDirector {
   }
 }
 
+/// 群成员插话概率：相关度决定「谁抢答」，talkativeness 决定「谁愿意凑话」。
+///
+/// 旧公式是 `talkativeness × relevance`，在基线相关度 0.2、默认
+/// talkativeness 0.5 时只有 10% 概率开口——一屋子人对着用户的话集体沉默，
+/// 只能靠 @ 才有人答，群聊退化成「轮流单聊」。
+///
+/// 现在把 talkativeness 先映射到 [0.25, 0.75] 作为保底意愿，再按相关度向
+/// 必答方向插值：完全不沾边的成员也有 25%~75% 概率接话，命中关键词或名字的
+/// 成员相关度到顶，直接必答。
+///
+/// [relevance] 来自 `_estimateRelevance`，取值 0~1。[talkativeness] 为成员
+/// 的活动频率（0~1），越高的角色越爱抢话。
+@visibleForTesting
+double interjectionProbability(double relevance, double talkativeness) {
+  const highRelevance = 0.75;
+  const baselineRelevance = 0.2;
+  if (relevance >= highRelevance) return 1.0;
+  final ratio = relevance <= baselineRelevance
+      ? 0.0
+      : (relevance - baselineRelevance) / (highRelevance - baselineRelevance);
+  final base = 0.25 + 0.5 * talkativeness.clamp(0.0, 1.0);
+  return base + (1.0 - base) * ratio.clamp(0.0, 1.0);
+}
+
 /// GroupDirector Riverpod provider（单例）。
 final groupDirectorProvider = Provider<GroupDirector>((ref) {
-  final sendPort = ref.watch(chatSendPortProvider);
   final sendUseCase = ref.watch(chatSendUseCaseProvider);
-  return GroupDirector(ref, sendUseCase, sendPort);
+  return GroupDirector(ref, sendUseCase);
 });
 
 /// 群自主聊天活跃状态 provider（按 groupId 索引）。
