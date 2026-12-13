@@ -912,6 +912,7 @@ class _StreamPlaceholderDelivery {
           ? Message.text(
               id: baseMessage.id,
               role: baseMessage.role,
+              senderId: baseMessage.senderId,
               sourceMessageId: baseMessage.sourceMessageId,
               content: fallbackText,
               createdAt: baseMessage.createdAt,
@@ -920,6 +921,7 @@ class _StreamPlaceholderDelivery {
           : Message.fromBlocks(
               id: baseMessage.id,
               role: baseMessage.role,
+              senderId: baseMessage.senderId,
               sourceMessageId: baseMessage.sourceMessageId,
               blocks: [
                 AudioBlock(

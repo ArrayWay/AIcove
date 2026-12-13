@@ -273,6 +273,9 @@ class ChatTtsHandler {
           await _pendingTtsResolver.resolveSinglePendingMessage(
             convId: convId,
             message: pending,
+            // 群聊里消息落在群会话，音色归属却是发言成员：这里显式传本轮
+            // 请求，解析器就不会拿成员请求去比对群 ID 而拒绝合成。
+            voiceRequest: VoiceRequest.current,
             persistResult: false,
             onAudioResolved: (url, duration) {
               message = Message.fromBlocks(
@@ -405,8 +408,10 @@ class ChatTtsHandler {
         _ttsManager != null &&
         !hasToolAudio;
     // 语音归属跟着本轮请求走：群聊成员的回复用成员自己的 VoiceRequest 合成，
-    // 分段占位里落下的音色才是发言角色的音色。
-    final ttsOwner = VoiceRequest.forEvents(pluginEvents);
+    // 分段占位里落下的音色才是发言角色的音色。事件上没挂请求时退回本轮 Zone
+    // 里的请求，否则分段补位会拿成员请求去比对群会话 ID 而被判成不匹配。
+    final ttsOwner =
+        VoiceRequest.forEvents(pluginEvents) ?? VoiceRequest.current;
 
     FutureOr<bool> Function()? supplementGuard;
     if (shouldCommit != null) {
@@ -538,6 +543,7 @@ class ChatTtsHandler {
           shouldCommit: shouldCommit,
           convId: convId,
           messages: pendingStreamTts,
+          voiceRequest: voiceRequest,
           trace: trace,
         );
       }
@@ -607,6 +613,7 @@ class ChatTtsHandler {
         shouldCommit: shouldCommit,
         convId: convId,
         messages: pendingStreamTts,
+        voiceRequest: voiceRequest,
         trace: trace,
       );
     }
@@ -786,6 +793,7 @@ class ChatTtsHandler {
   Future<void> resolvePendingStreamMessage({
     required String convId,
     required Message message,
+    VoiceRequest? voiceRequest,
     void Function(String audioUrl, double? durationSeconds)? onAudioResolved,
     void Function(String text)? onTextFallback,
     bool persistResult = true,
@@ -794,6 +802,7 @@ class ChatTtsHandler {
     return _pendingTtsResolver.resolveSinglePendingMessage(
       convId: convId,
       message: message,
+      voiceRequest: voiceRequest,
       onAudioResolved: onAudioResolved,
       onTextFallback: onTextFallback,
       persistResult: persistResult,
@@ -804,6 +813,7 @@ class ChatTtsHandler {
   void _schedulePendingStreamTtsResolution({
     required String convId,
     required List<Message> messages,
+    VoiceRequest? voiceRequest,
     TraceLogger? trace,
     FutureOr<bool> Function()? shouldCommit,
   }) {
@@ -811,6 +821,7 @@ class ChatTtsHandler {
       await _pendingTtsResolver.resolvePendingMessages(
         convId: convId,
         messages: messages,
+        voiceRequest: voiceRequest,
         trace: trace,
         shouldCommit: shouldCommit,
       );
@@ -1230,6 +1241,8 @@ class ChatTtsHandler {
         shouldCommit: shouldCommit,
         convId: convId,
         message: pendingMessage,
+        // 分段占位落在群会话里，音色归属是发言成员，必须把本轮请求带下去。
+        voiceRequest: voiceRequest,
       );
     }
 

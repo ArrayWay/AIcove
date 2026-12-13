@@ -221,6 +221,8 @@ class ChatDeferredImageDelivery {
             }
             var finalMessage = imageResult.message!.copyWith(
               createdAt: existing?.createdAt ?? job.createdAt,
+              // 替换整条消息时必须继承占位消息的发言者，否则群聊头像变空。
+              senderId: existing?.senderId,
               sourceMessageId: existing?.sourceMessageId ?? job.sourceMessageId,
             );
             final images = finalMessage.blocks!

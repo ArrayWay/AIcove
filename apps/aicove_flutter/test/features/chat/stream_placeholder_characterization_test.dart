@@ -39,6 +39,7 @@ import 'package:aicove_flutter/src/features/chat/services/chat_message_projectio
 import 'package:aicove_flutter/src/features/chat/services/chat_send_service.dart';
 import 'package:aicove_flutter/src/features/chat/services/chat_tts_handler.dart';
 import 'package:aicove_flutter/src/features/chat/services/conversation_short_window_store.dart';
+import 'package:aicove_flutter/src/features/plugins/tts/voice_request.dart';
 import 'package:aicove_flutter/src/features/observability/trace_models.dart';
 import 'package:aicove_flutter/src/features/observability/frontend_diagnostics_port.dart';
 import 'package:aicove_flutter/src/features/observability/frontend_diagnostics_provider.dart';
@@ -495,6 +496,7 @@ class _RecordingStreamTtsHandler extends ChatTtsHandler {
   Future<void> resolvePendingStreamMessage({
     required String convId,
     required Message message,
+    VoiceRequest? voiceRequest,
     void Function(String audioUrl, double? durationSeconds)? onAudioResolved,
     void Function(String text)? onTextFallback,
     bool persistResult = true,
@@ -511,6 +513,7 @@ class _RecordingStreamTtsHandler extends ChatTtsHandler {
     required String replyText,
     required List<PluginEvent> pluginEvents,
     required bool ttsEnabled,
+    bool explicitTts = false,
     bool appendAfterStreamText = false,
     List<String>? streamTextMessageIds,
     List<Message>? streamPendingTtsMessages,
@@ -537,6 +540,7 @@ class _FallbackStreamTtsHandler extends _RecordingStreamTtsHandler {
   Future<void> resolvePendingStreamMessage({
     required String convId,
     required Message message,
+    VoiceRequest? voiceRequest,
     void Function(String audioUrl, double? durationSeconds)? onAudioResolved,
     void Function(String text)? onTextFallback,
     bool persistResult = true,

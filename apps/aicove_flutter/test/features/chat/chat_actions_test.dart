@@ -2317,6 +2317,7 @@ class _RecordingStreamTtsHandler extends ChatTtsHandler {
   Future<void> resolvePendingStreamMessage({
     required String convId,
     required Message message,
+    VoiceRequest? voiceRequest,
     void Function(String audioUrl, double? durationSeconds)? onAudioResolved,
     void Function(String text)? onTextFallback,
     bool persistResult = true,

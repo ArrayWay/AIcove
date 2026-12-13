@@ -5,10 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:aicove_flutter/src/core/database/database.dart' as db;
 import 'package:aicove_flutter/src/core/database/database_provider.dart';
 import 'package:aicove_flutter/src/core/database/repositories/conversation_repository.dart';
+import 'package:aicove_flutter/src/core/models/message_block.dart';
 import 'package:aicove_flutter/src/features/chat/chat_providers.dart';
 import 'package:aicove_flutter/src/features/chat/conversation_providers.dart';
 import 'package:aicove_flutter/src/features/chat/domain/conversation.dart';
+import 'package:aicove_flutter/src/features/chat/domain/message.dart';
 import 'package:aicove_flutter/src/features/chat/services/chat_deferred_image_delivery.dart';
+import 'package:aicove_flutter/src/features/chat/services/chat_history_store.dart';
 import 'package:aicove_flutter/src/features/chat/services/chat_pending_tts_resolver.dart';
 import 'package:aicove_flutter/src/features/chat/services/chat_tts_handler.dart';
 import 'package:aicove_flutter/src/features/chat/services/chat_types.dart';
@@ -61,6 +64,22 @@ class _Image extends ImagePlugin {
   _Image(Ref ref) : super(const ImageConfig(), ref);
   @override
   bool get enabled => true;
+}
+
+class _RecordingStore extends ChatHistoryStore {
+  _RecordingStore(super.ref);
+
+  final List<Message> updates = <Message>[];
+
+  @override
+  Future<void> updateMessage({
+    required String conversationId,
+    required Message message,
+    String? lastMessagePreview,
+    FutureOr<bool> Function()? shouldCommit,
+  }) async {
+    updates.add(message);
+  }
 }
 
 class _Conversations implements ConversationRepository {
@@ -231,6 +250,98 @@ void main() {
       }
       expect(container.read(chatStatusProvider), ChatStatus.thinking);
       expect(container.read(conversationVoiceTaskCountProvider('b')), 0);
+    },
+  );
+
+  test(
+    '群聊成员语音按成员归属合成，不被会话 ID 比对拦住',
+    () async {
+      final handler = ChatTtsHandler(ref);
+      final event = PluginEvent(
+        pluginId: 'tts',
+        type: 'tts_convert',
+        id: 'group-event',
+        data: const {'text': 'speech', 'originalText': 'speech'},
+      );
+      VoiceRequest(ownerId: 'member-1').attach(event);
+      final pending = handler.prepareBackgroundSnapshot(
+        convId: 'b',
+        rawMessage: resolver.buildPendingPlaceholderMessage(
+          'raw',
+          messageId: 'raw',
+        ),
+        buildResult: const AssistantMessageBuildResult(
+          messages: [],
+          lastMessageText: '',
+        ),
+        replyText: '<tts>speech</tts>',
+        pluginEvents: [event],
+        ttsEnabled: true,
+      );
+      try {
+        expect(speech.events, hasLength(1));
+      } finally {
+        if (speech.events.isNotEmpty) speech.finish(0);
+        await pending;
+      }
+      expect(container.read(conversationVoiceTaskCountProvider('b')), 0);
+    },
+  );
+
+  test(
+    '语音占位合成成功后保留成员归属，群聊头像不会变空',
+    () async {
+      final localSpeech = _Speech();
+      late _RecordingStore store;
+      final local = ProviderContainer(
+        overrides: [
+          activeConversationProvider.overrideWith(
+            (ref) => Conversation(
+              id: 'group',
+              title: 'group',
+              displayName: 'group',
+              createdAt: DateTime(2026),
+              updatedAt: DateTime(2026),
+              messages: const [],
+            ),
+          ),
+          ttsPlayerManagerProvider.overrideWithValue(localSpeech),
+          chatHistoryStoreProvider.overrideWith(
+            (ref) => store = _RecordingStore(ref),
+          ),
+        ],
+      );
+      addTearDown(local.dispose);
+      addTearDown(localSpeech.dispose);
+      final localResolver = ChatPendingTtsResolver(
+        ref: local.read(_refProvider),
+        ttsManager: localSpeech,
+        enqueueStoreMutation: (action) => action(),
+      );
+      final pending = Message.fromBlocks(
+        id: 'voice-seg',
+        role: 'assistant',
+        senderId: 'member-1',
+        createdAt: DateTime(2026),
+        blocks: [
+          AudioBlock(
+            messageId: 'voice-seg',
+            url: '/test-only/voice-seg.wav',
+            text: 'speech',
+          ),
+        ],
+      );
+      final resolution = VoiceRequest(ownerId: 'member-1').run(
+        () => localResolver.resolveSinglePendingMessage(
+          convId: 'group',
+          message: pending,
+        ),
+      );
+      localSpeech.finish(0);
+      await resolution;
+      expect(store.updates, hasLength(1));
+      // 群聊头像只按 senderId 解析，整条重建时丢掉这一步头像就会变空。
+      expect(store.updates.single.senderId, 'member-1');
     },
   );
 

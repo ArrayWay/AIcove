@@ -702,6 +702,54 @@ void main() {
 
       expect(backend.setFilePathCalls.single, endsWith('.m4a'));
     });
+
+    test('绝对路径语音直接按本地文件播放，不得拼到 API 域名后面', () async {
+      final tempDir = await Directory.systemTemp.createTemp('audio_local_path');
+      addTearDown(() async {
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+      final file = File('${tempDir.path}${Platform.pathSeparator}voice.mp3');
+      await file.writeAsBytes(_buildWavBytes(), flush: true);
+
+      final backend = _FakeAudioPlaybackBackend();
+      final controller = AudioPlayerController(
+        file.path,
+        backend: backend,
+        temporaryDirectoryProvider: () async => tempDir,
+      );
+      addTearDown(controller.dispose);
+
+      await _waitUntil(() => backend.setFilePathCalls.isNotEmpty);
+
+      expect(backend.setFilePathCalls.single, file.path);
+      expect(backend.setUrlCalls, isEmpty);
+    });
+
+    test('本地语音文件缺失时报明确错误，不得请求无效 URL', () async {
+      final tempDir = await Directory.systemTemp.createTemp('audio_missing');
+      addTearDown(() async {
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+      final missingPath = '${tempDir.path}${Platform.pathSeparator}gone.mp3';
+
+      final backend = _FakeAudioPlaybackBackend();
+      final controller = AudioPlayerController(
+        missingPath,
+        backend: backend,
+        temporaryDirectoryProvider: () async => tempDir,
+      );
+      addTearDown(controller.dispose);
+
+      await _waitUntil(() => controller.state.error != null);
+
+      expect(backend.setUrlCalls, isEmpty);
+      expect(backend.setFilePathCalls, isEmpty);
+      expect(controller.state.error, contains('本地语音文件不存在'));
+    });
   });
 
   group('语音气泡播放图标不接材质', () {

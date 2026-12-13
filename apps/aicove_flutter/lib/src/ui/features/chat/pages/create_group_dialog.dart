@@ -401,7 +401,7 @@ class _CreateGroupDialogState extends ConsumerState<CreateGroupDialog> {
               textRate: 0.3,
               imageRate: 0.0,
               stickerRate: 0.1,
-              voiceRate: 0.0,
+              voiceRate: 0.2,
               callRate: 0.0,
             ),
           ));

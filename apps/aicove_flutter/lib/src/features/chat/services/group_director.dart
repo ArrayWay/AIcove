@@ -16,12 +16,16 @@ import '../../../core/database/database_provider.dart';
 import '../../auto_reply/data/proactive_planner.dart' show QuietHours;
 import '../../context/providers/context_providers.dart'
     show contextSummaryStoreProvider;
+import '../../plugins/plugin_providers.dart' show ttsPluginConfigProvider;
+import '../../plugins/tts/voice_preset_application.dart'
+    show voicePresetApplicationProvider;
 import '../../settings/app_settings.dart' show appSettingsProvider;
 import '../application/chat_send_use_case.dart';
 import '../application/chat_turn_command.dart';
 import '../chat_actions.dart' show chatActionsProvider;
 import '../chat_layer_providers.dart' show chatSendUseCaseProvider;
-import '../conversation_providers.dart' show conversationsProvider;
+import '../conversation_providers.dart'
+    show conversationByIdProvider, conversationsProvider;
 import '../domain/conversation.dart';
 import '../domain/group_activity.dart';
 import '../domain/group_speaker_context.dart';
@@ -220,11 +224,19 @@ class GroupSpeechPlan {
   /// - call：引导 AI 发起通话
   final GroupActivityType activityType;
 
+  /// 活动类型是否已由调度方明确指派。
+  ///
+  /// 自主聊天按频率逐项采样后写入 [activityType]，那就是定论；
+  /// @/插话/接话/手动点名只决定「谁说话」，活动类型留给执行阶段
+  /// 按该成员的频率现采，否则这些路径会被钉死在纯文本。
+  final bool explicitActivityType;
+
   const GroupSpeechPlan({
     required this.member,
     required this.speakerContext,
     required this.reason,
     this.activityType = GroupActivityType.text,
+    this.explicitActivityType = false,
   });
 }
 
@@ -660,6 +672,7 @@ class GroupDirector {
             ),
             reason: 'autonomous',
             activityType: type,
+            explicitActivityType: true,
           ));
         }
       }
@@ -975,8 +988,14 @@ class GroupDirector {
             plan.speakerContext.speakerDisplayName;
 
         try {
+          // @/插话/接话这些计划本身只带人，不带活动类型；在这里按成员频率
+          // 现采一次，否则用户触发的所有轮次都会被钉死在纯文本，
+          // 语音、表情包、生图永远轮不到。
+          final activityType = plan.explicitActivityType
+              ? plan.activityType
+              : await _sampleActivityType(groupId, plan.member, settings);
           // 根据活动类型构造引导文本（多模态自主活动）
-          final activityPrompt = _buildActivityPrompt(plan.activityType);
+          final activityPrompt = _buildActivityPrompt(activityType);
           final effectiveContent = userMessage.content.trim().isEmpty
               ? activityPrompt
               : '${userMessage.content}\n$activityPrompt';
@@ -1290,6 +1309,46 @@ class GroupDirector {
       // 列可能尚未迁移，回退
     }
     return GroupMemberActivityRates.fromTalkativeness(member.talkativeness);
+  }
+
+  /// 为用户触发/接话的发言采样一次活动类型。
+  ///
+  /// 原则：只在「这一轮真的做得到」时才把活动类型交给成员。
+  /// - TTS 插件关闭，或该成员凑不出可用音色时，不派 `<tts>` 任务，
+  ///   否则模型白白写一轮，插件那边只会记一条「未包含 <tts> 标记」；
+  /// - 采样结果里文本与多模态同池竞争，所以大多数轮次仍是���字接话。
+  Future<GroupActivityType> _sampleActivityType(
+    String groupId,
+    GroupMember member,
+    GroupSettings settings,
+  ) async {
+    final rates = await _resolveActivityRatesAsync(groupId, member);
+    final picked = rates.pickWeightedType(_random.nextDouble());
+    if (picked == null) return GroupActivityType.text;
+    if (picked == GroupActivityType.voice && !await _voiceUsable(member)) {
+      return GroupActivityType.text;
+    }
+    return picked;
+  }
+
+  /// 该成员这一轮能否真的发出语音。
+  ///
+  /// 走和发送层同一条解析路径，这样「派了 <tts> 任务却解析不出音色」
+  /// 不会发生。成员本人没绑音色时会退到全局默认音色，属正常可用。
+  Future<bool> _voiceUsable(GroupMember member) async {
+    try {
+      if (!_ref.read(ttsPluginConfigProvider).enabled) return false;
+      final owner = await _ref.read(
+        conversationByIdProvider(member.characterId).future,
+      );
+      if (owner == null) return false;
+      final request = await _ref
+          .read(voicePresetApplicationProvider)
+          .forRole(owner, allowPlugins: true);
+      return request.error == null;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// 根据活动类型构造多模态引导指令。

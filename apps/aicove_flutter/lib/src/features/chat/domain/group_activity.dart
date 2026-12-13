@@ -67,9 +67,42 @@ class GroupMemberActivityRates {
   static const GroupMemberActivityRates defaultRates =
       GroupMemberActivityRates();
 
-  /// 从 talkativeness 值构造（兼容旧数据：textRate=talkativeness，其余 0.0）。
+  /// 未显式配置时给语音留的默认概率。
+  ///
+  /// 旧数据（以及建群时没写 activity_rates_json 的成员）都会走到
+  /// [fromTalkativeness]；如果语音概率是 0，群里永远凑不出 `<tts>`，
+  /// 配音这条路就结构性断掉了。留一个小的默认值，让成员「偶尔」开口。
+  static const double defaultVoiceRate = 0.15;
+
+  /// 从 talkativeness 值构造（兼容旧数据：textRate=talkativeness）。
+  ///
+  /// 语音取 [defaultVoiceRate]；生图/表情包/通话保持 0，避免默认把群聊
+  /// 变成图片和通话邀请的刷屏现场。
   factory GroupMemberActivityRates.fromTalkativeness(double talkativeness) {
-    return GroupMemberActivityRates(textRate: talkativeness);
+    return GroupMemberActivityRates(
+      textRate: talkativeness,
+      voiceRate: defaultVoiceRate,
+    );
+  }
+
+  /// 按频率加权挑一个活动类型。
+  ///
+  /// 文本与多模态活动同池竞争：文本概率高时大多数轮次仍以文字接话，
+  /// 但语音/图片/表情包不会被「先看文本命中就 return」永久挡住。
+  /// [roll] 是 `[0,1)` 的随机数，传进来便于测试注入。
+  GroupActivityType? pickWeightedType(double roll) {
+    var total = 0.0;
+    for (final type in GroupActivityType.values) {
+      total += rateOf(type);
+    }
+    if (total <= 0) return null;
+    final point = roll.clamp(0.0, 0.999999) * total;
+    var cursor = 0.0;
+    for (final type in GroupActivityType.values) {
+      cursor += rateOf(type);
+      if (point < cursor) return type;
+    }
+    return null;
   }
 
   /// 从 JSON 构造。

@@ -94,6 +94,7 @@ class ChatPendingTtsResolver {
   Future<void> resolvePendingMessages({
     required String convId,
     required List<Message> messages,
+    VoiceRequest? voiceRequest,
     TraceLogger? trace,
     FutureOr<bool> Function()? shouldCommit,
   }) async {
@@ -103,7 +104,11 @@ class ChatPendingTtsResolver {
         () async {
           try {
             await resolveSinglePendingMessage(
-              convId: convId, message: message, shouldCommit: shouldCommit);
+              convId: convId,
+              message: message,
+              voiceRequest: voiceRequest,
+              shouldCommit: shouldCommit,
+            );
           } catch (e) {
             AppLogger.error(
               'ChatPendingTtsResolver',
@@ -253,6 +258,8 @@ class ChatPendingTtsResolver {
             message: Message.fromBlocks(
               id: message.id,
               role: message.role,
+              // 重建会整条覆盖入库，漏掉归属这一步头像就没了。
+              senderId: message.senderId,
               sourceMessageId: effectiveSourceMessageId,
               blocks: [
                 AudioBlock(
@@ -318,6 +325,7 @@ class ChatPendingTtsResolver {
         message: Message.text(
           id: message.id,
           role: message.role,
+          senderId: message.senderId,
           sourceMessageId: message.sourceMessageId,
           content: ttsText,
           createdAt: message.createdAt,
@@ -354,11 +362,12 @@ class ChatPendingTtsResolver {
       id: eventId,
     );
     // 群聊成员的分段语音由成员自己的请求合成，ownerId 因此不等于消息所在的
-    // 群会话；只有没有显式归属时，才回落到会话自己的音色。
-    final request = voiceRequest ??
-        VoiceRequest.current ??
-        await _ref.read(voicePresetApplicationProvider).forOwnerId(convId);
-    if (voiceRequest == null && request.ownerId != convId) {
+    // 群会话。本轮 Zone 里的请求同样是显式归属，不能拿会话 ID 去比对；只有
+    // 两个来源都没有时，才回落到会话自己的音色。
+    final explicit = voiceRequest ?? VoiceRequest.current;
+    final request =
+        explicit ?? await _ref.read(voicePresetApplicationProvider).forOwnerId(convId);
+    if (explicit == null && request.ownerId != convId) {
       throw StateError('语音请求角色不匹配，已阻止合成');
     }
     if (request.error != null) throw StateError(request.error!);

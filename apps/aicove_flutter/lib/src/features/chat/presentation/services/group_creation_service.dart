@@ -187,7 +187,11 @@ class GroupCreationService {
   ) async {
     try {
       final db = _ref.read(databaseProvider);
-      final ratesJson = member.activityRates?.toJson();
+      // 未显式配置时按 talkativeness 派生一份（含语音默认概率）写进去，
+      // 否则这一列留空，运行时回退到「仅文本」，群里就永远没有语音。
+      final rates = member.activityRates ??
+          GroupMemberActivityRates.fromTalkativeness(member.talkativeness);
+      final ratesJson = rates.toJson();
       await db.customStatement(
         'UPDATE group_members SET activity_rates_json = ?, is_user_role = ? '
         'WHERE group_id = ? AND character_id = ?',

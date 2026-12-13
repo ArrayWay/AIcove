@@ -370,9 +370,13 @@ extension ChatActionsStreamDelivery on ChatActions {
   }) {
     unawaited(() async {
       try {
+        // 群聊成员的音色属于发言成员，占位消息却写在群会话里：解析必须带上
+        // 本轮请求，否则会被判成角色不匹配而降级成纯文本。
+        final owner = streamDelivery.voiceRequest ?? VoiceRequest.current;
         Future<void> resolve() => _ttsHandler.resolvePendingStreamMessage(
               convId: convId,
               message: pendingMessage,
+              voiceRequest: owner,
               persistResult: false,
               shouldApplyResult: () =>
                   streamDelivery.canAcceptTtsResolution(pendingMessage.id),
@@ -390,11 +394,10 @@ extension ChatActionsStreamDelivery on ChatActions {
                 );
               },
             );
-        final request = streamDelivery.voiceRequest;
-        if (request == null) {
+        if (owner == null) {
           await resolve();
         } else {
-          await request.run(resolve);
+          await owner.run(resolve);
         }
       } catch (e) {
         AppLogger.error(

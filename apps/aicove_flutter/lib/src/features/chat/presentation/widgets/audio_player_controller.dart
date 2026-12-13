@@ -279,7 +279,7 @@ class AudioPlayerController extends StateNotifier<AudioPlayerState> {
 
   bool _looksLikeAbsoluteFilePath(String path) {
     if (path.startsWith('/')) return true; // Android/iOS
-    return RegExp(r'^[a-zA-Z]:\\\\').hasMatch(path); // Windows
+    return RegExp(r'^[a-zA-Z]:[\\/]').hasMatch(path); // Windows
   }
 
   String _guessFileExtFromMime(String mime) {
@@ -427,8 +427,10 @@ class AudioPlayerController extends StateNotifier<AudioPlayerState> {
       return Uri.parse(rawUrl).toFilePath();
     }
 
-    if (_looksLikeAbsoluteFilePath(rawUrl) && await File(rawUrl).exists()) {
-      return rawUrl;
+    if (_looksLikeAbsoluteFilePath(rawUrl)) {
+      if (await File(rawUrl).exists()) return rawUrl;
+      // 绝对路径指向的本地语音缺失时，不能退化成把路径拼到 API 域名后面。
+      throw StateError('本地语音文件不存在: $rawUrl');
     }
 
     return '${resolvedApiBase()}$rawUrl';

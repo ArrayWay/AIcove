@@ -74,21 +74,22 @@ void main() {
   });
 
   group('GroupMemberActivityRates.fromTalkativeness', () {
-    test('旧 talkativeness 映射到 textRate', () {
+    test('旧 talkativeness 映射到 textRate，语音取默认概率', () {
       final rates = GroupMemberActivityRates.fromTalkativeness(0.7);
 
       expect(rates.textRate, 0.7);
       expect(rates.imageRate, 0.0);
       expect(rates.stickerRate, 0.0);
-      expect(rates.voiceRate, 0.0);
+      // 语音必须有非零默认值，否则旧成员在群里永远发不出 <tts>。
+      expect(rates.voiceRate, GroupMemberActivityRates.defaultVoiceRate);
       expect(rates.callRate, 0.0);
     });
 
-    test('零 talkativeness 全部为 0', () {
+    test('零 talkativeness 只剩语音这一路', () {
       final rates = GroupMemberActivityRates.fromTalkativeness(0.0);
 
       expect(rates.textRate, 0.0);
-      expect(rates.activeTypes, isEmpty);
+      expect(rates.activeTypes, [GroupActivityType.voice]);
     });
   });
 
@@ -107,6 +108,47 @@ void main() {
       expect(rates.rateOf(GroupActivityType.sticker), 0.1);
       expect(rates.rateOf(GroupActivityType.voice), 0.0);
       expect(rates.rateOf(GroupActivityType.call), 0.0);
+    });
+  });
+
+  group('pickWeightedType', () {
+    test('按权重把随机数落到对应类型上', () {
+      const rates = GroupMemberActivityRates(
+        textRate: 0.5,
+        imageRate: 0.0,
+        stickerRate: 0.0,
+        voiceRate: 0.5,
+        callRate: 0.0,
+      );
+
+      // 总权重 1.0：0.0~0.5 命中文本，0.5~1.0 命中语音。
+      expect(rates.pickWeightedType(0.0), GroupActivityType.text);
+      expect(rates.pickWeightedType(0.49), GroupActivityType.text);
+      expect(rates.pickWeightedType(0.5), GroupActivityType.voice);
+      expect(rates.pickWeightedType(0.99), GroupActivityType.voice);
+    });
+
+    test('权重全为 0 时返回 null', () {
+      const rates = GroupMemberActivityRates(
+        textRate: 0.0,
+        imageRate: 0.0,
+        stickerRate: 0.0,
+        voiceRate: 0.0,
+        callRate: 0.0,
+      );
+
+      expect(rates.pickWeightedType(0.5), isNull);
+    });
+
+    test('默认概率下语音有非零机会', () {
+      final rates = GroupMemberActivityRates.fromTalkativeness(0.5);
+      final total = GroupActivityType.values
+          .map(rates.rateOf)
+          .fold<double>(0, (a, b) => a + b);
+
+      expect(total, greaterThan(0));
+      // 语音占的区间就在文本之后，随机数落在其上界附近时必须能选中。
+      expect(rates.pickWeightedType(0.99), isNotNull);
     });
   });
 
