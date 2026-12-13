@@ -124,6 +124,18 @@ class ChatActions {
   /// 取走未发出的和排队中的全部输入（按先后顺序），用于放回输入框。
   List<String> takeQueuedInputs(String convId) => _takeQueuedInputs(convId);
 
+  /// 自主聊天（模式 B）用的执行选项，规则见
+  /// [ChatActionsTurnRunner.autonomousGroupExecutionOptions]。
+  /// 群导演需要在群设置变更后立刻重启自主定时器，所以必须能从这里拿到。
+  ChatTurnExecutionOptions groupAutonomousExecutionOptions({
+    required Conversation groupConv,
+    required AppSettings settings,
+  }) =>
+      autonomousGroupExecutionOptions(
+        groupConv: groupConv,
+        settings: settings,
+      );
+
   FrontendDiagnosticsPort get _diagnostics =>
       _ref.read(frontendDiagnosticsProvider);
 

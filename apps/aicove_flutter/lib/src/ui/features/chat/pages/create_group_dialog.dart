@@ -12,6 +12,8 @@ import '../../../../features/chat/domain/conversation.dart';
 import '../../../../features/chat/domain/group_activity.dart';
 import '../../../../features/chat/conversation_providers.dart';
 import '../../../../features/chat/presentation/services/group_creation_service.dart';
+import '../../../../features/chat/services/group_director.dart'
+    show AutonomousInterval;
 
 /// 建群对话框：选择成员 → 输入群名 → 创建。
 ///
@@ -411,7 +413,7 @@ class _CreateGroupDialogState extends ConsumerState<CreateGroupDialog> {
         'maxRoundsPerTrigger': 6,
         'maxSpeakersPerRound': 3,
         'autonomousEnabled': true,
-        'autonomousIntervalMinutes': [1, 3],
+        'autonomousIntervalMinutes': AutonomousInterval.fast.minutes,
         'followUpDelaySeconds': [8, 25],
         'followUpRounds': 2,
         'autoMaxRounds': 10,

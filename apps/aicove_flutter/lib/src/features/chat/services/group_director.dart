@@ -19,7 +19,10 @@ import '../../settings/app_settings.dart' show appSettingsProvider;
 import '../application/chat_ports.dart';
 import '../application/chat_send_use_case.dart';
 import '../application/chat_turn_command.dart';
-import '../chat_layer_providers.dart';
+import '../chat_actions.dart' show chatActionsProvider;
+import '../chat_layer_providers.dart'
+    show chatSendPortProvider, chatSendUseCaseProvider;
+import '../conversation_providers.dart' show conversationsProvider;
 import '../domain/conversation.dart';
 import '../domain/group_activity.dart';
 import '../domain/group_speaker_context.dart';
@@ -108,6 +111,52 @@ class GroupSettings {
     }
   }
 
+  /// 复制一份设置，只让 [rhythm] 里的节奏字段生效。
+  ///
+  /// 节奏字段在设置界面上成对出现：开了接话才有接话间隔和层数，关了就
+  /// 统一回落到「只回一轮」。群导演里其余字段（回合上限、预算、旁听）
+  /// 原样保留，[spectatorMode] 显式传入时覆盖。
+  GroupSettings copyWithRhythm(GroupSettings rhythm, {bool? spectatorMode}) =>
+      GroupSettings(
+        maxRoundsPerTrigger: maxRoundsPerTrigger,
+        maxSpeakersPerRound: maxSpeakersPerRound,
+        replyDelaySeconds: replyDelaySeconds,
+        autonomousEnabled: rhythm.autonomousEnabled,
+        autonomousIntervalMinutes: rhythm.autonomousIntervalMinutes,
+        autoMaxRounds: autoMaxRounds,
+        dailyTokenBudget: dailyTokenBudget,
+        useMemberPresets: useMemberPresets,
+        writeToMemberMemory: writeToMemberMemory,
+        spectatorMode: spectatorMode ?? this.spectatorMode,
+        followUpDelaySeconds: rhythm.followUpRounds > 0
+            ? rhythm.followUpDelaySeconds
+            : const [],
+        followUpRounds: rhythm.followUpRounds,
+      );
+
+  /// 序列化为 groupSettingsJson；未写过的字段在下次 fromJson 时取默认值。
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'maxRoundsPerTrigger': maxRoundsPerTrigger,
+        'maxSpeakersPerRound': maxSpeakersPerRound,
+        'replyDelaySeconds': replyDelaySeconds,
+        'autonomousEnabled': autonomousEnabled,
+        'autonomousIntervalMinutes': autonomousIntervalMinutes,
+        'autoMaxRounds': autoMaxRounds,
+        'dailyTokenBudget': dailyTokenBudget,
+        'useMemberPresets': useMemberPresets,
+        'writeToMemberMemory': writeToMemberMemory,
+        'spectatorMode': spectatorMode,
+        'followUpDelaySeconds': followUpDelaySeconds,
+        'followUpRounds': followUpRounds,
+      };
+
+  /// 兼容旧群聊：早期创建的群把 `[3, 8]` 当成「分钟」写进库，
+  /// 在设置界面上它和一分钟级的 `[1, 3]` 表示的是同一档节奏。
+  static const legacyAutonomousIntervals = <List<int>>[
+    [3, 8],
+    [30, 120],
+  ];
+
   /// 随机拟人延迟（replyDelaySeconds[0] ~ replyDelaySeconds[1] 秒）。
   Future<void> simulateHumanDelay(Random random) async {
     if (replyDelaySeconds.length < 2) return;
@@ -120,6 +169,39 @@ class GroupSettings {
     final delay = minSec + random.nextInt(maxSec - minSec + 1);
     await Future.delayed(Duration(seconds: delay));
   }
+}
+
+/// 主动发起话题的间隔档位（分钟）。
+///
+/// 群设置界面和建群默认值共用这一份，避免两处各写一个魔数区间。
+enum AutonomousInterval {
+  fast([1, 3]),
+  relaxed([5, 15]),
+  slow([15, 45]);
+
+  const AutonomousInterval(this.minutes);
+
+  /// 区间上下限（分钟）。
+  final List<int> minutes;
+
+  /// 找出与已存配置对应的档位；早期建群写入的 `[3, 8]`、
+  /// `[30, 120]` 这类旧区间统一落到「最快」档。
+  static AutonomousInterval match(List<int> stored) {
+    if (stored.length > 1 &&
+        !GroupSettings.legacyAutonomousIntervals.any(
+          (legacy) => legacy.first == stored.first && legacy.last == stored.last,
+        )) {
+      for (final value in values) {
+        if (value.minutes.first == stored.first &&
+            value.minutes.last == stored.last) {
+          return value;
+        }
+      }
+    }
+    return fast;
+  }
+
+  String get label => '${minutes.first}-${minutes.last} 分钟';
 }
 
 /// 单条调度计划：谁发言、为什么发言、做什么类型活动。
@@ -632,11 +714,47 @@ class GroupDirector {
 
     AppLogger.info(_logTag, '注册下一轮自主聊天', metadata: {
       'groupId': groupId,
-      'delayMinutes': delay.inMinutes,
+      'delaySeconds': delay.inSeconds,
     });
   }
 
+  /// 把当前生效的自主聊天节奏写回群设置，让定时器立刻按新间隔重排。
+  ///
+  /// 已经注册好的 [Timer] 带着旧间隔，只改库里的 json 不会生效；
+  /// 所以这里取消它，并按新间隔重新注册一次（不立即触发一轮）。
+  Future<void> applyAutonomousSettings({
+    required String groupId,
+    required GroupSettings settings,
+  }) async {
+    _autonomousTimers.remove(groupId)?.cancel();
+    if (!settings.autonomousEnabled) {
+      AppLogger.info(_logTag, '自主聊天已关闭，停止定时器',
+          metadata: {'groupId': groupId});
+      return;
+    }
+    final conversations = await _ref.read(conversationsProvider.future);
+    final groupConv =
+        conversations.where((c) => c.id == groupId).firstOrNull;
+    final appSettings = await _ref.read(appSettingsProvider.future);
+    if (groupConv == null) return;
+    _scheduleNextAutonomousRound(
+      groupId: groupId,
+      groupConv: groupConv,
+      settings: settings,
+      executionOptions: _ref
+          .read(chatActionsProvider)
+          .groupAutonomousExecutionOptions(
+            groupConv: groupConv,
+            settings: appSettings,
+          ),
+      delay: _randomAutonomousDelay(settings),
+    );
+  }
+
   /// 从 autonomousIntervalMinutes 生成随机延迟。
+  ///
+  /// 秒级区间（下限 < 1 分钟）按秒计，让「主动开个新话题」也能发生在一轮
+  /// 对话里，而不是非得等上几分钟；上界仍按分钟换算。
   Duration _randomAutonomousDelay(GroupSettings settings) {
     final min = settings.autonomousIntervalMinutes.isNotEmpty
         ? settings.autonomousIntervalMinutes.first
@@ -644,6 +762,11 @@ class GroupDirector {
     final max = settings.autonomousIntervalMinutes.length > 1
         ? settings.autonomousIntervalMinutes.last
         : 3;
+    if (min < 1) {
+      final upper = max * 60;
+      if (upper <= 0) return const Duration(seconds: 30);
+      return Duration(seconds: _random.nextInt(upper) + 1);
+    }
     if (max <= min) return Duration(minutes: min);
     return Duration(minutes: min + _random.nextInt(max - min + 1));
   }

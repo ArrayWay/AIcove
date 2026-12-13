@@ -17,10 +17,10 @@ import 'package:aicove_flutter/src/features/chat/services/group_director.dart';
 /// - GroupSpeechPlan reason='autonomous' 构造
 void main() {
   group('GroupSettings 自主聊天字段解析', () {
-    test('默认值：自主关闭、间隔 30-120min、上限 10 轮、预算 200k、记忆写入开', () {
+    test('默认值：自主开启、间隔 1-3min、上限 10 轮、预算 200k、记忆写入开', () {
       final s = GroupSettings.fromJson(null);
-      expect(s.autonomousEnabled, isFalse);
-      expect(s.autonomousIntervalMinutes, [30, 120]);
+      expect(s.autonomousEnabled, isTrue);
+      expect(s.autonomousIntervalMinutes, [1, 3]);
       expect(s.autoMaxRounds, 10);
       expect(s.dailyTokenBudget, 200000);
       expect(s.writeToMemberMemory, isTrue);
@@ -53,10 +53,16 @@ void main() {
   });
 
   group('自主调度前置条件', () {
-    test('autonomousEnabled=false 的 GroupSettings 不应触发自主循环', () {
-      final s = GroupSettings.fromJson(null);
+    test('显式关闭 autonomousEnabled 时不触发自主循环', () {
+      final s = GroupSettings.fromJson('{"autonomousEnabled":false}');
       expect(s.autonomousEnabled, isFalse,
-          reason: '安全默认：自主聊天默认关闭（设计文档 §七）');
+          reason: '界面上关掉「主动发起话题」后，导演应取消定时器');
+    });
+
+    test('缺省时跟随群聊默认节奏（开启）', () {
+      final s = GroupSettings.fromJson(null);
+      expect(s.autonomousEnabled, isTrue,
+          reason: '群聊要有人在没人说话时自己起话题，否则不像群');
     });
 
     test('日预算 <= 0 时应跳过自主聊天', () {
@@ -150,15 +156,15 @@ void main() {
   });
 
   group('autonomousIntervalMinutes 间隔范围', () {
-    test('默认 30-120 分钟', () {
+    test('默认 1-3 分钟', () {
       final s = GroupSettings.fromJson(null);
-      expect(s.autonomousIntervalMinutes.first, 30);
-      expect(s.autonomousIntervalMinutes.last, 120);
+      expect(s.autonomousIntervalMinutes.first, 1);
+      expect(s.autonomousIntervalMinutes.last, 3);
     });
 
     test('空数组时回退默认值', () {
       final s = GroupSettings.fromJson('{"autonomousIntervalMinutes":[]}');
-      // _randomAutonomousDelay 中空数组回退 min=30 max=120
+      // _randomAutonomousDelay 中空数组回退 min=1 max=3
       expect(s.autonomousIntervalMinutes, isEmpty);
     });
   });
