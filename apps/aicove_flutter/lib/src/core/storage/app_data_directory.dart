@@ -1,23 +1,30 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app_logger.dart';
 import '../media/media_index.dart';
+import 'data_directory_path_provider.dart';
 
 /// Root directory for the app's own data (database, logs, wallpapers, ...).
 ///
-/// Mobile apps keep using their sandboxed documents directory. On Windows,
-/// Linux and the unsandboxed macOS app (ADR0106) that directory is the user's
-/// visible "Documents" folder (often synced by OneDrive or iCloud), so the app
-/// keeps its data in the per-user application support directory instead.
+/// A desktop install keeps everything in `data` next to the executable, so the
+/// whole thing can be copied or moved and nothing large lands in the user
+/// profile. [DataDirectoryConfig] moves it somewhere else when the user asks
+/// for that. Mobile apps keep their sandboxed documents directory; the
+/// unsandboxed macOS app (ADR0106) and any install whose executable folder
+/// cannot be written keep using the per-user application support directory.
 /// Files the user exports on purpose still go to Documents; they are not
 /// resolved through here.
 Future<Directory> appDataDirectory() async {
+  final resolved = AppDataMigration._resolvedDirectory;
+  if (resolved != null) return resolved;
   final legacy = AppDataMigration._legacyDirectory;
   if (legacy != null) return legacy;
   if (!AppDataMigration.usesSupportDirectory) {
@@ -60,8 +67,10 @@ class AppDataMigration {
     'wallpapers',
   ];
 
-  static const preferencesMarker = 'aicove.storage.data_dir_paths_v1';
-  static const databaseMarker = 'data_dir_paths_v1';
+  /// Bumped when the data moved out of the application support directory:
+  /// installs that already rewrote for the Documents move run this one too.
+  static const databaseMarker = 'data_dir_paths_v2';
+  static const preferencesMarker = 'aicove.storage.$databaseMarker';
 
   @visibleForTesting
   static bool? debugUsesSupportDirectory;
@@ -75,51 +84,249 @@ class AppDataMigration {
       debugUsesSupportDirectory ??
       (Platform.isWindows || Platform.isLinux || _unsandboxedMac);
 
+  static Directory? _resolvedDirectory;
   static Directory? _legacyDirectory;
   static PathRewrites? _rewrites;
 
+  /// The application support directory as it was before this launch redirected
+  /// the path providers. `storage.json` stays there, so it must be read from
+  /// there too, even after the redirect.
+  static Directory? _configDirectory;
+
+  /// Where this launch keeps its data; null on mobile and before [run] or
+  /// [attach] resolved it.
+  static Directory? get resolvedDirectory => _resolvedDirectory;
+
+  /// The data directory setting, or null where the app has no such file
+  /// (mobile).
+  static Future<DataDirectoryConfig?> dataDirectoryConfig() async {
+    final support = _configDirectory ?? await _platformSupportDirectory();
+    if (support == null) return null;
+    return DataDirectoryConfig(
+      File(p.join(support.path, DataDirectoryConfig.fileName)),
+    );
+  }
+
+  /// The application support directory as the platform reports it, before any
+  /// redirect of this launch.
+  static Future<Directory?> _platformSupportDirectory() =>
+      _asDirectory(PathProviderPlatform.instance.getApplicationSupportPath);
+
+  /// `data` next to the executable: where a desktop install keeps its data
+  /// unless the user picked another folder.
+  static Directory? portableDataDirectory([String? executable]) {
+    final directory = _executableDirectory(executable);
+    return directory == null ? null : Directory(p.join(directory.path, 'data'));
+  }
+
+  /// The folder the running executable lives in, or null when writing next to
+  /// it makes no sense: on mobile, and under `flutter test` (the tester binary
+  /// sits in the Flutter SDK cache).
+  static Directory? _executableDirectory([String? executable]) {
+    if (!usesSupportDirectory) return null;
+    final exe = executable ?? Platform.resolvedExecutable;
+    final name = p.basenameWithoutExtension(exe).toLowerCase();
+    if (name == 'flutter_tester' || name == 'dart') return null;
+    final directory = p.dirname(exe);
+    if (directory.isEmpty) return null;
+    return Directory(directory);
+  }
+
+  /// The directory this launch uses: the folder picked in settings, otherwise
+  /// `data` next to the executable, otherwise [fallback] for installs whose
+  /// executable folder cannot be written (a per-machine install under Program
+  /// Files, for example).
+  @visibleForTesting
+  static Future<Directory> resolveTargetDirectory(
+    Directory fallback, {
+    String? picked,
+  }) async {
+    if (picked != null) {
+      final directory = Directory(picked);
+      if (await _isWritable(directory)) return directory;
+      AppLogger.warning('AppDataMigration', '自定义数据目录不可用，改用默认位置：$picked');
+    }
+    final portable = portableDataDirectory();
+    if (portable != null && await _isWritable(portable)) return portable;
+    return fallback;
+  }
+
+  static Future<bool> _isWritable(Directory directory) async {
+    try {
+      await directory.create(recursive: true);
+      final probe = File(p.join(directory.path, '.aicove_write_probe'));
+      await probe.writeAsString('', flush: true);
+      await probe.delete();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Moves data that builds without a custom data directory wrote elsewhere to
+  /// the resolved directory, and rewrites stored absolute paths that point at
+  /// it:
+  /// - Windows/Linux builds wrote into Documents, then into the application
+  ///   support directory;
+  /// - sandboxed macOS builds wrote into their container, both its Documents
+  ///   and its application support directory (preferences are copied natively
+  ///   in `MainFlutterWindow.swift` before Flutter starts).
+  ///
+  /// Runs once per launch before anything touches app data. Moving is skipped
+  /// when nothing is left in the old place; path rewriting runs until it
+  /// succeeded once (marker in preferences and in the database).
   static Future<void> run() async {
     if (!usesSupportDirectory) return;
-    Directory? from;
+    Directory? lockedAt;
     try {
-      final to = await getApplicationSupportDirectory();
-      var extra = const <(String, String)>[];
-      if (_unsandboxedMac) {
-        final home = Platform.environment['HOME'];
-        if (home == null) return;
-        final old = MacContainer(home, p.basename(to.path));
-        from = old.documents;
-        extra = [(old.support.path, to.path)];
-        await moveSupport(old.support, to);
-      } else {
-        from = await getApplicationDocumentsDirectory();
+      // Read the platform locations before redirecting: they are where builds
+      // that did not know about a custom directory wrote.
+      final platform = PathProviderPlatform.instance;
+      final support = await _asDirectory(platform.getApplicationSupportPath);
+      final documents = await _asDirectory(
+        platform.getApplicationDocumentsPath,
+      );
+      _configDirectory = support;
+      final config = await dataDirectoryConfig();
+      final settings = await config?.load() ?? const DataDirectorySettings();
+      final target = await resolveTargetDirectory(
+        support ?? await getApplicationSupportDirectory(),
+        picked: settings.target,
+      );
+      _resolvedDirectory = target;
+      await target.create(recursive: true);
+
+      // The folder a change of the data directory moved away from is an
+      // ordinary source again: everything under it is this app's data.
+      final previous = settings.previous;
+      final sources = <(Directory, bool)>[
+        if (previous != null) (Directory(previous), true),
+        if (support != null) (support, true),
+        if (_unsandboxedMac) ..._sandboxContainerSources(support ?? target),
+        if (!_unsandboxedMac && documents != null) (documents, false),
+      ];
+
+      // A named source only gave up the entries older builds created there;
+      // a whole source belongs to the app and moves as it is.
+      final named = <String, String>{};
+      final whole = <(String, String)>[];
+      final seen = <String>{};
+      for (final (source, everyEntry) in sources) {
+        if (p.equals(source.path, target.path)) continue;
+        if (!seen.add(p.canonicalize(source.path))) continue;
+        if (!await source.exists()) continue;
+        final moved = everyEntry
+            ? await _moveEveryEntry(source, target)
+            : await moveEntries(source, target);
+        if (!moved) {
+          lockedAt = source;
+          break;
+        }
+        if (everyEntry) {
+          whole.add((source.path, target.path));
+        } else {
+          named[source.path] = target.path;
+        }
       }
-      if (p.equals(from.path, to.path)) return;
-      if (!await moveEntries(from, to)) {
-        _legacyDirectory = from;
+      if (lockedAt != null) {
+        // The old database is still open somewhere: stay there this launch.
+        _resolvedDirectory = null;
+        _legacyDirectory = lockedAt;
+        _rewrites = null;
         return;
       }
-      final rewrites = PathRewrites(from.path, to.path, extra: extra);
-      _rewrites = rewrites;
-      // Each store keeps its own marker: installs that migrated before the
-      // media index was covered still get it rewritten once.
-      await rewriteMediaIndex(to, rewrites);
-      await rewritePreferences(await SharedPreferences.getInstance(), rewrites);
+
+      installDataDirectoryPathProviders(target);
+      if (named.isNotEmpty || whole.isNotEmpty) {
+        final rewrites = PathRewrites.named(
+          named,
+          whole: whole,
+          marker: previous == null ? databaseMarker : settings.marker,
+        );
+        _rewrites = rewrites;
+        // Each store keeps its own marker: installs that migrated before the
+        // media index was covered still get it rewritten once.
+        await rewriteMediaIndex(target, rewrites);
+        await rewritePreferences(
+          await SharedPreferences.getInstance(),
+          rewrites,
+        );
+      }
+      if (previous != null) await config?.clearPending();
     } catch (error) {
-      // Keep using the old location while the old database is still there.
-      if (from != null &&
-          await File(p.join(from.path, databaseFiles.first)).exists()) {
-        _legacyDirectory = from;
+      AppLogger.error('AppDataMigration', '数据目录迁移失败：$error');
+      // Fall back to the platform location only while the data is not there.
+      final resolved = _resolvedDirectory;
+      final atTarget =
+          resolved != null &&
+          await File(p.join(resolved.path, databaseFiles.first)).exists();
+      if (!atTarget) {
+        _resolvedDirectory = null;
         _rewrites = null;
       }
-      AppLogger.error('AppDataMigration', '数据目录迁移失败：$error');
+      if (lockedAt != null) _legacyDirectory = lockedAt;
     }
+  }
+
+  /// Resolves and redirects the data locations without moving anything.
+  /// Secondary engines (the desktop call window) use it so they never race the
+  /// main engine's migration.
+  static Future<void> attach() async {
+    if (!usesSupportDirectory) return;
+    try {
+      final support = await _platformSupportDirectory();
+      _configDirectory = support;
+      final settings =
+          await (await dataDirectoryConfig())?.load() ??
+          const DataDirectorySettings();
+      final target = await resolveTargetDirectory(
+        support ?? await getApplicationSupportDirectory(),
+        picked: settings.target,
+      );
+      _resolvedDirectory = target;
+      await target.create(recursive: true);
+      installDataDirectoryPathProviders(target);
+    } catch (error) {
+      AppLogger.error('AppDataMigration', '数据目录定位失败：$error');
+    }
+  }
+
+  static Future<Directory?> _asDirectory(
+    Future<String?> Function() read,
+  ) async {
+    try {
+      final path = await read();
+      return path == null || path.isEmpty ? null : Directory(path);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The container a sandboxed build wrote to before ADR0106, addressed
+  /// through the current support directory's name (the bundle id).
+  static List<(Directory, bool)> _sandboxContainerSources(Directory support) {
+    final home = Platform.environment['HOME'];
+    if (home == null) return const [];
+    final container = MacContainer(home, p.basename(support.path));
+    return [(container.support, true), (container.documents, false)];
+  }
+
+  /// Moves every entry of [from] into [to]. Everything under [from] belongs to
+  /// the app, so no entry has to be singled out. The database goes first, so a
+  /// database another process still holds fails the move before anything else
+  /// is touched.
+  static Future<bool> _moveEveryEntry(Directory from, Directory to) async {
+    if (!await _moveDatabase(from, to)) return false;
+    await moveSupport(from, to);
+    return true;
   }
 
   @visibleForTesting
   static void debugReset() {
+    _resolvedDirectory = null;
     _legacyDirectory = null;
     _rewrites = null;
+    _configDirectory = null;
   }
 
   /// Moves every entry of the sandboxed app's support directory; it holds
@@ -129,12 +336,15 @@ class AppDataMigration {
     await to.create(recursive: true);
     await for (final entry in from.list(followLinks: false)) {
       final name = p.basename(entry.path);
+      // The data directory setting itself stays where it is: it is how the app
+      // finds the data that moved.
+      if (name == DataDirectoryConfig.fileName) continue;
       try {
         if (entry is Directory) {
           await _moveDirectory(entry, Directory(p.join(to.path, name)));
         } else if (entry is File &&
             !await File(p.join(to.path, name)).exists()) {
-          await entry.rename(p.join(to.path, name));
+          await _moveFile(entry, File(p.join(to.path, name)));
         }
       } catch (error) {
         AppLogger.warning('AppDataMigration', '迁移 $name 未完成，下次启动重试：$error');
@@ -234,16 +444,23 @@ class AppDataMigration {
         await _moveDirectory(entity, Directory(destination));
       } else if (entity is File) {
         if (await File(destination).exists()) continue;
-        try {
-          await entity.rename(destination);
-        } on FileSystemException {
-          await entity.copy('$destination.moving');
-          await File('$destination.moving').rename(destination);
-          await entity.delete();
-        }
+        await _moveFile(entity, File(destination));
       }
     }
     if (await source.list().isEmpty) await source.delete();
+  }
+
+  /// Moves one file. A rename only works inside one volume, so a data
+  /// directory on another drive is served by a copy followed by a delete.
+  static Future<void> _moveFile(File source, File target) async {
+    try {
+      await source.rename(target.path);
+    } on FileSystemException {
+      final part = '${target.path}.moving';
+      await source.copy(part);
+      await File(part).rename(target.path);
+      await source.delete();
+    }
   }
 
   @visibleForTesting
@@ -251,7 +468,8 @@ class AppDataMigration {
     SharedPreferences preferences,
     PathRewrites rewrites,
   ) async {
-    if (preferences.getBool(preferencesMarker) == true) return;
+    final marker = 'aicove.storage.${rewrites.marker}';
+    if (preferences.getBool(marker) == true) return;
     for (final key in preferences.getKeys()) {
       final value = preferences.get(key);
       if (value is String) {
@@ -263,7 +481,7 @@ class AppDataMigration {
         if (!listEquals(next, list)) await preferences.setStringList(key, next);
       }
     }
-    await preferences.setBool(preferencesMarker, true);
+    await preferences.setBool(marker, true);
   }
 
   @visibleForTesting
@@ -296,7 +514,7 @@ class AppDataMigration {
     );
     final done = await db.customSelect(
       'SELECT 1 FROM local_storage_migrations WHERE name = ?',
-      variables: [Variable.withString(databaseMarker)],
+      variables: [Variable.withString(pairs.marker)],
     ).get();
     if (done.isNotEmpty) return;
     await db.transaction(() async {
@@ -346,7 +564,7 @@ class AppDataMigration {
       }
       await db.customStatement(
         'INSERT OR IGNORE INTO local_storage_migrations(name) VALUES(?)',
-        [databaseMarker],
+        [pairs.marker],
       );
     });
   }
@@ -376,35 +594,44 @@ class MacContainer {
 
 /// Old→new prefixes of moved entries, in every spelling a stored path may
 /// use: native, JSON escaped and forward slashes. Directory prefixes end with
-/// a separator so unrelated names sharing a prefix are left alone. [extra]
+/// a separator so unrelated names sharing a prefix are left alone. [whole]
 /// directories moved as a whole are rewritten below any name.
 class PathRewrites {
-  PathRewrites(String from, String to, {List<(String, String)> extra = const []})
-      : probes = [
-          for (final old in [from, for (final (dir, _) in extra) dir])
-            old.split(RegExp(r'[\\/]')).lastWhere((part) => part.isNotEmpty),
-        ] {
-    Set<(String, String)> spellingsOf(String from, String to) => {
-      (from, to),
-      (from.replaceAll(r'\', r'\\'), to.replaceAll(r'\', r'\\')),
-      (from.replaceAll(r'\', '/'), to.replaceAll(r'\', '/')),
-    };
+  /// [moved] maps each directory that gave up only the entries older builds
+  /// created there to its new base; [whole] lists directories that moved as a
+  /// whole, so every name beneath them moved too.
+  ///
+  /// [marker] names this one-time rewrite, so a later move still rewrites
+  /// stored paths although an earlier one is already recorded.
+  PathRewrites.named(
+    Map<String, String> moved, {
+    List<(String, String)> whole = const [],
+    this.marker = AppDataMigration.databaseMarker,
+  }) : probes = [
+         for (final old in [...moved.keys, for (final (dir, _) in whole) dir])
+           old.split(RegExp(r'[\\/]')).lastWhere((part) => part.isNotEmpty),
+       ] {
     final rewrites = <(String, String)>{};
-    for (final (oldBase, newBase) in spellingsOf(from, to)) {
-      for (final separator in const [r'\', r'\\', '/']) {
-        for (final name in AppDataMigration.databaseFiles) {
-          rewrites.add(('$oldBase$separator$name', '$newBase$separator$name'));
-        }
-        for (final name in AppDataMigration.directories) {
-          rewrites.add((
-            '$oldBase$separator$name$separator',
-            '$newBase$separator$name$separator',
-          ));
+    for (final entry in moved.entries) {
+      for (final (oldBase, newBase) in _spellingsOf(entry.key, entry.value)) {
+        for (final separator in const [r'\', r'\\', '/']) {
+          for (final name in AppDataMigration.databaseFiles) {
+            rewrites.add((
+              '$oldBase$separator$name',
+              '$newBase$separator$name',
+            ));
+          }
+          for (final name in AppDataMigration.directories) {
+            rewrites.add((
+              '$oldBase$separator$name$separator',
+              '$newBase$separator$name$separator',
+            ));
+          }
         }
       }
     }
-    for (final (oldDir, newDir) in extra) {
-      for (final (oldBase, newBase) in spellingsOf(oldDir, newDir)) {
+    for (final (oldDir, newDir) in whole) {
+      for (final (oldBase, newBase) in _spellingsOf(oldDir, newDir)) {
         for (final separator in const [r'\', r'\\', '/']) {
           rewrites.add(('$oldBase$separator', '$newBase$separator'));
         }
@@ -416,10 +643,24 @@ class PathRewrites {
       ..sort((a, b) => b.$1.length.compareTo(a.$1.length));
   }
 
+  /// One base directory whose entries older builds created by name.
+  PathRewrites(String from, String to, {List<(String, String)> extra = const []})
+    : this.named({from: to}, whole: extra);
+
+  static Set<(String, String)> _spellingsOf(String from, String to) => {
+    (from, to),
+    (from.replaceAll(r'\', r'\\'), to.replaceAll(r'\', r'\\')),
+    (from.replaceAll(r'\', '/'), to.replaceAll(r'\', '/')),
+  };
+
   /// Every stored old path contains one of these; a cheap filter before
   /// [apply].
   final List<String> probes;
   late final List<(String, String)> pairs;
+
+  /// Which one-time rewrite this is; the database and the preferences each
+  /// record it, so nothing is rewritten twice.
+  final String marker;
 
   String apply(String value) {
     if (!probes.any(value.contains)) return value;
@@ -430,5 +671,105 @@ class PathRewrites {
       }
     }
     return result;
+  }
+}
+
+/// What the data directory setting records.
+@immutable
+class DataDirectorySettings {
+  const DataDirectorySettings({
+    this.target,
+    this.previous,
+    this.generation = 1,
+  });
+
+  /// The folder the user picked; null keeps `data` next to the executable.
+  final String? target;
+
+  /// Where the data still is while a change waits for the next launch.
+  final String? previous;
+
+  /// Bumped on every change, so each move rewrites stored paths once.
+  final int generation;
+
+  /// The one-time rewrite marker of the move this generation describes.
+  String get marker => 'data_dir_paths_move_$generation';
+
+  /// The same settings pointed at [target], with the data that is in [from]
+  /// waiting to be moved on the next launch.
+  DataDirectorySettings changeTo(String? target, {String? from}) =>
+      DataDirectorySettings(
+        target: target,
+        previous: from,
+        generation: generation + 1,
+      );
+
+  /// The same target with the pending move dropped.
+  DataDirectorySettings settled() =>
+      DataDirectorySettings(target: target, generation: generation);
+}
+
+/// The `storage.json` that says where the app keeps its data.
+///
+/// It cannot live inside the data directory, because it is how the app finds
+/// that directory, and it cannot live beside the executable, because a
+/// per-machine install has a read-only folder there. The user profile keeps
+/// this one small file; everything large moves to the data directory.
+class DataDirectoryConfig {
+  DataDirectoryConfig(this.file);
+
+  static const fileName = 'storage.json';
+
+  static const _targetKey = 'data_directory';
+  static const _previousKey = 'data_directory_previous';
+  static const _generationKey = 'data_directory_generation';
+
+  final File file;
+
+  Future<DataDirectorySettings> load() async {
+    Object? decoded;
+    try {
+      if (await file.exists()) decoded = jsonDecode(await file.readAsString());
+    } catch (error) {
+      AppLogger.warning('DataDirectoryConfig', '读取 ${file.path} 失败：$error');
+    }
+    if (decoded is! Map<String, Object?>) return const DataDirectorySettings();
+    // A final local, so the closure below keeps the type promotion.
+    final values = decoded;
+    String? text(String key) {
+      final value = values[key];
+      return value is String && value.trim().isNotEmpty ? value.trim() : null;
+    }
+
+    final generation = values[_generationKey];
+    return DataDirectorySettings(
+      target: text(_targetKey),
+      previous: text(_previousKey),
+      generation: generation is int && generation > 0 ? generation : 1,
+    );
+  }
+
+  /// Points the next launch at [target] and moves the data that is in
+  /// [current]; a null [target] goes back to the default location.
+  Future<void> save({required String? target, required String? current}) async {
+    final settings = await load();
+    await _write(settings.changeTo(target, from: current));
+  }
+
+  /// Drops the pending move now that it happened, keeping the chosen folder.
+  Future<void> clearPending() async {
+    final settings = await load();
+    if (settings.previous == null) return;
+    await _write(settings.settled());
+  }
+
+  Future<void> _write(DataDirectorySettings settings) async {
+    final data = <String, Object?>{
+      _targetKey: settings.target,
+      _previousKey: settings.previous,
+      _generationKey: settings.generation,
+    }..removeWhere((_, value) => value == null);
+    await file.parent.create(recursive: true);
+    await file.writeAsString(jsonEncode(data), flush: true);
   }
 }

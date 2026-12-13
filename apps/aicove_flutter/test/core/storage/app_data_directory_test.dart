@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:aicove_flutter/src/core/database/database.dart';
 import 'package:aicove_flutter/src/core/media/media_index.dart';
 import 'package:aicove_flutter/src/core/storage/app_data_directory.dart';
-import 'package:drift/drift.dart' hide isNotNull;
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -224,19 +224,30 @@ void main() {
   });
 
   group('sandboxed macOS container (ADR0106)', () {
-    const home = '/path/to/home';
+    // MacContainer joins with the host separator, so the expectations are
+    // built the same way and the group also runs on Windows.
+    final home = p.join('path', 'to', 'home');
     const bundle = 'com.example.aicoveFlutter';
     final container = MacContainer(home, bundle);
-    const newSupport = '/path/to/home/Library/Application Support/$bundle';
+    final newSupport = p.join(home, 'Library', 'Application Support', bundle);
 
     test('locates the old documents and support directories', () {
       expect(
         container.documents.path,
-        '/path/to/home/Library/Containers/$bundle/Data/Documents',
+        p.join(home, 'Library', 'Containers', bundle, 'Data', 'Documents'),
       );
       expect(
         container.support.path,
-        '/path/to/home/Library/Containers/$bundle/Data/Library/Application Support/$bundle',
+        p.join(
+          home,
+          'Library',
+          'Containers',
+          bundle,
+          'Data',
+          'Library',
+          'Application Support',
+          bundle,
+        ),
       );
     });
 
@@ -316,15 +327,22 @@ void main() {
       final support = Directory(p.join(root.path, 'support'));
       final mediaRoot = await Directory(p.join(oldSupport.path, 'cloud_media')).create(recursive: true);
       final index = MediaIndex(mediaRoot);
+      // Stored spellings mix native separators with literal forward slashes.
+      // Only the old prefix is rewritten, so the expectations swap it the
+      // same way instead of rebuilding the whole path.
       final oldRecord = {
         'original_path': '${mediaRoot.path}/assets/id/original.png',
         'thumbnail_path': '${mediaRoot.path}/assets/id/thumbnail.jpg',
       };
-      await index.put('assets', 'id', oldRecord);
-      await index.put('assets', 'generated', {
+      final generatedRecord = <String, dynamic>{
         'original_path': '${oldDocuments.path}/generated_images/a.png',
         'thumbnail_path': null,
-      });
+      };
+      String afterMove(String oldPath) => oldPath
+          .replaceFirst(oldSupport.path, support.path)
+          .replaceFirst(oldDocuments.path, support.path);
+      await index.put('assets', 'id', oldRecord);
+      await index.put('assets', 'generated', generatedRecord);
       await index.close();
       await AppDataMigration.moveSupport(oldSupport, support);
       final rewrites = PathRewrites(
@@ -338,11 +356,12 @@ void main() {
       final moved = MediaIndex(Directory(p.join(support.path, 'cloud_media')));
       try {
         expect(await moved.read('assets', 'id'), {
-          'original_path': '${support.path}/cloud_media/assets/id/original.png',
-          'thumbnail_path': '${support.path}/cloud_media/assets/id/thumbnail.jpg',
+          'original_path': afterMove(oldRecord['original_path']!),
+          'thumbnail_path': afterMove(oldRecord['thumbnail_path']!),
         });
         expect(await moved.read('assets', 'generated'), {
-          'original_path': '${support.path}/generated_images/a.png',
+          'original_path':
+              afterMove(generatedRecord['original_path'] as String),
           'thumbnail_path': null,
         });
         await moved.put('assets', 'later', oldRecord);
@@ -364,6 +383,138 @@ void main() {
       addTearDown(() => root.delete(recursive: true));
       await AppDataMigration.rewriteMediaIndex(root, PathRewrites(oldDocs, newDir));
       expect(await Directory(p.join(root.path, 'cloud_media')).exists(), isFalse);
+    });
+  });
+
+  group('portable data directory', () {
+    late Directory root;
+
+    setUp(() async {
+      root = await Directory.systemTemp.createTemp('portable_data');
+      // flutter_test_config keeps the whole suite on Documents (no support
+      // directory); these tests are about the desktop behaviour.
+      AppDataMigration.debugUsesSupportDirectory = true;
+    });
+    tearDown(() async {
+      AppDataMigration.debugUsesSupportDirectory = null;
+      await root.delete(recursive: true);
+    });
+
+    test('lives in a data folder next to the executable', () {
+      final exe = p.join(root.path, 'aicove_flutter.exe');
+      expect(
+        AppDataMigration.portableDataDirectory(exe)?.path,
+        p.join(root.path, 'data'),
+      );
+    });
+
+    test('has no portable location under flutter test', () {
+      // The tester binary sits in the Flutter SDK cache; writing next to it
+      // would scatter test data through the SDK.
+      expect(AppDataMigration.portableDataDirectory(), isNull);
+    });
+
+    test('a folder the user picked wins over the portable one', () async {
+      final picked = Directory(p.join(root.path, 'picked'));
+      final resolved = await AppDataMigration.resolveTargetDirectory(
+        root,
+        picked: picked.path,
+      );
+      expect(resolved.path, picked.path);
+      expect(await picked.exists(), isTrue);
+    });
+
+    test('an unusable folder falls back to the default location', () async {
+      final file = File(p.join(root.path, 'not-a-folder'));
+      await file.writeAsString('');
+      final fallback = Directory(p.join(root.path, 'fallback'));
+      final resolved = await AppDataMigration.resolveTargetDirectory(
+        fallback,
+        picked: p.join(file.path, 'data'),
+      );
+      expect(resolved.path, fallback.path);
+    });
+
+    test('a directory moved as a whole rewrites every name below it', () {
+      final rewrites = PathRewrites.named(
+        {},
+        whole: [(oldDocs, newDir)],
+        marker: 'data_dir_paths_move_2',
+      );
+      expect(rewrites.marker, 'data_dir_paths_move_2');
+      expect(
+        rewrites.apply(r'C:\Users\amy\Documents\stickers\a.webp'),
+        '$newDir\\stickers\\a.webp',
+      );
+      expect(
+        rewrites.apply(r'C:\Users\amy\Documents\cloud_media\index.db'),
+        '$newDir\\cloud_media\\index.db',
+      );
+      // Everything below a whole directory moved, not just the names builds
+      // created there.
+      expect(
+        rewrites.apply(r'C:\Users\amy\Documents\notes.txt'),
+        '$newDir\\notes.txt',
+      );
+      expect(
+        rewrites.apply(r'C:\Users\amy\Documents2\notes.txt'),
+        r'C:\Users\amy\Documents2\notes.txt',
+        reason: 'a shared prefix is not the moved directory',
+      );
+    });
+  });
+
+  group('data directory setting', () {
+    late Directory root;
+    late DataDirectoryConfig config;
+
+    setUp(() async {
+      root = await Directory.systemTemp.createTemp('data_dir_setting');
+      config = DataDirectoryConfig(File(p.join(root.path, 'storage.json')));
+    });
+    tearDown(() => root.delete(recursive: true));
+
+    test('starts with no choice, so the portable folder is used', () async {
+      final settings = await config.load();
+      expect(settings.target, isNull);
+      expect(settings.previous, isNull);
+      expect(settings.generation, 1);
+      expect(settings.marker, 'data_dir_paths_move_1');
+    });
+
+    test('records the folder and the move the next launch performs', () async {
+      await config.save(target: 'D:\\AIcoveData', current: 'C:\\Apps\\AIcove\\data');
+
+      final saved = await config.load();
+      expect(saved.target, 'D:\\AIcoveData');
+      expect(saved.previous, 'C:\\Apps\\AIcove\\data');
+      expect(saved.generation, 2);
+      expect(
+        saved.marker,
+        isNot(AppDataMigration.databaseMarker),
+        reason: 'a later move still rewrites the stored paths',
+      );
+
+      await config.clearPending();
+      final moved = await config.load();
+      expect(moved.target, 'D:\\AIcoveData');
+      expect(moved.previous, isNull);
+      expect(moved.generation, 2);
+    });
+
+    test('going back to the default keeps the folder it leaves', () async {
+      await config.save(target: null, current: 'D:\\AIcoveData');
+      final back = await config.load();
+      expect(back.target, isNull);
+      expect(back.previous, 'D:\\AIcoveData');
+      expect(back.generation, 2);
+    });
+
+    test('a broken file keeps the app on the default location', () async {
+      await config.file.writeAsString('{not json');
+      final settings = await config.load();
+      expect(settings.target, isNull);
+      expect(settings.generation, 1);
     });
   });
 }

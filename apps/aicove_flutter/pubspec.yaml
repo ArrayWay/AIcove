@@ -44,6 +44,11 @@ dependencies:
   # (注释已丢失)
   dio: ^5.4.0 # (注释已丢失)
   path_provider: ^2.1.2 # 文件路径
+  # 数据目录可改：平台层改写 support 目录，让插件跟着走（app_data_directory.dart）
+  path_provider_platform_interface: ^2.1.2
+  path_provider_windows: ^2.2.0
+  shared_preferences_platform_interface: ^2.4.2
+  shared_preferences_windows: ^2.4.0
   crypto: ^3.0.3
   cryptography: 2.9.0
   bonsoir: 7.1.5

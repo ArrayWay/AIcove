@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/storage/app_data_directory.dart';
 import '../../../../ui/theme/tokens.dart';
 import '../../../../features/settings/app_settings.dart';
 import '../../../../ui/shared/effects/smooth_clip.dart';
@@ -12,6 +13,7 @@ import '../../../../ui/shared/widgets/index.dart';
 import '../../../../ui/shared/animations/parallax_slide_page_route.dart';
 import 'chat_ui_settings_page.dart';
 import 'custom_skin_page.dart';
+import 'data_directory_page.dart';
 import 'global_wallpaper_edit_page.dart';
 
 bool get _isWindowsDesktop => defaultTargetPlatform == TargetPlatform.windows;
@@ -127,6 +129,15 @@ class UiSettingsPage extends ConsumerWidget {
             MoeSettingsGroup(
               title: '高级',
               children: [
+                if (AppDataMigration.usesSupportDirectory)
+                  MoeSettingsRow(
+                    key: const ValueKey('data_directory_entry'),
+                    label: '数据存放位置',
+                    subtitle: '数据库、语音与图片保存在哪里',
+                    onTap: () => Navigator.of(context).push(
+                      ParallaxSlidePageRoute(page: const DataDirectoryPage()),
+                    ),
+                  ),
                 MoeSettingsRow(
                   label: '恢复默认界面设置',
                   trailingType: MoeSettingsRowTrailing.none,
