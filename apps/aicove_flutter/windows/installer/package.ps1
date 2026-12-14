@@ -10,6 +10,7 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File windows\installer\package.ps1
 #
 #   -Iscc <path>      use this compiler instead of discovery
+#   -AppVersion <ver> stamp this version instead of the one in pubspec.yaml
 #   -RunnerDir <path> package this folder (default build\windows\x64\runner)
 #   -OutputDir <path> write the installer here (default build\package)
 #   -KeepStaging      leave build\package-staging behind for inspection
@@ -20,6 +21,7 @@
 [CmdletBinding()]
 param(
     [string]$Iscc,
+    [string]$AppVersion,
     [string]$RunnerDir,
     [string]$OutputDir,
     [switch]$KeepStaging
@@ -84,11 +86,13 @@ function Find-Iscc {
 
 if (-not (Test-Path -LiteralPath $runner)) { throw "Build output not found: $runner" }
 
-$version = $null
-foreach ($line in [System.IO.File]::ReadAllLines($pubspec)) {
-    if ($line -match '^version:\s*([0-9][0-9.]*)') { $version = $Matches[1]; break }
+$version = $AppVersion
+if (-not $version) {
+    foreach ($line in [System.IO.File]::ReadAllLines($pubspec)) {
+        if ($line -match '^version:\s*([0-9][0-9.]*)') { $version = $Matches[1]; break }
+    }
+    if (-not $version) { throw "Cannot read the version from $pubspec" }
 }
-if (-not $version) { throw "Cannot read the version from $pubspec" }
 
 Write-Host "AIcove $version"
 Write-Host "  from  $runner"

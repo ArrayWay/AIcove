@@ -82,20 +82,26 @@ jobs:
             choco install innosetup -y --no-progress
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          $release = (Resolve-Path "build/windows/x64/runner/Release").Path
-          New-Item -ItemType Directory -Force -Path "build/package" | Out-Null
-          $package = (Resolve-Path "build/package").Path
-          & $iscc /Q "/DAppVersion=$env:VERSION" "/DBuildDir=$release" "/DOutputDir=$package" `
-            "/DOutputBaseName=$env:SETUP_NAME" windows/installer/aicove.iss
+          # package.ps1 stages a copy of the build output, strips anything that
+          # looks like user data or a credential, scans the rest for key-shaped
+          # strings, then compiles and writes SHA256SUMS.
+          ./windows/installer/package.ps1 -Iscc $iscc -AppVersion $env:VERSION `
+            -RunnerDir "build/windows/x64/runner/Release" -OutputDir "build/package"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (-not (Test-Path "$package/$env:SETUP_NAME.exe")) { throw "installer not produced" }
+          if (-not (Test-Path "build/package/$env:SETUP_NAME.exe")) { throw "installer not produced" }
 
       - name: Attach to release
         working-directory: apps/aicove_flutter/build/package
         run: |
-          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p SHA256SUMS
           file="$SETUP_NAME.exe"
-          grep -v " $file\$" SHA256SUMS > SHA256SUMS.new || true
-          sha256sum "$file" | sed 's/ \*/  /' >> SHA256SUMS.new
-          mv SHA256SUMS.new SHA256SUMS
+          # package.ps1 wrote a SHA256SUMS for this file already. A published
+          # release may also carry entries for the Android/macOS packages, so
+          # fetch those aside and keep them.
+          mkdir -p prior-sums
+          if gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p SHA256SUMS -D prior-sums --clobber; then
+            grep -v " $file\$" prior-sums/SHA256SUMS > SHA256SUMS || true
+          else
+            : > SHA256SUMS
+          fi
+          sha256sum "$file" | sed 's/ \*/  /' >> SHA256SUMS
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "$file" SHA256SUMS --clobber
