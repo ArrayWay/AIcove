@@ -13,6 +13,9 @@
 #   -AppVersion <ver> stamp this version instead of the one in pubspec.yaml
 #   -RunnerDir <path> package this folder (default build\windows\x64\runner)
 #   -OutputDir <path> write the installer here (default build\package)
+#
+# Relative -RunnerDir and -OutputDir paths are resolved against the app folder,
+# so the release workflow can pass them while running from anywhere.
 #   -KeepStaging      leave build\package-staging behind for inspection
 #
 # The compiler is looked up in the Inno Setup 6 uninstall entry, then in the
@@ -32,6 +35,11 @@ $ErrorActionPreference = 'Stop'
 $appRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $runner = if ($RunnerDir) { $RunnerDir } else { Join-Path $appRoot 'build\windows\x64\runner' }
 $package = if ($OutputDir) { $OutputDir } else { Join-Path $appRoot 'build\package' }
+# ISCC resolves OutputDir against the .iss file, not the caller's directory, so
+# a relative path would put the installer under windows\installer and the
+# Test-Path below would fail. Resolve both against the app folder instead.
+if (-not [System.IO.Path]::IsPathRooted($runner)) { $runner = Join-Path $appRoot $runner }
+if (-not [System.IO.Path]::IsPathRooted($package)) { $package = Join-Path $appRoot $package }
 $staging = Join-Path $appRoot 'build\package-staging'
 $pubspec = Join-Path $appRoot 'pubspec.yaml'
 
