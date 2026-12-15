@@ -192,6 +192,9 @@ class MessageBlockConverter {
     if (b is EmojiBlock) return 'emoji';
     if (b is ToolBlock) return 'tool';
     if (b is ThinkingBlock) return 'thinking';
+    if (b is FileBlock) return 'file';
+    if (b is CodeBlock) return 'code';
+    if (b is ErrorBlock) return 'error';
     return 'unknown';
   }
 }

@@ -167,6 +167,43 @@ enum ExportPhase {
   error, // 出错
 }
 
+/// 导出时发现缺失的素材。
+///
+/// 缺失不等于导出失败：备份仍会生成，只是这些素材在包里记为空引用，
+/// 导入后渲染为占位。这里只负责如实告知用户缺了什么。
+class ExportMissingItem {
+  /// 素材类别：`avatar` / `characterImage` / `chatBackground` /
+  /// `image` / `audio` / `file` / `emoji`。
+  final String kind;
+
+  /// 所属角色名，便于用户定位。
+  final String conversationName;
+
+  /// 原始引用（本机路径或媒体库 ID），仅用于提示，不写入备份。
+  final String reference;
+
+  const ExportMissingItem({
+    required this.kind,
+    required this.conversationName,
+    this.reference = '',
+  });
+
+  /// 面向用户的中文类别名。
+  String get kindLabel => switch (kind) {
+        'avatar' => '角色头像',
+        'characterImage' => '角色立绘',
+        'chatBackground' => '聊天背景',
+        'image' => '图片',
+        'audio' => '语音',
+        'file' => '文件',
+        'emoji' => '表情包',
+        _ => '素材',
+      };
+
+  @override
+  String toString() => '$kindLabel（$conversationName）';
+}
+
 /// 导出结果
 class ExportResult {
   final String filePath;
@@ -176,6 +213,9 @@ class ExportResult {
   final int fileCount;
   final int sizeBytes;
 
+  /// 未能打包进备份的素材。为空表示全部素材完整导出。
+  final List<ExportMissingItem> missingItems;
+
   const ExportResult({
     required this.filePath,
     required this.fileName,
@@ -183,7 +223,19 @@ class ExportResult {
     required this.messageCount,
     required this.fileCount,
     required this.sizeBytes,
+    this.missingItems = const [],
   });
+
+  bool get hasMissingItems => missingItems.isNotEmpty;
+
+  /// 按类别汇总，例如 `图片 ×2、语音 ×1`。
+  String get missingSummary {
+    final counts = <String, int>{};
+    for (final item in missingItems) {
+      counts[item.kindLabel] = (counts[item.kindLabel] ?? 0) + 1;
+    }
+    return counts.entries.map((e) => '${e.key} ×${e.value}').join('、');
+  }
 }
 
 /// 导入模式

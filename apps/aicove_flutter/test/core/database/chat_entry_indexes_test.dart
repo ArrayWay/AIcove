@@ -53,7 +53,8 @@ class _IndexFailureDatabase extends AppDatabase {
     if (statement.contains(
         'CREATE INDEX IF NOT EXISTS messages_active_conversation_time')) {
       attempts++;
-      throw SqliteException(code, 'synthetic index failure');
+      throw SqliteException(
+          extendedResultCode: code, message: 'synthetic index failure');
     }
     return super.customStatement(statement, args);
   }

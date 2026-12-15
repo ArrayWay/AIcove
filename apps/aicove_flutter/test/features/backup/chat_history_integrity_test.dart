@@ -14,6 +14,7 @@ import 'package:aicove_flutter/src/core/database/database.dart'
 import 'package:aicove_flutter/src/core/database/repositories/repositories.dart';
 import 'package:aicove_flutter/src/core/database/converters/database_converters.dart';
 import 'package:aicove_flutter/src/core/models/message_block.dart';
+import 'package:aicove_flutter/src/core/models/block_status.dart';
 import 'package:aicove_flutter/src/features/backup/data/conversation_exporter.dart';
 import 'package:aicove_flutter/src/features/backup/data/conversation_importer.dart';
 import 'package:aicove_flutter/src/features/backup/models/export_format.dart';
@@ -35,16 +36,22 @@ void main() {
   const scopes = [SyncScope.characterCards, SyncScope.chatHistory];
   Future<Directory> dir(String name) =>
       Directory(p.join(root.path, name)).create(recursive: true);
+  Future<ExportResult> exportResult(
+          {bool images = true,
+          bool audio = true,
+          List<String> selected = scopes}) async =>
+      exporter.exportConversations(
+          conversationIds: ['a'],
+          options: ExportOptions(
+              scopes: selected,
+              includeImages: images,
+              includeAudio: audio));
   Future<File> export(
           {bool images = true,
           bool audio = true,
           List<String> selected = scopes}) async =>
-      File((await exporter.exportConversations(
-              conversationIds: ['a'],
-              options: ExportOptions(
-                  scopes: selected,
-                  includeImages: images,
-                  includeAudio: audio)))
+      File((await exportResult(
+              images: images, audio: audio, selected: selected))
           .filePath);
   Future<void> restore(File file) async {
     await importer.import(
@@ -188,7 +195,7 @@ void main() {
 
   for (final type in ['image', 'audio', 'file']) {
     test(
-        'H01 selected $type missing locally must fail without damaging old backup',
+        'H01 selected $type missing locally exports with a reported gap and keeps old backup',
         () async {
       final old = await export();
       final bytes = await old.readAsBytes();
@@ -198,10 +205,19 @@ void main() {
               ? 'url'
               : 'filePath';
       await block(type, jsonEncode({key: p.join(root.path, 'missing.bin')}));
-      await expectLater(export(), throwsFormatException);
+      final result = await exportResult();
+      // 缺失素材不再中止导出：记入清单，其余内容照常打包。
+      expect(result.missingItems.map((i) => i.kind), contains(type));
+      expect(result.hasMissingItems, isTrue);
       expect(await old.readAsBytes(), bytes);
-      expect((await backups()).length, 1);
+      expect((await backups()).length, 2);
       expect(await (await dir('temp')).list().toList(), isEmpty);
+      // 降级后的块必须能被导入侧读回，且不再声称成功。
+      await restore(File(result.filePath));
+      final restored = (await loadBlocks(target, 'm'))
+          .where((b) => b.type.name == type)
+          .single;
+      expect(restored.status, BlockStatus.error);
     });
   }
   for (final type in ['image', 'audio']) {
@@ -218,11 +234,20 @@ void main() {
     });
   }
   for (final raw in ['{broken', '[]', 'null']) {
-    test('H03 malformed nonempty block $raw must not silently become empty',
+    test('H03 malformed nonempty block $raw degrades to error without touching source',
         () async {
       await block('image', raw);
-      await expectLater(export(), throwsFormatException);
-      expect(await backups(), isEmpty);
+      // 单条块数据损坏只降级它自己，不能把整批可恢复的聊天记录拖下水。
+      final result = await exportResult();
+      expect(result.messageCount, 1);
+      final archive =
+          ZipDecoder().decodeBytes(await File(result.filePath).readAsBytes());
+      final message = (jsonDecode(utf8.decode(
+              archive.findFile('messages.json')!.content as List<int>))['messages']
+          as List).single as Map<String, dynamic>;
+      final exported = (message['blocks'] as List).single as Map<String, dynamic>;
+      expect(exported['status'], 'error');
+      // 源数据必须原样保留，降级只发生在导出副本上。
       expect(
           (await MessageBlockRepository(source).getById('block'))!.data, raw);
     });
@@ -235,15 +260,20 @@ void main() {
     expect(await target.select(target.messages).get(), isEmpty);
   });
   for (final field in ['avatar', 'poster']) {
-    test('H05 missing selected $field must not silently disappear from backup',
+    test('H05 missing selected $field is reported instead of silently disappearing',
         () async {
       final path = p.join(root.path, 'missing.png');
       await source.update(source.conversations).write(ConversationsCompanion(
           avatarUrl: field == 'avatar' ? Value(path) : const Value.absent(),
           characterImage:
               field == 'poster' ? Value(path) : const Value.absent()));
-      await expectLater(export(), throwsFormatException);
-      expect(await backups(), isEmpty);
+      final result = await exportResult();
+      expect(result.missingItems.map((i) => i.kind),
+          contains(field == 'avatar' ? 'avatar' : 'characterImage'));
+      // 卡片其余字段仍要完整导出，不能因为一张图丢了就整张卡作废。
+      await restore(File(result.filePath));
+      expect((await ConversationRepository(target).getById('a'))!.personaPrompt,
+          '基本人设');
     });
   }
   for (final reference in [
@@ -253,12 +283,30 @@ void main() {
     test('H06 basic card retains supported reference $reference', () async {
       await source.update(source.conversations).write(ConversationsCompanion(
           avatarUrl: Value(reference), characterImage: Value(reference)));
-      await restore(await export());
+      final result = await exportResult();
+      // 远程地址与内置资源本身随包带走，算成缺失就是误报。
+      expect(result.missingItems, isEmpty);
+      await restore(File(result.filePath));
       final card = (await ConversationRepository(target).getById('a'))!;
       expect([card.avatarUrl, card.characterImage, card.personaPrompt],
           [reference, reference, '基本人设']);
     });
   }
+  test('H06b block with portable reference is not reported missing', () async {
+    // 远程 URL 与内置资源不需要本地文件，复制失败也不该进缺失清单。
+    for (final reference in [
+      'https://example.invalid/remote.png',
+      'assets/characters/Arona.webp'
+    ]) {
+      await source.delete(source.messageBlocks).go();
+      await block('image', jsonEncode({'url': reference}));
+      final result = await exportResult();
+      expect(result.missingItems, isEmpty, reason: reference);
+      await restore(File(result.filePath));
+      final restored = (await loadBlocks(target, 'm')).single;
+      expect(restored.status, isNot(BlockStatus.error), reason: reference);
+    }
+  });
   for (final kind in ['image', 'audio']) {
     for (final shape in [
       'supplement',
@@ -334,11 +382,15 @@ void main() {
           isEmpty);
       expect((await MessageRepository(target).getById('m'))!.content, '正文');
     });
-    test('H09 missing supplemental $kind fails without new backup', () async {
+    test('H09 missing supplemental $kind is reported and text still exports',
+        () async {
       await storePayload(
           payloadFor(kind, p.join(root.path, 'missing'), 'supplement'));
-      await expectLater(export(), throwsFormatException);
-      expect(await backups(), isEmpty);
+      final result = await exportResult();
+      expect(result.missingItems.map((i) => i.kind), contains(kind));
+      // 正文必须完整保留，不能因为一张图/一段语音丢了就整条消息作废。
+      await restore(File(result.filePath));
+      expect((await MessageRepository(target).getById('m'))!.content, '正文');
     });
   }
   for (final kind in ['image', 'audio']) {
@@ -640,7 +692,9 @@ void main() {
     await restore(await export());
     expect((await loadBlocks(target, 'm')).whereType<EmojiBlock>(), hasLength(1));
     await sticker.delete();
-    await expectLater(export(), throwsFormatException);
+    // 表情包本体丢了：记入缺失清单，但导出照常完成。
+    final result = await exportResult();
+    expect(result.missingItems.map((i) => i.kind), contains('emoji'));
     final archive = ZipDecoder().decodeBytes(await (await export(images: false)).readAsBytes());
     expect(archive.files.where((f) => f.name.startsWith('files/')), isEmpty);
     final json = jsonDecode(utf8.decode(archive.findFile('messages.json')!.content as List<int>));
@@ -660,7 +714,9 @@ void main() {
     expect(await File(emoji.path).readAsBytes(), [1, 2, 3, 4]);
     expect(p.extension(emoji.path), '.gif');
     await original.delete();
-    await expectLater(export(), throwsFormatException);
+    // 原图丢失：记入缺失清单，不能拿缩略图充数，也不能中止导出。
+    final result = await exportResult();
+    expect(result.missingItems.map((i) => i.kind), contains('emoji'));
     await export(images: false);
   });
 
@@ -685,4 +741,19 @@ void main() {
     expect(archive.files.where((f) => f.name.startsWith('files/')), hasLength(1));
   });
 
+  test('H27 relative sticker path resolves through the sticker library', () async {
+    // 表情包引用是相对 stickers/files/ 的：导出前必须已加载表情库，
+    // 否则「其实存在」的表情会被误判成缺失，导出成空引用。
+    final sticker = File(p.join(root.path, 'relative.gif'));
+    await sticker.writeAsBytes([5, 6]);
+    await block('emoji', jsonEncode(EmojiBlock(id: 'block', messageId: 'm',
+        emojiId: 'saved-sticker', path: sticker.path).toJson()));
+    final result = await exportResult();
+    expect(result.missingItems, isEmpty);
+    final archive = ZipDecoder().decodeBytes(await File(result.filePath).readAsBytes());
+    expect(archive.files.where((f) => f.name.startsWith('files/')), hasLength(1));
+    await restore(File(result.filePath));
+    final emoji = (await loadBlocks(target, 'm')).whereType<EmojiBlock>().single;
+    expect(await File(emoji.path).readAsBytes(), [5, 6]);
+  });
 }

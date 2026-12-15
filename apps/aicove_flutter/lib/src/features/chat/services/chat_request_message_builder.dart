@@ -453,6 +453,8 @@ class ChatRequestMessageBuilder {
       }
 
       if (block is FileBlock) {
+        // 附件本体已丢失（历史备份只留下元数据）时跳过，避免读取空路径。
+        if (block.filePath.trim().isEmpty) continue;
         final mimeType =
             MimeUtils.normalizeContentType(block.mimeType) ??
             MimeUtils.guessAttachmentMimeType(block.filePath);

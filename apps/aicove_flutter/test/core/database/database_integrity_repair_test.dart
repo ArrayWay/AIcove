@@ -28,7 +28,9 @@ class _StatementFailureDatabase extends AppDatabase {
   Future<void> customStatement(String statement, [List<dynamic>? args]) {
     if (statement.contains(target)) {
       attempts++;
-      if (attempts <= failures) throw SqliteException(code, message);
+      if (attempts <= failures) {
+        throw SqliteException(extendedResultCode: code, message: message);
+      }
     }
     return super.customStatement(statement, args);
   }

@@ -86,6 +86,9 @@ void validateTransferConversation(
         if (item['created_at'] is! int) invalid();
         dynamic ids;
         try { ids = jsonDecode(item['source_ids'] as String); } catch (_) { invalid(); }
+        // 兼容旧版群聊记忆：早期写入方把单个消息 ID 直接编码成字符串，
+        // 而不是单元素数组。这类包仍可安全导入，按单元素列表处理。
+        if (ids is String) ids = [ids];
         if (ids is! List || ids.any((v) => v is! String)) invalid();
       }
     }
@@ -111,15 +114,37 @@ Map<String, dynamic> filterTransferConversation(
         if (source.containsKey(key)) key: source[key],
     };
 
-final _portableDataImagePattern = RegExp(
-  r'^data:image/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=\r\n]+$',
-);
+const _dataImagePrefix = 'data:image/';
+const _dataImageBase64Marker = ';base64,';
+const _maxDataImageMimeLength = 64;
 
 /// 校验内联图片 Data URI（仅放行合法的 base64 图片，拒绝其它协议或路径字符）。
+///
+/// 早期实现用一条正则匹配整段 data URI。头像/立绘换成内联 base64 后，载荷可达数 MB，
+/// 正则引擎在这种超长输入上会耗尽调用栈，导出时直接抛 Stack Overflow。这里改成
+/// 逐字符校验短头部，载荷交给 base64 解码器校验，全程线性、不递归。
 bool isPortableDataImage(String? value) {
   if (value == null) return false;
   final trimmed = value.trim();
-  return _portableDataImagePattern.hasMatch(trimmed) && isDataImage(trimmed);
+  if (!_hasPortableDataImageHeader(trimmed)) return false;
+  return isDataImage(trimmed);
+}
+
+bool _hasPortableDataImageHeader(String value) {
+  if (!value.startsWith(_dataImagePrefix)) return false;
+  final marker = value.indexOf(_dataImageBase64Marker, _dataImagePrefix.length);
+  if (marker <= _dataImagePrefix.length) return false;
+  if (marker - _dataImagePrefix.length > _maxDataImageMimeLength) return false;
+  // mime 段只允许 [A-Za-z0-9.+-]
+  for (var i = _dataImagePrefix.length; i < marker; i++) {
+    final unit = value.codeUnitAt(i);
+    final isDigit = unit >= 0x30 && unit <= 0x39;
+    final isUpper = unit >= 0x41 && unit <= 0x5a;
+    final isLower = unit >= 0x61 && unit <= 0x7a;
+    final isMimePunctuation = unit == 0x2e || unit == 0x2b || unit == 0x2d;
+    if (!isDigit && !isUpper && !isLower && !isMimePunctuation) return false;
+  }
+  return marker + _dataImageBase64Marker.length < value.length;
 }
 
 /// 归档条目扩展名只保留安全后缀，避免原文件名末尾点/空格/冒号触发路径拒收。

@@ -319,7 +319,7 @@ Future<void> showExportSuccessDialog(
 }) async {
   final share = await showMeoTalkDialog(
     context: context,
-    title: '导出成功',
+    title: result.hasMissingItems ? '导出完成（部分素材缺失）' : '导出成功',
     cancelText: '完成',
     confirmText: '分享',
     content: Column(
@@ -332,11 +332,72 @@ Future<void> showExportSuccessDialog(
         Text('消息数：${result.messageCount}'),
         Text('文件大小：${_formatSize(result.sizeBytes)}'),
         Text(encrypted ? '已用密码加密' : '未加密'),
+        if (result.hasMissingItems) ...[
+          const SizedBox(height: 12),
+          _MissingItemsNotice(result: result),
+        ],
       ],
     ),
   );
   if (share == true) {
     await Share.shareXFiles([XFile(result.filePath)]);
+  }
+}
+
+/// 缺失素材提示：备份已生成，但下列素材在本机读不到，包内记为空。
+class _MissingItemsNotice extends StatelessWidget {
+  const _MissingItemsNotice({required this.result});
+
+  final ExportResult result;
+
+  /// 最多逐条列出这么多项，其余用汇总说明，避免弹窗过长。
+  static const int _maxListed = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final items = result.missingItems;
+    final listed = items.take(_maxListed).toList();
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.errorContainer.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '有 ${items.length} 项素材在本机已找不到，备份中记为空：',
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            result.missingSummary,
+            style: theme.textTheme.bodySmall,
+          ),
+          const SizedBox(height: 4),
+          for (final item in listed)
+            Text(
+              '· ${item.kindLabel}（${item.conversationName}）',
+              style: theme.textTheme.bodySmall,
+            ),
+          if (items.length > listed.length)
+            Text(
+              '· 其余 ${items.length - listed.length} 项略',
+              style: theme.textTheme.bodySmall,
+            ),
+          const SizedBox(height: 6),
+          Text(
+            '其余内容已完整导出，导入后缺失项显示为占位。',
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
   }
 }
 

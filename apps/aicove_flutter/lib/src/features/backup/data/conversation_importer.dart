@@ -493,10 +493,16 @@ class ConversationImporter {
           if (conv.containsKey('context_summaries') || conv.containsKey('context_start_message_id')) {
             final messages = await _msgRepo.getAllByConversationOrderedStable(newConvId);
             final ids = messages.map((m) => m.id).toSet();
-            String? mapped(dynamic value) {
+            String? mapped(dynamic value, {bool allowForeign = false}) {
               if (value == null) return null;
               final id = messageIdMapping[value] ?? value as String;
-              if (!ids.contains(id)) throw ImportException('聊天摘要引用的消息不存在，已取消导入');
+              if (!ids.contains(id)) {
+                // 群聊记忆的 owner 是成员的一对一会话，但它引用的消息属于群聊
+                // 会话。全新导入时消息 ID 原样保留，群聊会话也在同一个包里，
+                // 因此保留原引用即可；运行时也从不按这些 ID 回查消息。
+                if (allowForeign) return id;
+                throw ImportException('聊天摘要引用的消息不存在，已取消导入');
+              }
               return id;
             }
             final blocks = await _blockRepo.getByMessages(ids.toList());
@@ -512,12 +518,18 @@ class ConversationImporter {
             for (final item in (conv['context_summaries'] as List? ?? const [])) {
               final row = Map<String, dynamic>.from(item as Map);
               if (row['owner_id'] != originalId) throw ImportException('聊天摘要所属角色不匹配');
-              final sourceIds = (jsonDecode(row['source_ids'] as String) as List).map((id) => mapped(id)!).toList();
+              // 群聊记忆跨会话引用群聊消息，且运行时只读取 summary/created_at，
+              // 因此允许保留本会话之外的引用；其余摘要仍严格校验。
+              final allowForeign = row['kind'] == 'group_memory';
+              final decodedIds = jsonDecode(row['source_ids'] as String);
+              // 兼容旧版写入方产出的单字符串格式。
+              final idList = decodedIds is List ? decodedIds : [decodedIds];
+              final sourceIds = idList.map((id) => mapped(id, allowForeign: allowForeign)!).toList();
               final sourceSet = sourceIds.toSet();
               row['id'] = resolution == ImportConflictResolution.createNew ? genId('summary') : row['id'];
               row['owner_id'] = newConvId;
-              row['boundary_id'] = mapped(row['boundary_id']);
-              row['topic_boundary'] = mapped(row['topic_boundary']);
+              row['boundary_id'] = mapped(row['boundary_id'], allowForeign: allowForeign);
+              row['topic_boundary'] = mapped(row['topic_boundary'], allowForeign: allowForeign);
               row['source_ids'] = jsonEncode(sourceIds);
               row['source_digest'] = contextSourceDigest(rawMessages.where((m) => sourceSet.contains(m.id)));
               await _convRepo.saveContextSummary(row);
@@ -955,15 +967,18 @@ class ConversationImporter {
       throw ImportException('当前版本无法读取该聊天内容类型，已取消整批导入');
     }
     const failure = '聊天内容块损坏或当前版本无法读取，已取消整批导入';
+    // 只有“声明成功”的附件块才必须带可用引用。导出侧会把附件已丢失的块
+    // 降级为 error，这类块允许缺少路径，否则用户永远无法恢复历史备份。
+    final claimsSuccess = data['status'] == 'success';
     if (type == 'image' &&
+        claimsSuccess &&
         !['localPath', 'url', 'base64'].any((key) =>
             data[key] is String && (data[key] as String).trim().isNotEmpty)) {
       throw ImportException(failure);
     }
     if (type == 'audio') {
       final url = data['url'];
-      if (url is! String ||
-          (url.trim().isEmpty && data['status'] == 'success')) {
+      if (claimsSuccess && (url is! String || url.trim().isEmpty)) {
         throw ImportException(failure);
       }
       final duration = data['durationSeconds'];
@@ -974,14 +989,25 @@ class ConversationImporter {
         data['durationSeconds'] = duration.toDouble();
       }
     }
-    if (type == 'file' || type == 'emoji') {
-      final path = data[type == 'file' ? 'filePath' : 'path'];
-      if (path is! String ||
-          (path.trim().isEmpty && data['status'] == 'success')) {
+    if (type == 'file') {
+      // 附件本体缺失（从未落盘或未进包）时保留卡片元数据，但不再声称成功。
+      // 单个丢失附件不应让用户放弃整批可恢复的聊天记录。
+      final path = data['filePath'];
+      if (path is! String || path.trim().isEmpty) {
+        data['status'] = 'error';
+      }
+      // 大小字段缺失可以补 0（历史备份只留元数据），但类型错误或负数
+      // 说明数据已损坏，必须拒绝，不能静默归零把坏数据写进本地库。
+      final size = data['fileSize'];
+      if (size == null) {
+        data['fileSize'] = 0;
+      } else if (size is! int || size < 0) {
         throw ImportException(failure);
       }
-      if (type == 'file' &&
-          (data['fileSize'] is! int || (data['fileSize'] as int) < 0)) {
+    }
+    if (type == 'emoji') {
+      final path = data['path'];
+      if (claimsSuccess && (path is! String || path.trim().isEmpty)) {
         throw ImportException(failure);
       }
     }
@@ -1028,15 +1054,20 @@ class ConversationImporter {
         final blockId =
             blockIdMapping[block['id'] as String?] ?? block['id'] as String;
         final data = block['data'] as Map<String, dynamic>?;
-        final declaredType =
-            block['type'] as String? ?? data?['type'] as String? ?? 'unknown';
-        final type = declaredType == 'text' ? 'mainText' : declaredType;
+        final innerType = data?['type'];
+        final normalizedInner =
+            innerType == 'text' ? 'mainText' : innerType;
+        final rawDeclared = block['type'] as String?;
+        final declaredType = rawDeclared ?? normalizedInner ?? 'unknown';
+        // 历史版本把 file/code/error 块的外层 type 落库成 unknown，
+        // 此时外层不携带任何类型信息，应以内层为准而不是判定为冲突。
+        final type = declaredType == 'unknown' && normalizedInner != null
+            ? normalizedInner
+            : (declaredType == 'text' ? 'mainText' : declaredType);
         final status = block['status'] as String? ??
             data?['status'] as String? ??
             'success';
-        final innerType = data?['type'];
-        if (innerType != null &&
-            (innerType == 'text' ? 'mainText' : innerType) != type) {
+        if (normalizedInner != null && normalizedInner != type) {
           throw ImportException('聊天内容块的内外类型不一致，已取消整批导入');
         }
         // v1 旧包可只在外层提供身份字段；内层身份始终归属于实际目标行。
@@ -1054,6 +1085,8 @@ class ConversationImporter {
           }
         }
         _validateReadableChatBlock(type, updatedData);
+        // 校验会把缺失引用的附件块降级为 error，落库状态必须与数据层一致。
+        final effectiveStatus = updatedData['status'] as String? ?? status;
 
         if (await _blockRepo.getById(blockId) != null) {
           throw ImportException('附件 ID 与本地记录冲突；已取消整批导入，请选择新建副本');
@@ -1064,7 +1097,7 @@ class ConversationImporter {
           sourceBlockId:
               Value(_sourceId(block['source_block_id'], block['id'] as String)),
           type: type,
-          status: Value(status),
+          status: Value(effectiveStatus),
           sortOrder: Value(block['sort_order'] as int? ?? i),
           data: jsonEncode(updatedData),
           createdAt: nowMs,

@@ -79,6 +79,13 @@ void main() {
           selectedScopes: selected,
           selectedConversationIds: ['a'],
           conflictResolutions: conflicts);
+  /// 导出 'a' 与 'group' 两个会话，用于验证跨会话引用。
+  Future<File> exportBoth() async =>
+      File((await exporter.exportConversations(
+              conversationIds: ['a', 'group'],
+              options: const ExportOptions(
+                  scopes: scopes, includeImages: true, includeAudio: true)))
+          .filePath);
   Future<Map<String, dynamic>> entry(File file, String name) async {
     final archive = ZipDecoder().decodeBytes(await file.readAsBytes());
     return jsonDecode(utf8.decode(archive.findFile(name)!.content as List<int>))
@@ -435,6 +442,198 @@ void main() {
     expect(jsonDecode(row.read<String>('source_ids')), [msg.id]);
     expect(row.read<String>('source_digest'), contextSourceDigest([MessageConverter.fromDb(msg)]));
     expect((await ConversationRepository(target).getById(id))!.contextStartMessageId, msg.id);
+  });
+  test(
+      'T24 legacy group_memory with single-string source_ids imports without loss',
+      () async {
+    // 回归：早期群聊记忆写入方把单个消息 ID 直接 jsonEncode，库里留下
+    // "m" 而不是 ["m"]。备份校验和导入都必须兼容这种历史格式。
+    await source.customStatement(
+        'INSERT INTO context_summaries (id, owner_id, kind, boundary_id, topic_boundary, summary, source_ids, source_digest, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [
+          'legacy-memory',
+          'a',
+          'group_memory',
+          'm',
+          'm',
+          '[群聊记忆] 旧格式',
+          jsonEncode('m'),
+          '',
+          2000
+        ]);
+    final file = await export();
+    final card = ((await entry(file, 'conversations.json'))['conversations']
+        as List)
+        .single as Map;
+    final exported = (card['context_summaries'] as List).single as Map;
+    // 导出侧归一化：坏格式不再继续传播。
+    expect(jsonDecode(exported['source_ids'] as String), ['m']);
+
+    await restore(file);
+    final row = await target.customSelect(
+        'SELECT * FROM context_summaries WHERE owner_id = ?',
+        variables: [const Variable('a')]).getSingle();
+    expect(jsonDecode(row.read<String>('source_ids')), ['m']);
+    expect(row.read<String>('kind'), 'group_memory');
+    expect(row.read<String>('boundary_id'), 'm');
+  });
+  test(
+      'T25 unnormalized legacy bundle with foreign group_memory references imports',
+      () async {
+    // 旧包可能未经导出侧归一化，且 group_memory 的 owner 是成员的一对一会话，
+    // 引用的却是群聊会话的消息。整包导入时 ID 原样保留，引用仍然有效。
+    await conversation(source, 'group', name: '群聊');
+    await source.customStatement(
+        "UPDATE conversations SET kind = 'group' WHERE id = 'group'");
+    await message(source, 'group-msg', owner: 'group');
+    final file = await exportBoth();
+    final raw = await entry(file, 'conversations.json');
+    final conversations = (raw['conversations'] as List).toList();
+    (conversations[0] as Map)['context_summaries'] = [
+      {
+        'id': 'legacy-foreign',
+        'owner_id': 'a',
+        'kind': 'group_memory',
+        'boundary_id': 'group-msg',
+        'topic_boundary': 'group-msg',
+        'summary': '[群聊记忆] 跨会话',
+        'source_ids': jsonEncode('group-msg'),
+        'source_digest': '',
+        'created_at': 2000,
+      }
+    ];
+    final patched = await rewrite(file, 'conversations.json', {
+      'conversations': conversations
+    });
+    // 同时导入群聊会话，模拟真实恢复：成员的一对一会话与群聊一起回来。
+    await importer.import(
+        file: patched,
+        selectedScopes: scopes,
+        selectedConversationIds: ['a', 'group']);
+    final row = await target.customSelect(
+        'SELECT * FROM context_summaries WHERE owner_id = ?',
+        variables: [const Variable('a')]).getSingle();
+    expect(jsonDecode(row.read<String>('source_ids')), ['group-msg']);
+    expect(row.read<String>('boundary_id'), 'group-msg');
+    // 群聊消息随包导入并保留原 ID，跨会话引用因此仍然可解析。
+    expect((await MessageRepository(target).getById('group-msg'))?.id, 'group-msg');
+  });
+  test('T26 non-group summary with foreign references is still rejected',
+      () async {
+    await conversation(source, 'group', name: '群聊');
+    await source.customStatement(
+        "UPDATE conversations SET kind = 'group' WHERE id = 'group'");
+    await message(source, 'group-msg', owner: 'group');
+    final file = await exportBoth();
+    final raw = await entry(file, 'conversations.json');
+    final conversations = (raw['conversations'] as List).toList();
+    (conversations[0] as Map)['context_summaries'] = [
+      {
+        'id': 'bad-manual',
+        'owner_id': 'a',
+        'kind': 'manual',
+        'boundary_id': 'group-msg',
+        'topic_boundary': 'group-msg',
+        'summary': '普通摘要',
+        'source_ids': jsonEncode(['group-msg']),
+        'source_digest': '',
+        'created_at': 2000,
+      }
+    ];
+    final patched = await rewrite(file, 'conversations.json', {
+      'conversations': conversations
+    });
+    await expectLater(
+        importer.import(
+            file: patched,
+            selectedScopes: scopes,
+            selectedConversationIds: ['a']),
+        throwsA(isA<ImportException>()));
+    expect(
+        await target
+            .customSelect('SELECT * FROM context_summaries')
+            .get(),
+        isEmpty);
+  });
+  test('T27 source_ids with non-string members stays rejected', () async {
+    await source.customStatement(
+        'INSERT INTO context_summaries (id, owner_id, kind, boundary_id, topic_boundary, summary, source_ids, source_digest, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        ['bad-ids', 'a', 'group_memory', 'm', 'm', '摘要', '[1,2]', '', 2000]);
+    // 校验发生在 import() 的 validateTransferConversation 阶段。
+    await expectLater(
+        importer.import(
+            file: await export(),
+            selectedScopes: scopes,
+            selectedConversationIds: ['a']),
+        throwsA(isA<FormatException>()));
+  });
+  test('T28 legacy unknown outer type defers to inner file type', () async {
+    // 回归：历史版本把 FileBlock 的外层 type 落库成 unknown，
+    // 内层 data.type 才是 file。导入必须以内层为准，不能整批拒绝。
+    final attachment = File(p.join(root.path, 'source-docs', 'note.md'));
+    await attachment.parent.create(recursive: true);
+    await attachment.writeAsString('附件正文');
+    await block('legacy-file', 'unknown', {
+      'id': 'legacy-file',
+      'messageId': 'm',
+      'type': 'file',
+      'status': 'success',
+      'fileName': 'note.md',
+      'fileSize': 12,
+      'mimeType': 'text/plain',
+      'filePath': attachment.path,
+      'createdAt': '2026-12-11T00:28:50.251Z',
+    });
+    await restore(await export());
+    final row = await target.customSelect(
+        "SELECT * FROM message_blocks WHERE id = 'legacy-file'").getSingle();
+    expect(row.read<String>('type'), 'file');
+    expect(jsonDecode(row.read<String>('data'))['type'], 'file');
+  });
+  test('T28b attachment missing from archive degrades instead of aborting',
+      () async {
+    // 回归：库里 file 块没有 filePath（附件从未落盘）时，导出侧不能继续
+    // 声称 success，否则导入侧按“声明成功却缺文件”整批拒绝，用户永远无法恢复。
+    await block('lost-file', 'unknown', {
+      'id': 'lost-file',
+      'messageId': 'm',
+      'type': 'file',
+      'status': 'success',
+      'fileName': 'gone.md',
+      'fileSize': 12,
+      'mimeType': 'text/plain',
+      'createdAt': '2026-12-11T00:28:50.251Z',
+    });
+    final file = await export();
+    final messages = (await entry(file, 'messages.json'))['messages'] as List;
+    final exported = ((messages.single as Map)['blocks'] as List)
+        .cast<Map>()
+        .firstWhere((b) => b['id'] == 'lost-file');
+    expect(exported['type'], 'file');
+    expect(exported['status'], 'error');
+    expect((exported['data'] as Map).containsKey('filePath'), isFalse);
+
+    await restore(file);
+    final row = await target.customSelect(
+        "SELECT * FROM message_blocks WHERE id = 'lost-file'").getSingle();
+    expect(row.read<String>('type'), 'file');
+    expect(row.read<String>('status'), 'error');
+  });
+  test('T29 real outer/inner type conflict is still rejected', () async {
+    // 安全边界不变：外层是真实类型且与内层不同，仍然整批拒绝。
+    await block('bad-conflict', 'image', {
+      'id': 'bad-conflict',
+      'messageId': 'm',
+      'type': 'mainText',
+      'status': 'success',
+      'content': '伪装成图片的文本',
+      'createdAt': '2026-12-11T00:28:50.251Z',
+    });
+    await expectLater(
+        restore(await export()), throwsA(isA<ImportException>()));
+    expect(
+        await target.customSelect('SELECT * FROM message_blocks').get(),
+        isEmpty);
   });
   test('T23 basic card and legacy settings round trip', () async {
     await source.update(source.conversations).write(

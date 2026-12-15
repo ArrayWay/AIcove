@@ -26,6 +26,21 @@ const supported = [
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('multi-megabyte inline data:image is validated without exhausting the stack',
+      () {
+    // 回归：早期用一条正则匹配整段 data URI，数 MB 的 base64 载荷会让正则引擎爆栈，
+    // 导出时表现为 "导出失败: Stack Overflow"。
+    final payload = base64Encode(Uint8List(3 * 1024 * 1024));
+    final huge = 'data:image/png;base64,$payload';
+    expect(isPortableDataImage(huge), isTrue);
+    expect(isPortableDataImage('data:image/png;base64,../../secret'), isFalse);
+    expect(isPortableDataImage('data:text/plain;base64,YWJj'), isFalse);
+    expect(isPortableDataImage('data:image/png;base64,'), isFalse);
+    expect(isPortableDataImage('data:image/;base64,YWJj'), isFalse);
+    expect(isPortableDataImage('data:image/png;base64'), isFalse);
+    expect(isPortableDataImage(''), isFalse);
+    expect(isPortableDataImage(null), isFalse);
+  });
   test('invalid extended settings and summaries are rejected by scope', () {
     for (final entry in <Map<String, dynamic>>[
       {'session_provider': 1}, {'enabled_plugins': '[1]'},
@@ -520,7 +535,14 @@ void main() {
         () async {
       await seed();
       final data = nativeAttachment(kind, 'files/attachment.bin').toJson();
-      data.remove(kind == 'file' ? 'fileName' : 'emojiId');
+      // 身份字段缺失必须拒绝；fileName/mimeType 只是展示元数据，
+      // 丢了仍能渲染信息卡片，不应拖垮整批导入。
+      if (kind == 'file') {
+        // 文件大小被写坏是结构性损坏，不能静默归零。
+        data['fileSize'] = 'not-a-number';
+      } else {
+        data.remove('emojiId');
+      }
       final file = await bundle(messages: [
         msg('imported', blocks: [
           {'id': 'new-block', 'type': kind, 'data': data}
@@ -535,11 +557,40 @@ void main() {
           'local chat');
       expect(await importedFiles(), isEmpty);
     });
-    test('P04 missing selected native $kind must fail export', () async {
+    test('P03b $kind missing only display metadata still imports', () async {
+      await seed();
+      final data = nativeAttachment(kind, 'files/attachment.bin').toJson();
+      data.remove(kind == 'file' ? 'fileName' : 'matchedTag');
+      final file = await bundle(messages: [
+        msg('imported', blocks: [
+          {'id': 'new-block', 'type': kind, 'data': data}
+        ])
+      ], files: [
+        ArchiveFile('files/attachment.bin', 3, [1, 2, 3])
+      ]);
+      final result = await restore(file,
+          resolution: ImportConflictResolution.replace);
+      expect(result.messagesImported, 1);
+      final block = (await readableBlocks('imported'))
+          .where((b) =>
+              kind == 'file' ? b is domain.FileBlock : b is domain.EmojiBlock)
+          .single;
+      expect(
+          kind == 'file'
+              ? (block as domain.FileBlock).fileName
+              : (block as domain.EmojiBlock).matchedTag,
+          kind == 'file' ? '' : null);
+    });
+    test('P04 missing selected native $kind is reported, not fatal', () async {
       await seed();
       await putAttachment(kind, p.join(root.path, 'missing.bin'));
-      await expectLater(exporter.exportConversations(conversationIds: ['a']),
-          throwsFormatException);
+      final result =
+          await exporter.exportConversations(conversationIds: ['a']);
+      expect(result.missingItems.map((i) => i.kind), contains(kind));
+      // 降级后的包必须能被导入侧读回。
+      final restored = await restore(File(result.filePath),
+          resolution: ImportConflictResolution.createNew);
+      expect(restored.messagesImported, 1);
     });
   }
   for (final cached in [false, true]) {
@@ -1278,7 +1329,8 @@ void main() {
         ]),
         resolution: ImportConflictResolution.createNew);
     expect(result.messagesImported, 1);
-    expect((await importedFiles()).single.path,
+    // 路径分隔符随平台变化，断言必须与平台无关。
+    expect((await importedFiles()).single.path.replaceAll('\\', '/'),
         contains('/imported_files/import_'));
   });
 

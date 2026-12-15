@@ -467,7 +467,8 @@ class AudioBlock extends MessageBlock {
       id: json['id'] as String,
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       messageId: json['messageId'] as String,
-      url: json['url'] as String,
+      // 语音文件可能已丢失（历史备份只留下元数据），此时渲染为不可用语音条。
+      url: json['url'] as String? ?? '',
       text: json['text'] as String?,
       durationSeconds: json['durationSeconds'] as double?,
       unread: json['unread'] == true,
@@ -626,10 +627,15 @@ class FileBlock extends MessageBlock {
       id: json['id'] as String,
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       messageId: json['messageId'] as String,
-      fileName: json['fileName'] as String,
-      fileSize: json['fileSize'] as int,
-      mimeType: json['mimeType'] as String,
-      filePath: json['filePath'] as String,
+      // 元数据可能随历史备份丢失；缺字段时保留空值，仍能渲染信息卡片，
+      // 不能因为一个附件缺字段就让整批聊天记录无法导入。
+      fileName: json['fileName'] as String? ?? '',
+      // 大小是数值字段：缺失可以补 0，但类型错误或负数说明数据已损坏，
+      // 必须抛出去让导入侧拒绝，不能静默归零掩盖问题。
+      fileSize: json['fileSize'] == null ? 0 : json['fileSize'] as int,
+      mimeType: json['mimeType'] as String? ?? '',
+      // 附件本体可能已丢失（历史备份只留下元数据），此时仍应能渲染信息卡片。
+      filePath: json['filePath'] as String? ?? '',
       status: BlockStatus.values.firstWhere(
         (e) => e.name == json['status'],
         orElse: () => BlockStatus.success,
@@ -684,7 +690,8 @@ class EmojiBlock extends MessageBlock {
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       messageId: json['messageId'] as String,
       emojiId: json['emojiId'] as String,
-      path: json['path'] as String,
+      // 表情包文件可能已丢失（历史备份只留下元数据），此时渲染为占位。
+      path: json['path'] as String? ?? '',
       matchedTag: json['matchedTag'] as String?,
       originalText: json['originalText'] as String?,
       status: BlockStatus.values.firstWhere(

@@ -865,7 +865,9 @@ class GroupDirector {
       final summaryId =
           'group-memory-${member.characterId}-${latest.id}';
       // source_ids 必须是 JSON 数组（context_summaries 表的读取方按数组解码）。
-      final sourceIds = jsonEncode(latest.sourceMessageIdOrSelf);
+      // 早期版本误把单个字符串直接 jsonEncode，产出 "raw_msg_x" 而非
+      // ["raw_msg_x"]，导致备份校验与导入失败；这里必须包成数组。
+      final sourceIds = jsonEncode([latest.sourceMessageIdOrSelf]);
 
       await repo.saveContextSummary({
         'id': summaryId,

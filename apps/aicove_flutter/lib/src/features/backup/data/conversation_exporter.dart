@@ -22,6 +22,24 @@ import '../../chat/services/chat_message_projection_codec.dart';
 import '../../chat/services/chat_types.dart' show ReplyRound;
 import 'transfer_safety.dart';
 
+/// 素材引用的解析结果。
+///
+/// 必须区分「正常跳过」和「真的缺失」：远程 URL、内联 data、内置资源
+/// 本来就不需要打包，把它们算成缺失会让用户看到一堆假警告。
+class _SourceResolution {
+  const _SourceResolution._(this.file, this.skipped);
+
+  const _SourceResolution.found(File file) : this._(file, false);
+  const _SourceResolution.missing() : this._(null, false);
+  const _SourceResolution.skip() : this._(null, true);
+
+  /// 可打包的本机文件；为 null 表示没有可打包内容。
+  final File? file;
+
+  /// true 表示该引用本就不参与打包（远程/内联/内置资源）。
+  final bool skipped;
+}
+
 /// 会话导出服务
 class ConversationExporter {
   final Future<MediaStore> Function() _mediaStoreResolver;
@@ -88,6 +106,10 @@ class ConversationExporter {
     final filesDir = Directory(p.join(exportDir.path, 'files'));
     await filesDir.create();
 
+    // 表情包引用是相对 `stickers/files/` 的，重定位依赖表情库已加载。
+    // 不预加载会把「其实存在」的表情误判为缺失，导出成空引用。
+    await StickerLibrary.ensureLoaded();
+
     try {
       // 2. 查询数据
       report(const ExportProgress(
@@ -100,6 +122,24 @@ class ConversationExporter {
       final allMessages = <Map<String, dynamic>>[];
       final fileMapping = <String, String>{}; // (注释已丢失)
       int totalFileCount = 0;
+      // 记录确实读不到本体的素材，导出照常完成，由界面如实告知用户。
+      final missingItems = <ExportMissingItem>[];
+      void recordMissing(String kind, String conversationName, String reference) {
+        missingItems.add(ExportMissingItem(
+          kind: kind,
+          conversationName: conversationName,
+          reference: reference,
+        ));
+      }
+
+      // 只有「既没打包进 files/，也没有可移植引用」才是真的缺失。
+      // 远程地址与内置资源本身能随包带走，算成缺失就是误报。
+      void recordIfUsableMissing(
+          String kind, String conversationName, String reference) {
+        if (fileMapping.containsKey(reference)) return;
+        if (_portableImageReference(reference) != null) return;
+        recordMissing(kind, conversationName, reference);
+      }
 
       for (var i = 0; i < conversationIds.length; i++) {
         final convId = conversationIds[i];
@@ -124,14 +164,27 @@ class ConversationExporter {
 
         // (注释已丢失)
         final blocksByMsgId = <String, List<Map<String, dynamic>>>{};
+        // 历史版本把 file/code/error 块的外层 type 落库成 unknown。
+        // 导出必须以内层 data.type 为准，否则附件会被当成未知块而漏打包。
         for (final dbBlock in dbBlocks) {
+          Map<String, dynamic> decoded;
+          try {
+            decoded = _decodeJsonMapSafely(dbBlock.data);
+          } on FormatException {
+            // 单条块数据损坏只影响它自己：降级为 error 块保留占位，
+            // 不能让一条坏记录把整批可恢复的聊天记录都拖下水。
+            decoded = <String, dynamic>{
+              'type': dbBlock.type,
+              'status': 'error',
+            };
+          }
           blocksByMsgId.putIfAbsent(dbBlock.messageId, () => []).add({
             'id': dbBlock.id,
             'source_block_id': dbBlock.sourceBlockId,
-            'type': dbBlock.type,
-            'status': dbBlock.status,
+            'type': _effectiveBlockType(dbBlock.type, decoded),
+            'status': decoded['status'] == 'error' ? 'error' : dbBlock.status,
             'sort_order': dbBlock.sortOrder,
-            'data': _decodeJsonMapSafely(dbBlock.data),
+            'data': decoded,
           });
         }
 
@@ -150,6 +203,8 @@ class ConversationExporter {
             dbConv.avatarUrl!,
             filesDir,
             'avatar_${dbConv.id}',
+            onMissing: () => recordIfUsableMissing(
+                'avatar', dbConv.displayName, dbConv.avatarUrl!),
           );
           if (newPath != null) {
             fileMapping[dbConv.avatarUrl!] = newPath;
@@ -165,6 +220,8 @@ class ConversationExporter {
             dbConv.characterImage!,
             filesDir,
             'character_${dbConv.id}',
+            onMissing: () => recordIfUsableMissing(
+                'characterImage', dbConv.displayName, dbConv.characterImage!),
           );
           if (newPath != null) {
             fileMapping[dbConv.characterImage!] = newPath;
@@ -180,6 +237,8 @@ class ConversationExporter {
             dbConv.chatBackgroundImage!,
             filesDir,
             'chat_bg_${dbConv.id}',
+            onMissing: () => recordIfUsableMissing('chatBackground',
+                dbConv.displayName, dbConv.chatBackgroundImage!),
           );
           if (newPath != null) {
             fileMapping[dbConv.chatBackgroundImage!] = newPath;
@@ -191,7 +250,9 @@ class ConversationExporter {
         conversations.add(filterTransferConversation(
           {..._buildConversationJson(dbConv, fileMapping),
             if (scopes.contains(SyncScope.chatHistory))
-              'context_summaries': await _convRepo.getContextSummaries(convId),
+              'context_summaries': _normalizeSummarySourceIds(
+                await _convRepo.getContextSummaries(convId),
+              ),
           },
           scopes,
         ));
@@ -238,7 +299,25 @@ class ConversationExporter {
             }
           }
 
-          allMessages.add(_buildMessageJson(dbMsg, blocks, fileMapping));
+          final messageJson = _buildMessageJson(dbMsg, blocks, fileMapping);
+          // 以「导出后的实际数据」判定缺失：路径被剥离且没有可移植引用，
+          // 才是这份备份里真的没有该素材。复制失败但仍有远程地址的不算缺失。
+          for (final block in messageJson['blocks'] as List) {
+            final map = block as Map<String, dynamic>;
+            final data = map['data'];
+            if (data is! Map<String, dynamic>) continue;
+            final blockType = map['type'] as String? ?? 'unknown';
+            if (!_isFileBackedBlock(blockType)) continue;
+            if (!_missingAttachmentReference(blockType, data)) continue;
+            // 缺失块必须在内外两层都标成 error：导入侧按内层 status 判断
+            // 是否可以缺引用，只改外层会让它仍以为这是一条健康的附件块。
+            data['status'] = 'error';
+            map['status'] = 'error';
+            recordMissing(blockType, dbConv.displayName,
+                (data['localPath'] ?? data['url'] ?? data['filePath'] ?? data['path'] ?? '')
+                    .toString());
+          }
+          allMessages.add(messageJson);
         }
       }
 
@@ -337,6 +416,7 @@ class ConversationExporter {
         messageCount: allMessages.length,
         fileCount: totalFileCount,
         sizeBytes: await outputFile.length(),
+        missingItems: List.unmodifiable(missingItems),
       );
     } catch (e) {
       // 清理临时目录
@@ -371,44 +451,91 @@ class ConversationExporter {
     } on FileSystemException {/* 清理失败不影响已经生成的有效备份 */}
   }
 
-  /// (注释已丢失)
+  /// 把库里保存的引用解析成本机可读文件。
+  ///
+  /// 判定必须与聊天渲染/发送链路一致，否则会把「其实读得到」的素材误报成缺失：
+  /// 1. 媒体库引用（`aicove-media://<id>`）走 [MediaStore.original]，与
+  ///    `media_resolver.dart` 发送时用的是同一个 API；
+  /// 2. `file://` URI 先转成本机路径，不能直接丢给 `File()`；
+  /// 3. 表情包相对引用交给 [StickerLibrary.resolveLocalPath] 重定位，
+  ///    该函数依赖表情库已加载，调用方需先 `ensureLoaded()`；
+  /// 4. 内置资源（`assets/`、`packages/`）不是用户数据，不参与打包。
+  ///
+  /// 返回值区分三种情况，避免把「本来就不需要打包」误报成「缺失」。
+  Future<_SourceResolution> _resolveSourceFile(
+    String sourcePath, {
+    String? stickerId,
+  }) async {
+    final trimmed = sourcePath.trim();
+    if (trimmed.isEmpty) return const _SourceResolution.skip();
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return const _SourceResolution.skip();
+    }
+    if (trimmed.startsWith('data:')) return const _SourceResolution.skip();
+    if (trimmed.startsWith('assets/') || trimmed.startsWith('packages/')) {
+      return const _SourceResolution.skip();
+    }
+
+    final mediaId = mediaIdFromReference(trimmed);
+    if (mediaId != null) {
+      try {
+        return _SourceResolution.found(
+          await (await _mediaStoreResolver()).original(mediaId),
+        );
+      } on OriginalMediaUnavailable {
+        // 原图不在本机是可预期的历史状态，不是导出故障。
+        return const _SourceResolution.missing();
+      }
+    }
+
+    // 表情包/本地文件：先按渲染侧同样的规则重定位，再判断是否存在。
+    final resolved = StickerLibrary.resolveLocalPath(
+      trimmed,
+      stickerId: stickerId,
+    );
+    final candidate = File(_toLocalFilePath(resolved));
+    if (await candidate.exists()) return _SourceResolution.found(candidate);
+    // 重定位失败时再试一次原始路径，避免因表情库未加载而漏扫。
+    final raw = File(_toLocalFilePath(trimmed));
+    if (raw.path != candidate.path && await raw.exists()) {
+      return _SourceResolution.found(raw);
+    }
+    return const _SourceResolution.missing();
+  }
+
+  /// `file://` URI 转本机路径；普通路径原样返回。
+  String _toLocalFilePath(String value) {
+    final uri = Uri.tryParse(value);
+    if (uri != null && uri.scheme == 'file') {
+      try {
+        return uri.toFilePath();
+      } on UnsupportedError {
+        return value;
+      }
+    }
+    return value;
+  }
+
+  /// 复制素材并返回打包后的相对路径。
+  ///
+  /// [onMissing] 只在「引用指向本机素材但读不到」时触发；
+  /// 远程 URL、内联 data、内置资源属于正常跳过，不会误报缺失。
   Future<String?> _copyFileIfExists(
     String sourcePath,
     Directory targetDir,
     String baseName, {
     String? stickerId,
+    void Function()? onMissing,
   }) async {
-    // 跳过网络 URL
-    if (sourcePath.startsWith('http://') || sourcePath.startsWith('https://')) {
+    final resolution = await _resolveSourceFile(
+      sourcePath,
+      stickerId: stickerId,
+    );
+    if (resolution.skipped) return null;
+    final sourceFile = resolution.file;
+    if (sourceFile == null) {
+      onMissing?.call();
       return null;
-    }
-    if (sourcePath.startsWith('data:image')) {
-      return null;
-    }
-
-    // 跳过 assets
-    if (sourcePath.startsWith('assets/')) {
-      return null;
-    }
-
-    final mediaId = mediaIdFromReference(sourcePath);
-    File sourceFile;
-    if (mediaId != null) {
-      try {
-        sourceFile = await (await _mediaStoreResolver()).original(mediaId);
-      } on OriginalMediaUnavailable {
-        throw const FormatException(
-          '无法完整导出：选中的本地附件已缺失。请恢复文件或取消对应导出项后重试；原有备份未被修改。',
-        );
-      }
-    } else {
-      sourceFile = File(stickerId == null ? sourcePath :
-          StickerLibrary.resolveLocalPath(sourcePath, stickerId: stickerId));
-    }
-    if (!await sourceFile.exists()) {
-      throw const FormatException(
-        '无法完整导出：选中的本地附件已缺失。请恢复文件或取消对应导出项后重试；原有备份未被修改。',
-      );
     }
 
     final ext = sanitizeArchiveExtension(p.extension(sourceFile.path));
@@ -433,12 +560,35 @@ class ConversationExporter {
     return null;
   }
 
+  /// 归一化聊天摘要的 source_ids 为 JSON 数组。
+  ///
+  /// 早期群聊记忆写入方把单个消息 ID 直接 jsonEncode，库里留下
+  /// `"raw_msg_x"` 这样的字符串行。导出时统一转成 `["raw_msg_x"]`，
+  /// 避免把历史坏格式继续传播到新备份里。
+  List<Map<String, dynamic>> _normalizeSummarySourceIds(
+    List<Map<String, dynamic>> rows,
+  ) => [
+    for (final row in rows)
+      if (row['source_ids'] is! String)
+        row
+      else
+        () {
+          dynamic decoded;
+          try {
+            decoded = jsonDecode(row['source_ids'] as String);
+          } catch (_) {
+            return row;
+          }
+          if (decoded is! String) return row;
+          return {...row, 'source_ids': jsonEncode([decoded])};
+        }(),
+  ];
+
   /// 构建会话 JSON
   Map<String, dynamic> _buildConversationJson(
     dynamic dbConv,
     Map<String, String> fileMapping,
-  ) {
-    return {
+  ) {    return {
       'id': dbConv.id,
       'title': dbConv.title,
       'display_name': dbConv.displayName,
@@ -495,9 +645,9 @@ class ConversationExporter {
       // 普通文件没有图片/语音开关，关闭两项后仍需读取有效缓存中的文件。
       payload = _decodeJsonMapSafely(message.rawPayload!);
     } on FormatException {
-      // 保留此前显式排除媒体时，仅恢复可读正文与标准块的降级边界。
-      if (!options.includeImages && !options.includeAudio) return original;
-      rethrow;
+      // 原始载荷损坏时只丢失「缓存里多出来的附件」，已落库的块仍然完整。
+      // 中止整批导出会让用户连正文都拿不到，因此这里一律降级为跳过缓存。
+      return original;
     }
     final media = <Map<String, dynamic>>[];
     void collect(dynamic kind, Map<String, dynamic> item,
@@ -728,7 +878,9 @@ class ConversationExporter {
       if (!data.containsKey('localPath') &&
           !data.containsKey('url') &&
           !data.containsKey('base64')) {
-        throw const FormatException('聊天图片缺少内容或文件地址，已停止导出。');
+        // 历史数据里图片本体可能早已丢失。中止整批导出会让用户连文字记录都拿不到，
+        // 降级为 error 块后导入侧会渲染占位图，其余内容完整保留。
+        data['status'] = 'error';
       }
     } else if (kind == 'file' || kind == 'emoji') {
       final requiredKeys = kind == 'file'
@@ -736,12 +888,18 @@ class ConversationExporter {
           : ['path', 'emojiId'];
       for (final key in requiredKeys) {
         final value = _mediaString(item, key);
-        if (value == null) throw const FormatException('聊天文件或表情包信息缺失，已停止导出。');
+        if (value == null) {
+          // 同上：缺字段只降级当前块，不中止整批导出。
+          data['status'] = 'error';
+          continue;
+        }
         data[key] = value;
       }
       if (kind == 'file') {
         final size = item['fileSize'];
         if (size is! int || size < 0) {
+          // 大小被写坏是结构性损坏，不是「附件丢了」。静默归零会让损坏的
+          // 数据一路流进新备份，必须拒绝整个包裹。
           throw const FormatException('聊天文件大小格式错误，已停止导出。');
         }
         data['fileSize'] = size;
@@ -753,13 +911,19 @@ class ConversationExporter {
       }
     } else {
       final url = _mediaString(item, audioKey);
-      if (url == null) throw const FormatException('聊天语音缺少文件地址，已停止导出。');
-      data['url'] = url;
+      if (url == null) {
+        // 语音文件丢失时保留空地址，渲染侧会回退为不可用语音条。
+        data['url'] = '';
+        data['status'] = 'error';
+      } else {
+        data['url'] = url;
+      }
       final text = _mediaString(item, 'text');
       if (text != null) data['text'] = text;
       final duration = item['durationSeconds'] ?? item['durationMs'];
       if (duration != null) {
         if (duration is! num || !duration.isFinite || duration < 0) {
+          // 同为结构性损坏：时长写坏不能被当成「语音缺失」悄悄吞掉。
           throw const FormatException('聊天语音时长格式错误，已停止导出。');
         }
         data['durationSeconds'] =
@@ -771,6 +935,35 @@ class ConversationExporter {
 
   bool _isFileBackedBlock(Object? type) =>
       const {'image', 'audio', 'file', 'emoji'}.contains(type);
+
+  /// 外层 type 为 unknown 时以内层 data.type 为准。
+  /// 历史版本把 FileBlock 等类型落库成 unknown，外层不携带任何类型信息。
+  String _effectiveBlockType(String outer, Map<String, dynamic> data) {
+    if (outer != 'unknown') return outer;
+    final inner = data['type'];
+    if (inner is! String || inner.isEmpty) return outer;
+    return inner == 'text' ? 'mainText' : inner;
+  }
+
+  /// 附件块是否已没有任何可用引用（既无打包路径也无远程地址）。
+  bool _missingAttachmentReference(String type, Map<String, dynamic> data) {
+    bool present(String key) {
+      final value = data[key];
+      return value is String && value.trim().isNotEmpty;
+    }
+
+    // 四类附件都必须覆盖：_copyFileIfExists 在文件缺失时返回 null，
+    // 路径会被剥离，此时若仍声称 success，导入侧会判定为损坏并整批拒绝。
+    // 图片回退占位图、文件回退信息卡片、语音与表情包回退为不可用状态，
+    // 都比让用户丢掉整批聊天记录更合理。
+    return switch (type) {
+      'image' => !present('localPath') && !present('url') && !present('base64'),
+      'file' => !present('filePath'),
+      'audio' => !present('url'),
+      'emoji' => !present('path'),
+      _ => false,
+    };
+  }
 
   String _mediaIdentity(String kind, Map<String, dynamic> data) => jsonEncode([
         kind,
@@ -820,8 +1013,19 @@ class ConversationExporter {
         }
       }
 
+      // 附件不再有可用引用时不能继续声称 success：导入侧会按“声明成功却
+      // 缺文件”判定为损坏并整批拒绝。降级为 error 才如实表达内容已不可用。
+      // 覆盖两种情况：引用被剥离，以及库里本就从未落盘（无 filePath）。
+      final blockType = _effectiveBlockType(
+          block['type'] as String? ?? 'unknown', newData);
+      if (newData['status'] == 'success' &&
+          _missingAttachmentReference(blockType, newData)) {
+        newData['status'] = 'error';
+      }
+
       return {
         ...block,
+        'status': newData['status'] ?? block['status'],
         'data': newData,
       };
     }).toList();
