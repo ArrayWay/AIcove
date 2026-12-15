@@ -20,6 +20,7 @@ import '../../chat/id_gen.dart';
 import '../../chat/services/chat_message_processor.dart';
 import '../../chat/services/chat_message_projection_codec.dart';
 import '../../chat/services/chat_types.dart' show ReplyRound;
+import 'provider_transfer.dart';
 import 'transfer_safety.dart';
 
 /// 素材引用的解析结果。
@@ -84,11 +85,14 @@ class ConversationExporter {
     conversationIds = List.unmodifiable(conversationIds);
     validateTransferScopes(options.scopes);
     final password = normalizeBackupPassword(options.password);
-    if (conversationIds.isEmpty ||
-        conversationIds.toSet().length != conversationIds.length) {
+    final scopes = normalizeTransferScopes(options.scopes);
+    final includeProviders = scopes.contains(SyncScope.providersConfig);
+    final includeProviderKeys = scopes.contains(SyncScope.providersKeys);
+    // 只备份模型配置时没有角色可迭，但仍必须是一份完整可导入的备份。
+    if (conversationIds.toSet().length != conversationIds.length ||
+        (!includeProviders && conversationIds.isEmpty)) {
       throw const FormatException('请选择有效且不重复的角色');
     }
-    final scopes = options.scopes.toSet();
     final includeCards = scopes.contains(SyncScope.characterCards);
     final includeSettings = scopes.contains(SyncScope.characterSettings);
     void report(ExportProgress progress) =>
@@ -105,6 +109,15 @@ class ConversationExporter {
     final exportDir = await tempDir.createTemp('export_');
     final filesDir = Directory(p.join(exportDir.path, 'files'));
     await filesDir.create();
+
+    // 模型配置存在 SharedPreferences 里，与数据库无关；先读出来再打包。
+    final providerData = includeProviders
+        ? await loadProviderTransferData(includeKeys: includeProviderKeys)
+        : null;
+    if (includeProviders && providerData == null) {
+      throw const FormatException('本机还没有任何模型配置可供导出');
+    }
+    final providerSummary = ProviderTransferSummary.fromData(providerData);
 
     // 表情包引用是相对 `stickers/files/` 的，重定位依赖表情库已加载。
     // 不预加载会把「其实存在」的表情误判为缺失，导出成空引用。
@@ -341,9 +354,17 @@ class ConversationExporter {
         conversationCount: conversations.length,
         messageCount: allMessages.length,
         fileCount: totalFileCount,
+        providerCount: providerSummary.providerCount,
       );
       await File(p.join(exportDir.path, 'manifest.json')).writeAsString(
           const JsonEncoder.withIndent('  ').convert(manifest.toJson()));
+
+      // providers.json：仅在勾选模型配置时写入
+      if (providerData != null) {
+        await File(p.join(exportDir.path, kProvidersArchiveFileName))
+            .writeAsString(const JsonEncoder.withIndent('  ')
+                .convert(providerData));
+      }
 
       // conversations.json
       await File(p.join(exportDir.path, 'conversations.json'))
@@ -377,7 +398,10 @@ class ConversationExporter {
       // (注释已丢失)
       final dateStr = _formatDate(DateTime.now());
       String fileName;
-      if (conversations.length == 1) {
+      if (conversations.isEmpty) {
+        fileName =
+            'export_模型配置_${dateStr}_$exportId$kExportFileExtension';
+      } else if (conversations.length == 1) {
         final name = conversations.first['display_name'] as String? ?? 'export';
         fileName =
             'export_${_sanitizeFileName(name)}_${dateStr}_$exportId$kExportFileExtension';
@@ -417,6 +441,8 @@ class ConversationExporter {
         fileCount: totalFileCount,
         sizeBytes: await outputFile.length(),
         missingItems: List.unmodifiable(missingItems),
+        providerCount: providerSummary.providerCount,
+        providerKeyCount: providerSummary.keyCount,
       );
     } catch (e) {
       // 清理临时目录

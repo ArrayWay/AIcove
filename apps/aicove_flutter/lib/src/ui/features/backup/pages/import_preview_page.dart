@@ -180,6 +180,13 @@ class _ImportPreviewPageState extends ConsumerState<ImportPreviewPage> {
                 _buildInfoRow(context, '导出设备', preview.exportDevice!),
               _buildInfoRow(context, '角色数', '${preview.conversations.length}'),
               _buildInfoRow(context, '消息总数', '${preview.totalMessageCount}'),
+              if (preview.hasProviders)
+                _buildInfoRow(
+                  context,
+                  '模型配置',
+                  '${preview.providerCount} 个渠道'
+                      '${preview.providerKeyCount > 0 ? '（含 ${preview.providerKeyCount} 个密钥）' : ''}',
+                ),
               if (preview.totalImageCount > 0)
                 _buildInfoRow(context, '图片数', '${preview.totalImageCount}'),
               if (preview.totalAudioCount > 0)
@@ -280,6 +287,20 @@ class _ImportPreviewPageState extends ConsumerState<ImportPreviewPage> {
             LucideIcons.settings,
             selectedScopes.contains(SyncScope.characterSettings),
           ),
+        if (availableScopes.contains(SyncScope.providersConfig))
+          _buildScopeItem(
+            context,
+            SyncScope.providersConfig,
+            LucideIcons.server,
+            selectedScopes.contains(SyncScope.providersConfig),
+          ),
+        if (availableScopes.contains(SyncScope.providersKeys))
+          _buildScopeItem(
+            context,
+            SyncScope.providersKeys,
+            LucideIcons.keyRound,
+            selectedScopes.contains(SyncScope.providersKeys),
+          ),
       ],
     );
   }
@@ -297,13 +318,30 @@ class _ImportPreviewPageState extends ConsumerState<ImportPreviewPage> {
       trailing: MoeCheckbox(
         value: isSelected,
         onChanged: (value) {
-          ref.read(importScopesProvider.notifier).toggle(scope);
+          _toggleScope(scope);
         },
       ),
-      onTap: () {
-        ref.read(importScopesProvider.notifier).toggle(scope);
-      },
+      onTap: () => _toggleScope(scope),
     );
+  }
+
+  /// 密钥依赖渠道：只选密钥会得到一份无处落地的导入，因此成对联动。
+  void _toggleScope(String scope) {
+    final notifier = ref.read(importScopesProvider.notifier);
+    notifier.toggle(scope);
+    final scopes = ref.read(importScopesProvider);
+    if (scope == SyncScope.providersConfig &&
+        !scopes.contains(SyncScope.providersConfig)) {
+      if (scopes.contains(SyncScope.providersKeys) &&
+          widget.preview.includedScopes.contains(SyncScope.providersKeys)) {
+        notifier.toggle(SyncScope.providersKeys);
+      }
+    } else if (scope == SyncScope.providersKeys &&
+        scopes.contains(SyncScope.providersKeys) &&
+        !scopes.contains(SyncScope.providersConfig) &&
+        widget.preview.includedScopes.contains(SyncScope.providersConfig)) {
+      notifier.toggle(SyncScope.providersConfig);
+    }
   }
 
   Widget _buildSelectAllBar(BuildContext context, Set<String> selectedIds) {
@@ -433,9 +471,12 @@ class _ImportPreviewPageState extends ConsumerState<ImportPreviewPage> {
 
   Widget _buildImportButton(BuildContext context, Set<String> selectedIds) {
     final selectedScopes = ref.watch(importScopesProvider);
+    final providersOnly = selectedIds.isEmpty &&
+        selectedScopes.contains(SyncScope.providersConfig) &&
+        widget.preview.includedScopes.contains(SyncScope.providersConfig);
     final canImport =
         widget.preview.isCompatible &&
-        selectedIds.isNotEmpty &&
+        (selectedIds.isNotEmpty || providersOnly) &&
         selectedScopes.isNotEmpty &&
         selectedScopes.every(
           (scope) =>
@@ -448,7 +489,10 @@ class _ImportPreviewPageState extends ConsumerState<ImportPreviewPage> {
         padding: const EdgeInsets.all(16),
         child: MoePrimaryButton(
           onPressed: canImport ? _startImport : null,
-          label: '导入 ${selectedIds.length} 个角色',
+          label: providersOnly
+              ? '仅导入模型配置'
+              : '导入 ${selectedIds.length} 个角色'
+                  '${selectedScopes.contains(SyncScope.providersConfig) ? ' + 模型配置' : ''}',
         ),
       ),
     );
@@ -458,8 +502,12 @@ class _ImportPreviewPageState extends ConsumerState<ImportPreviewPage> {
     if (!mounted || _isImporting || !widget.preview.isCompatible) return;
     final selectedIds = ref.read(importSelectedConversationsProvider);
     final selectedScopes = ref.read(importScopesProvider);
+    final providersOnly = selectedIds.isEmpty &&
+        selectedScopes.contains(SyncScope.providersConfig) &&
+        widget.preview.includedScopes.contains(SyncScope.providersConfig);
 
-    if (selectedIds.isEmpty || selectedScopes.isEmpty ||
+    if ((selectedIds.isEmpty && !providersOnly) ||
+        selectedScopes.isEmpty ||
         !selectedScopes.every(
           (scope) =>
               supportedTransferScopes.contains(scope) &&
@@ -548,6 +596,8 @@ class _ImportPreviewPageState extends ConsumerState<ImportPreviewPage> {
         children: [
           Text('导入角色：${result.conversationIds.length}'),
           Text('导入消息：${result.messagesImported}'),
+          if (result.providerCount > 0)
+            Text('合并渠道：${result.providerCount} 个'),
           if (result.skipped > 0) Text('跳过重复：${result.skipped}'),
         ],
       ),

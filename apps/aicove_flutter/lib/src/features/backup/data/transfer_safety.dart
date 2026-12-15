@@ -11,7 +11,19 @@ const supportedTransferScopes = {
   SyncScope.characterCards,
   SyncScope.characterSettings,
   SyncScope.chatHistory,
+  SyncScope.providersConfig,
+  SyncScope.providersKeys,
 };
+
+/// 只选「模型密钥」而不选「模型配置」没有意义：没有渠道也就没有 Key 落点。
+/// 校验时会自动补上模型配置，而不是让用户面对一个空导入。
+Set<String> normalizeTransferScopes(Iterable<String> scopes) {
+  final result = scopes.toSet();
+  if (result.contains(SyncScope.providersKeys)) {
+    result.add(SyncScope.providersConfig);
+  }
+  return result;
+}
 
 void validateTransferScopes(Iterable<String> scopes) {
   if (scopes.isEmpty) throw const FormatException('请至少选择一项导入导出内容');

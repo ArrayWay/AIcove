@@ -97,6 +97,48 @@ class _ExportScopePageState extends ConsumerState<ExportScopePage> {
 
                   const SizedBox(height: 24),
 
+                  Text(
+                    '模型配置',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: MoeFontWeights.emphasis,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  MoeSettingsGroup(
+                    margin: EdgeInsets.zero,
+                    children: [
+                      _buildScopeItem(
+                        context,
+                        ref,
+                        scope: SyncScope.providersConfig,
+                        icon: LucideIcons.server,
+                        isSelected: options.scopes.contains(
+                          SyncScope.providersConfig,
+                        ),
+                      ),
+                      _buildScopeItem(
+                        context,
+                        ref,
+                        scope: SyncScope.providersKeys,
+                        icon: LucideIcons.keyRound,
+                        isSelected: options.scopes.contains(
+                          SyncScope.providersKeys,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (options.scopes.contains(SyncScope.providersKeys)) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      'API Key 会以明文写入备份文件，分享前请确认对方可信，并建议同时设置备份密码。',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 24),
+
                   // 媒体选项
                   Text(
                     '媒体文件',
@@ -176,7 +218,10 @@ class _ExportScopePageState extends ConsumerState<ExportScopePage> {
                           ),
                         );
                       },
-                label: '下一步：选择角色',
+                label: options.scopes.contains(SyncScope.providersConfig) ||
+                        options.scopes.contains(SyncScope.providersKeys)
+                    ? '下一步：选择角色（可跳过）'
+                    : '下一步：选择角色',
               ),
             ),
           ),
@@ -200,12 +245,28 @@ class _ExportScopePageState extends ConsumerState<ExportScopePage> {
       trailing: MoeCheckbox(
         value: isSelected,
         onChanged: (value) {
-          ref.read(exportOptionsProvider.notifier).toggleScope(scope);
+          _toggleScope(ref, scope);
         },
       ),
-      onTap: () {
-        ref.read(exportOptionsProvider.notifier).toggleScope(scope);
-      },
+      onTap: () => _toggleScope(ref, scope),
     );
+  }
+
+  /// 只勾「模型密钥」而不勾「模型配置」没有意义：没有渠道就没有 Key 落点。
+  /// 这里成对联动，避免生成一份只有密钥、无法恢复的备份。
+  void _toggleScope(WidgetRef ref, String scope) {
+    final notifier = ref.read(exportOptionsProvider.notifier);
+    notifier.toggleScope(scope);
+    final scopes = ref.read(exportOptionsProvider).scopes;
+    if (scope == SyncScope.providersConfig &&
+        !scopes.contains(SyncScope.providersConfig)) {
+      if (scopes.contains(SyncScope.providersKeys)) {
+        notifier.toggleScope(SyncScope.providersKeys);
+      }
+    } else if (scope == SyncScope.providersKeys &&
+        scopes.contains(SyncScope.providersKeys) &&
+        !scopes.contains(SyncScope.providersConfig)) {
+      notifier.toggleScope(SyncScope.providersConfig);
+    }
   }
 }

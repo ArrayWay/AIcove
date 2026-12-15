@@ -5,6 +5,7 @@ import 'package:archive/archive.dart';
 import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 
+import 'provider_transfer.dart';
 import 'transfer_safety.dart';
 import '../../../core/database/converters/database_converters.dart';
 import '../../context/domain/context_summary.dart';
@@ -51,6 +52,9 @@ class ConversationImporter {
 
       final manifestJson = jsonDecode(await manifestFile.readAsString());
       final manifest = ExportManifest.fromJson(manifestJson);
+      final providerSummary = ProviderTransferSummary.fromData(
+        await _readProviderData(importDir, manifest),
+      );
 
       // (注释已丢失)
       final isCompatible = manifest.formatVersion >= 1 &&
@@ -138,6 +142,8 @@ class ConversationImporter {
         includedScopes: manifest.includedScopes,
         isCompatible: isCompatible,
         incompatibleReason: incompatibleReason,
+        providerCount: providerSummary.providerCount,
+        providerKeyCount: providerSummary.keyCount,
       );
     } finally {
       // 清理临时目录
@@ -158,7 +164,11 @@ class ConversationImporter {
     selectedConversationIds = List.unmodifiable(selectedConversationIds);
     conflictResolutions = Map.unmodifiable(conflictResolutions);
     validateTransferScopes(selectedScopes);
-    if (selectedConversationIds.isEmpty ||
+    final normalizedSelection = normalizeTransferScopes(selectedScopes);
+    final wantsProviders =
+        normalizedSelection.contains(SyncScope.providersConfig);
+    // 只恢复模型配置时不需要角色；选角色仍然要求有效且不重复。
+    if ((!wantsProviders && selectedConversationIds.isEmpty) ||
         selectedConversationIds.toSet().length !=
             selectedConversationIds.length) {
       throw ImportException('请选择有效且不重复的角色');
@@ -195,10 +205,19 @@ class ConversationImporter {
         throw ImportException('文件版本过新，请更新 App');
       }
 
-      final scopes =
-          selectedScopes.toSet().intersection(manifest.includedScopes.toSet());
+      final scopes = selectedScopes.toSet()
+        ..retainAll(manifest.includedScopes.toSet())
+        ..addAll(normalizedSelection.where(
+            (s) => manifest.includedScopes.contains(s)));
       validateTransferScopes(scopes);
       final includeHistory = scopes.contains(SyncScope.chatHistory);
+      final includeProviders = scopes.contains(SyncScope.providersConfig);
+      final includeProviderKeys = scopes.contains(SyncScope.providersKeys);
+      final providerData =
+          includeProviders ? await _readProviderData(importDir, manifest) : null;
+      if (includeProviders && providerData == null) {
+        throw ImportException('备份声明包含模型配置，但包内缺少 providers.json');
+      }
 
       final convList =
           await _readRecords(importDir, 'conversations.json', 'conversations');
@@ -563,7 +582,24 @@ class ConversationImporter {
       });
       committed = result.conflicts.isEmpty;
       if (committed) {
+        // 模型配置落在 SharedPreferences，数据库事务回滚管不到它。
+        // 必须在事务成功提交之后再写，否则数据库回滚而配置已改 = 半提交。
+        var providerCount = 0;
+        if (includeProviders && providerData != null) {
+          providerCount = await applyProviderTransferData(
+            providerData,
+            includeKeys: includeProviderKeys,
+          );
+        }
         report(const ImportProgress(ImportPhase.done, 1.0, message: '导入完成'));
+        return ImportResult(
+          conversationIds: result.conversationIds,
+          messagesImported: result.messagesImported,
+          filesImported: result.filesImported,
+          skipped: result.skipped,
+          conflicts: const [],
+          providerCount: providerCount,
+        );
       }
       return result;
     } finally {
@@ -665,6 +701,38 @@ class ConversationImporter {
       }
     }
     return conv;
+  }
+
+  /// 读取包内的模型配置。
+  ///
+  /// 只有 manifest 声明了模型配置时才会找这个文件：旧包没有它，不能当作损坏。
+  /// 声明了却拿不到内容就是坏包，必须拒绝，否则用户会以为配置已恢复。
+  Future<Map<String, dynamic>?> _readProviderData(
+    Directory importDir,
+    ExportManifest manifest,
+  ) async {
+    if (!manifest.includedScopes.contains(SyncScope.providersConfig)) {
+      return null;
+    }
+    final file = File(p.join(importDir.path, kProvidersArchiveFileName));
+    if (!await file.exists()) return null;
+    dynamic decoded;
+    try {
+      decoded = jsonDecode(await file.readAsString());
+    } on FormatException {
+      throw ImportException('备份中的模型配置格式损坏');
+    }
+    if (decoded is! Map<String, dynamic>) {
+      throw ImportException('备份中的模型配置结构无效');
+    }
+    final version = decoded['version'];
+    if (version is! int || version < 1 || version > kProvidersArchiveVersion) {
+      throw ImportException('备份中的模型配置版本不受支持');
+    }
+    if (decoded['providers'] is! List) {
+      throw ImportException('备份中的模型配置缺少渠道列表');
+    }
+    return decoded;
   }
 
   /// (注释已丢失)

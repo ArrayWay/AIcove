@@ -5,7 +5,11 @@
 const int kExportFormatVersion = 1;
 
 /// First-release coverage, shared by export and restore entry points.
-const transferCoverageNotice = '支持备份与恢复角色卡、聊天记录和基础设置。';
+const transferCoverageNotice =
+    '支持备份与恢复角色卡、聊天记录、基础设置和模型配置（渠道、模型列表、API Key）。';
+
+/// 只勾选模型配置、不选任何角色时的允许场景说明。
+const transferProvidersOnlyNotice = '未选择角色：本次只备份或恢复模型配置。';
 
 /// 导出文件扩展名（标准 ZIP，可选 AES-256 密码）
 const String kExportFileExtension = '.zip';
@@ -216,6 +220,12 @@ class ExportResult {
   /// 未能打包进备份的素材。为空表示全部素材完整导出。
   final List<ExportMissingItem> missingItems;
 
+  /// 备份中包含的模型渠道数量；0 表示未包含模型配置。
+  final int providerCount;
+
+  /// 备份中包含的模型密钥数量；0 表示未包含密钥或没有任何 Key。
+  final int providerKeyCount;
+
   const ExportResult({
     required this.filePath,
     required this.fileName,
@@ -224,9 +234,13 @@ class ExportResult {
     required this.fileCount,
     required this.sizeBytes,
     this.missingItems = const [],
+    this.providerCount = 0,
+    this.providerKeyCount = 0,
   });
 
   bool get hasMissingItems => missingItems.isNotEmpty;
+
+  bool get hasProviders => providerCount > 0;
 
   /// 按类别汇总，例如 `图片 ×2、语音 ×1`。
   String get missingSummary {
@@ -256,6 +270,12 @@ class ImportPreview {
   final bool isCompatible;
   final String? incompatibleReason;
 
+  /// 备份中包含的模型渠道数量；0 表示未包含模型配置。
+  final int providerCount;
+
+  /// 备份中包含的模型密钥数量。
+  final int providerKeyCount;
+
   const ImportPreview({
     required this.formatVersion,
     required this.appVersion,
@@ -265,7 +285,11 @@ class ImportPreview {
     required this.includedScopes,
     this.isCompatible = true,
     this.incompatibleReason,
+    this.providerCount = 0,
+    this.providerKeyCount = 0,
   });
+
+  bool get hasProviders => providerCount > 0;
 
   int get totalMessageCount =>
       conversations.fold(0, (sum, c) => sum + c.messageCount);
@@ -331,12 +355,16 @@ class ImportResult {
   final int skipped;
   final List<ImportConflict> conflicts;
 
+  /// 本次合并进来的模型渠道数量；0 表示未导入模型配置。
+  final int providerCount;
+
   const ImportResult({
     required this.conversationIds,
     required this.messagesImported,
     required this.filesImported,
     this.skipped = 0,
     this.conflicts = const [],
+    this.providerCount = 0,
   });
 }
 
@@ -386,6 +414,9 @@ class ExportManifest {
   final int? totalSizeBytes;
   final String? checksum;
 
+  /// 模型渠道数量；0 表示未包含模型配置。
+  final int providerCount;
+
   const ExportManifest({
     required this.formatVersion,
     required this.appVersion,
@@ -398,6 +429,7 @@ class ExportManifest {
     required this.fileCount,
     this.totalSizeBytes,
     this.checksum,
+    this.providerCount = 0,
   });
 
   Map<String, dynamic> toJson() => {
@@ -412,6 +444,7 @@ class ExportManifest {
         'file_count': fileCount,
         'total_size_bytes': totalSizeBytes,
         'checksum': checksum,
+        'provider_count': providerCount,
       };
 
   factory ExportManifest.fromJson(Map<String, dynamic> json) {
@@ -429,6 +462,7 @@ class ExportManifest {
       fileCount: json['file_count'] as int? ?? 0,
       totalSizeBytes: json['total_size_bytes'] as int?,
       checksum: json['checksum'] as String?,
+      providerCount: json['provider_count'] as int? ?? 0,
     );
   }
 }

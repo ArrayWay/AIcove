@@ -252,12 +252,21 @@ class _ExportCharacterPageState extends ConsumerState<ExportCharacterPage> {
   }
 
   Widget _buildExportButton(BuildContext context, Set<String> selectedIds) {
+    final options = ref.watch(exportOptionsProvider);
+    // 勾了模型配置就可以不选角色：这类备份只带走渠道与密钥。
+    final providersOnly = selectedIds.isEmpty &&
+        options.scopes.contains(SyncScope.providersConfig);
+    final canExport = selectedIds.isNotEmpty || providersOnly;
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: MoePrimaryButton(
-          onPressed: selectedIds.isEmpty ? null : _startExport,
-          label: '导出 ${selectedIds.length} 个角色',
+          onPressed: canExport ? _startExport : null,
+          label: providersOnly
+              ? '仅导出模型配置'
+              : '导出 ${selectedIds.length} 个角色'
+                  '${options.scopes.contains(SyncScope.providersConfig) ? ' + 模型配置' : ''}',
         ),
       ),
     );
@@ -266,19 +275,21 @@ class _ExportCharacterPageState extends ConsumerState<ExportCharacterPage> {
   Future<void> _startExport() async {
     if (!mounted || _isExporting) return;
     final selectedIds = ref.read(selectedConversationsProvider);
-    if (selectedIds.isEmpty) return;
+    final options = ref.read(exportOptionsProvider);
+    final providersOnly = selectedIds.isEmpty &&
+        (options.scopes.contains(SyncScope.providersConfig) ||
+            options.scopes.contains(SyncScope.providersKeys));
+    if (selectedIds.isEmpty && !providersOnly) return;
 
     setState(() => _isExporting = true);
 
     try {
       final exporter = ref.read(conversationExporterProvider);
-      final options = ref
-          .read(exportOptionsProvider)
-          .copyWith(password: widget.password);
+      final exportOptions = options.copyWith(password: widget.password);
 
       final result = await exporter.exportConversations(
         conversationIds: selectedIds.toList(),
-        options: options,
+        options: exportOptions,
         onProgress: (progress) {
           if (!mounted) return;
           ref.read(exportProgressProvider.notifier).state = progress;
@@ -328,8 +339,13 @@ Future<void> showExportSuccessDialog(
       children: [
         Text('文件：${result.fileName}'),
         const SizedBox(height: 4),
-        Text('角色数：${result.conversationCount}'),
-        Text('消息数：${result.messageCount}'),
+        if (result.conversationCount > 0 || !result.hasProviders)
+          Text('角色数：${result.conversationCount}'),
+        if (result.hasProviders)
+          Text('模型配置：${result.providerCount} 个渠道'
+              '${result.providerKeyCount > 0 ? '，含 ${result.providerKeyCount} 个 API Key' : ''}'),
+        if (result.conversationCount > 0)
+          Text('消息数：${result.messageCount}'),
         Text('文件大小：${_formatSize(result.sizeBytes)}'),
         Text(encrypted ? '已用密码加密' : '未加密'),
         if (result.hasMissingItems) ...[
