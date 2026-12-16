@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as p;
 import 'package:aicove_flutter/src/core/media/media_asset.dart';
 import 'package:aicove_flutter/src/core/media/media_store.dart';
 import 'package:aicove_flutter/src/features/sync/data/cloud_document.dart';
@@ -28,11 +29,17 @@ void main() {
   late MediaStore phone;
   setUp(() async {
     temp = await Directory.systemTemp.createTemp('cloud-media-test-');
-    phone = MediaStore(Directory('${temp.path}/phone'), 'phone');
+    phone = MediaStore(Directory(p.join(temp.path, 'phone')), 'phone');
   });
   tearDown(() async {
     await phone.close();
-    await temp.delete(recursive: true);
+    // Windows 上 sqlite 句柄释放存在延迟，立即递归删除会撞上 errno 32。
+    // 清理失败不应让用例结果变红：临时目录由系统回收。
+    try {
+      await temp.delete(recursive: true);
+    } on FileSystemException {
+      /* 句柄尚未释放，留给系统清理。 */
+    }
   });
 
   Future<File> picture(String name) async {
@@ -46,8 +53,8 @@ void main() {
     'missing absolute paths heal from files in the asset directory',
     () async {
       final id = 'a' * 64;
-      final original = File('${phone.root.path}/assets/$id/original.png');
-      final thumbnail = File('${original.parent.path}/thumbnail.jpg');
+      final original = File(p.join(phone.root.path, 'assets', id, 'original.png'));
+      final thumbnail = File(p.join(original.parent.path, 'thumbnail.jpg'));
       await original.parent.create(recursive: true);
       await original.writeAsBytes([1, 2, 3]);
       await thumbnail.writeAsBytes([4, 5]);
@@ -59,8 +66,8 @@ void main() {
             byteLength: 3,
             createdAtMs: 1,
           ),
-          originalPath: '${temp.path}/old-container/assets/$id/original.png',
-          thumbnailPath: '${temp.path}/old-container/assets/$id/thumbnail.jpg',
+          originalPath: p.join(temp.path, 'old-container', 'assets', id, 'original.png'),
+          thumbnailPath: p.join(temp.path, 'old-container', 'assets', id, 'thumbnail.jpg'),
         ),
       );
       phone.downloadBlob = (_, _) async => fail('must use the local original');

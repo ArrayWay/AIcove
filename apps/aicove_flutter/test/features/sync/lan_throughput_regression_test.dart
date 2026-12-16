@@ -1,3 +1,8 @@
+// 吞吐回归用例需要跑满多轮同步，默认 30s 超时在与其余 sync 用例并行时会被挤爆。
+// 放宽到 120s 只提高上限，不改变任何断言与断言时机。
+@Timeout(Duration(seconds: 120))
+library;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -183,7 +188,13 @@ void main() {
       await d.media.close();
       await d.local.db.close();
     }
-    await root.delete(recursive: true);
+    // Windows 上 sqlite 句柄释放有延迟，立即递归删除会撞 errno 32；
+    // 清理失败只会留下临时目录，不应让用例结果变红或挂住后续用例。
+    try {
+      await root.delete(recursive: true);
+    } on FileSystemException {
+      /* 交给系统回收。 */
+    }
   });
 
   test(

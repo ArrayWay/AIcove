@@ -9,6 +9,8 @@ import 'package:aicove_flutter/src/core/database/database.dart';
 import 'package:aicove_flutter/src/core/app_logger.dart';
 import 'package:aicove_flutter/src/core/media/media_store.dart';
 import 'package:aicove_flutter/src/core/sync/cloud_setting_policy.dart';
+import 'package:aicove_flutter/src/core/sync/cloud_tracking.dart'
+    show kCloudRowSchema;
 import 'package:aicove_flutter/src/features/sync/data/cloud_document.dart';
 import 'package:aicove_flutter/src/features/sync/data/cloud_local_store.dart';
 import 'package:aicove_flutter/src/features/sync/data/cloud_media_codec.dart';
@@ -948,7 +950,9 @@ void main() {
           vector: original.vector,
           payload: {
             ...original.payload,
-            if (blocked == 'future schema') 'client_schema': 23,
+            // 必须高于当前结构版本，硬编码会在 schema 升级后失效。
+            if (blocked == 'future schema')
+              'client_schema': kCloudRowSchema + 1,
             'row': {
               ...original.payload['row'] as Map,
               if (blocked == 'unknown column') 'future_column': null,
@@ -1073,7 +1077,9 @@ void main() {
           vector: {'future-peer': 1},
           payload: {
             ...original.payload,
-            if (unsupported == 'future schema') 'client_schema': 23,
+            // 必须高于当前结构版本，硬编码会在 schema 升级后失效。
+            if (unsupported == 'future schema')
+              'client_schema': kCloudRowSchema + 1,
             if (unsupported == 'unknown column')
               'row': {...original.payload['row'] as Map, 'future_column': null},
           },
@@ -1108,7 +1114,9 @@ void main() {
           vector: {'future-peer': 1},
           payload: {
             ...original.payload,
-            if (unsupported == 'future schema') 'client_schema': 23,
+            // 必须高于当前结构版本，硬编码会在 schema 升级后失效。
+            if (unsupported == 'future schema')
+              'client_schema': kCloudRowSchema + 1,
             if (unsupported == 'unknown column')
               'row': {...original.payload['row'] as Map, 'future_column': null},
           },

@@ -41,8 +41,11 @@ class CloudMediaCodec {
       ],
     );
     if (identical(normalized, source)) return payload;
-    row['raw_payload'] = jsonEncode(normalized);
-    return {...payload, 'row': row};
+    // row 来自 drift 的只读 data 视图，必须复制后才能覆写字段。
+    return {
+      ...payload,
+      'row': {...row, 'raw_payload': jsonEncode(normalized)},
+    };
   }
 
   static Map<String, dynamic>? _blockJson(String value) {

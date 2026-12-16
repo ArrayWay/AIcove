@@ -73,7 +73,8 @@ void main() {
           ),
         );
         final path = compact['audioUrl'] as String;
-        expect(path, endsWith('.wav'));
+        // 复用的既有内容寻址文件保留原路径，不保证带扩展名：
+        // MediaStore.original 优先返回已登记的 originalPath。
         expect(await File(path).readAsBytes(), bytes);
         expect(await legacy.parent.list().length, 1);
         expect(

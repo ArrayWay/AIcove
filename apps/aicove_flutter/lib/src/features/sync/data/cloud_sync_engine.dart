@@ -948,11 +948,15 @@ class CloudSyncEngine {
       for (final row in pending) {
         final bytes = row['bytes'] as int;
         if (batch.isNotEmpty && size + bytes > 8 * 1024 * 1024) break;
-        row['mutation_json'] = (await local.rows(
-          'SELECT mutation_json FROM cloud_outbox WHERE op_id=?',
-          [row['op_id']],
-        )).single['mutation_json'];
-        batch.add(row);
+        // drift 的 QueryRow.data 是只读视图，直接赋值会抛 UnsupportedError。
+        // 复制成可变 Map 再补上 mutation_json，保持 _sendOutbox 后续逻辑不变。
+        batch.add({
+          ...row,
+          'mutation_json': (await local.rows(
+            'SELECT mutation_json FROM cloud_outbox WHERE op_id=?',
+            [row['op_id']],
+          )).single['mutation_json'],
+        });
         size += bytes;
       }
       final mutations = [
