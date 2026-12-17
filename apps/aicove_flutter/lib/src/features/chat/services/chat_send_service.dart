@@ -463,6 +463,7 @@ class ChatSendService {
     required AssistantMessageBuildResult buildResult,
     TraceLogger? trace,
     bool updateShortWindow = true,
+    bool countAsUnread = false,
     FutureOr<bool> Function()? shouldCommit,
     List<Message>? projectedMessages,
     String? lastMessagePreview,
@@ -491,6 +492,7 @@ class ChatSendService {
           projectedMessages: effectiveProjectedMessages,
           lastMessagePreview: effectiveLastMessagePreview,
           updateShortWindow: updateShortWindow,
+          countAsUnread: countAsUnread,
           shouldCommit: shouldCommit,
         );
 

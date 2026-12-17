@@ -41,7 +41,8 @@ import '../../../../features/chat/conversation_timeline_providers.dart'
 import '../../../../features/chat/services/conversation_short_window_store.dart'
     show ConversationTimelineCache, conversationTimelineCacheProvider;
 import '../../../../features/chat/services/group_director.dart'
-    show groupDirectorProvider;
+    show GroupSettings, groupDirectorProvider;
+import '../../../../features/chat/services/single_chat_rhythm.dart';
 import '../../../../features/chat/domain/conversation.dart';
 import '../../../../features/chat/domain/message.dart';
 import '../../../../features/chat/domain/model_request_error_report.dart';
@@ -227,8 +228,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   bool _imagePrecachePending = false;
   bool _deferredEntryShellActive = false;
   String? _entrySideEffectsConversationId;
-  /// 本页启动了自主聊天循环的群 id（离开页面时停掉）。
+  /// 本页启动了自主聊天循环的群 id（离开页面时按后台许可决定是否停）。
   String? _autonomousGroupId;
+  /// 本页启动了「主动发起话题」循环的单聊 id。
+  String? _autonomousSingleChatId;
   String? _timelineDisplayCacheConversationId;
   List<Message> _timelineDisplayCacheMessages = const <Message>[];
   int? _activeFailoverPromptRequestId;
@@ -304,6 +307,32 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _scheduleUnreadClear(conversationId);
     _scheduleImagePrecache();
     _startGroupAutonomousLoop(conversationId);
+    _startSingleChatAutonomousLoop(conversationId);
+  }
+
+  /// 进入单聊时启动「主动发起话题」循环。
+  ///
+  /// 与群聊同理：没有这一步，角色只会在被提问时说话。
+  void _startSingleChatAutonomousLoop(String conversationId) {
+    final conv = ref.read(resolvedConversationByIdProvider(conversationId));
+    if (conv == null || conv.isGroup) return;
+    final settings = ref.read(appSettingsProvider).valueOrNull;
+    if (settings == null) return;
+    _autonomousSingleChatId = conversationId;
+    unawaited(
+      ref.read(singleChatRhythmProvider).onConversationOpened(
+            conversation: conv,
+            appSettings: settings,
+          ),
+    );
+  }
+
+  void _stopSingleChatAutonomousLoop() {
+    final convId = _autonomousSingleChatId;
+    if (convId == null) return;
+    _autonomousSingleChatId = null;
+    // 开了后台持续发言的会话不在这里停——交给节奏服务按许可判断。
+    ref.read(singleChatRhythmProvider).onConversationClosed(convId);
   }
 
   /// 进入群聊时启动自主聊天循环。
@@ -316,22 +345,38 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final settings = ref.read(appSettingsProvider).valueOrNull;
     if (settings == null) return;
     _autonomousGroupId = conversationId;
-    ref.read(groupDirectorProvider).startAutonomousLoop(
+    final executionOptions = ref
+        .read(chatActionsProvider)
+        .groupAutonomousExecutionOptions(
           groupConv: groupConv,
-          executionOptions: ref
-              .read(chatActionsProvider)
-              .autonomousGroupExecutionOptions(
-                groupConv: groupConv,
-                settings: settings,
-              ),
+          settings: settings,
         );
+    final director = ref.read(groupDirectorProvider);
+    // 群设置里勾了「后台持续发言」的群，进页面时同步登记一次许可，
+    // 否则页面销毁后循环还是会停。
+    final groupSettings = GroupSettings.fromJson(groupConv.groupSettingsJson);
+    if (groupSettings.backgroundChatEnabled) {
+      director.setBackgroundChat(
+        groupConv: groupConv,
+        executionOptions: executionOptions,
+        enabled: true,
+      );
+    }
+    // startAutonomousLoop 内部自行排期，无需等待第一轮跑完。
+    unawaited(
+      director.startAutonomousLoop(
+        groupConv: groupConv,
+        executionOptions: executionOptions,
+      ),
+    );
   }
 
   void _stopGroupAutonomousLoop() {
     final groupId = _autonomousGroupId;
     if (groupId == null) return;
     _autonomousGroupId = null;
-    ref.read(groupDirectorProvider).stopAutonomousLoop(groupId);
+    // 开了后台持续发言的群不在这里停——交给导演按许可判断。
+    ref.read(groupDirectorProvider).releaseGroupOnPageExit(groupId);
   }
 
   void _ensureImplicitConversationEntrySideEffects(String? conversationId) {
@@ -727,6 +772,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _imagePrecacheTimer?.cancel();
     _clearUnreadTimer?.cancel();
     _stopGroupAutonomousLoop();
+    _stopSingleChatAutonomousLoop();
     _lifecycle.dispose();
     _selection.removeListener(_selectionChanged);
     _selection.dispose();

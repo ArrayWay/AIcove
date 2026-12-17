@@ -114,11 +114,18 @@ class ConversationRepository {
 
   /// An assistant message arrived on its own (proactive delivery). Counted in
   /// SQL so a stale in-memory copy cannot lose a concurrent increment.
-  Future<void> incrementUnread(String id) => _db.customUpdate(
-        'UPDATE conversations SET unread_count = unread_count + 1 WHERE id = ?',
-        variables: [Variable.withString(id)],
-        updates: {_db.conversations},
-      );
+  ///
+  /// [delta] 必须按「本次真正新增的条数」传：群聊一轮自主发言可能一次落
+  /// 多条气泡，固定 +1 会让徽标永远停在 1，用户看到的就是「明明好几条
+  /// 未读却只显示 1」。
+  Future<void> incrementUnread(String id, {int delta = 1}) {
+    if (delta <= 0) return Future<void>.value();
+    return _db.customUpdate(
+      'UPDATE conversations SET unread_count = unread_count + ? WHERE id = ?',
+      variables: [Variable.withInt(delta), Variable.withString(id)],
+      updates: {_db.conversations},
+    );
+  }
 
   /// 清除未读计数
   Future<void> clearUnread(String id) async {

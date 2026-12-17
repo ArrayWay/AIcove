@@ -55,6 +55,9 @@ abstract interface class ChatHistoryPort {
     required String lastMessagePreview,
     bool updateShortWindow = true,
     bool updateSummary = true,
+    /// 这条回复是否算「用户没在看时自己冒出来的消息」。
+    /// 用户主动发起的对话回复不算未读；群聊自主发言、主动投递必须算。
+    bool countAsUnread = false,
     FutureOr<bool> Function()? shouldCommit,
   });
 

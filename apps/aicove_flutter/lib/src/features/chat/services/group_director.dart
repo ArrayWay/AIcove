@@ -19,7 +19,8 @@ import '../../context/providers/context_providers.dart'
 import '../../plugins/plugin_providers.dart' show ttsPluginConfigProvider;
 import '../../plugins/tts/voice_preset_application.dart'
     show voicePresetApplicationProvider;
-import '../../settings/app_settings.dart' show appSettingsProvider;
+import '../../settings/app_settings.dart'
+    show AppSettings, appSettingsProvider;
 import '../application/chat_send_use_case.dart';
 import '../application/chat_turn_command.dart';
 import '../chat_actions.dart' show chatActionsProvider;
@@ -37,6 +38,13 @@ import 'group_memory_prompt.dart';
 ///
 /// 一期只读 [maxRoundsPerTrigger] / [maxSpeakersPerRound] / [replyDelaySeconds]，
 /// 其余字段先行占位（二期实现模式 B 时再消费）。
+///
+/// **单聊角色也复用这份模型**：`Conversation.groupSettingsJson` 是通用字段，
+/// 单聊角色同样能存。三个节奏开关在单聊里的语义是：
+/// - [followUpRounds] → 「连续追问」：角色说完后自己再补一句，最多 N 层；
+/// - [autonomousEnabled] / [autonomousIntervalMinutes] → 「主动发起话题」；
+/// - [backgroundChatEnabled] → 「后台持续发言」。
+/// 键名保持一致，避免两套模型各自演化。
 class GroupSettings {
   final int maxRoundsPerTrigger;
   final int maxSpeakersPerRound;
@@ -59,6 +67,9 @@ class GroupSettings {
   ///
   /// 1 层 = 用户发一句、成员回一轮就结束（现在的行为，像私聊）；
   /// 2 层 = 成员回完后，相关的人再互相接一句（像群聊）。
+  ///
+  /// **单聊语义**：没有「其他成员」，这里表示「角色说完后自己再补一句」
+  /// 的连续追问层数。0 = 关闭，只回一轮。
   final int followUpRounds;
 
   /// 旁听模式：用户不参与群聊，只观察 AI 角色之间的互动。
@@ -66,19 +77,27 @@ class GroupSettings {
   /// false = 正常模式（用户消息正常触发群聊回复）。
   final bool spectatorMode;
 
+  /// 后台持续发言：离开群聊页面后是否仍让成员自主聊天。
+  ///
+  /// 默认关闭——自主轮次要真调模型，长期空转会一直烧 token；
+  /// 但「只在打开聊天页时才有人说话」又不像群聊，所以给它一个显式开关，
+  /// 由用户决定要不要让群在后台自己活着。
+  final bool backgroundChatEnabled;
+
   const GroupSettings({
     this.maxRoundsPerTrigger = 6,
     this.maxSpeakersPerRound = 3,
     this.replyDelaySeconds = const [1, 4],
     this.autonomousEnabled = true,
-    this.autonomousIntervalMinutes = const [1, 3],
+    this.autonomousIntervalMinutes = const [2, 8],
     this.autoMaxRounds = 10,
     this.dailyTokenBudget = 200000,
     this.useMemberPresets = false,
     this.writeToMemberMemory = true,
     this.spectatorMode = false,
-    this.followUpDelaySeconds = const [3, 10],
+    this.followUpDelaySeconds = const [4, 12],
     this.followUpRounds = 2,
+    this.backgroundChatEnabled = false,
   });
 
   factory GroupSettings.fromJson(String? json) {
@@ -94,10 +113,12 @@ class GroupSettings {
           _ => const [1, 4],
         },
         autonomousEnabled: map['autonomousEnabled'] as bool? ?? true,
-        autonomousIntervalMinutes: switch (map['autonomousIntervalMinutes']) {
-          final List l => l.map((e) => (e as num).toInt()).toList(),
-          _ => const [1, 3],
-        },
+        autonomousIntervalMinutes: _normalizeAutonomousInterval(
+          switch (map['autonomousIntervalMinutes']) {
+            final List l => l.map((e) => (e as num).toInt()).toList(),
+            _ => const [2, 8],
+          },
+        ),
         autoMaxRounds: (map['autoMaxRounds'] as num?)?.toInt() ?? 10,
         dailyTokenBudget: (map['dailyTokenBudget'] as num?)?.toInt() ?? 200000,
         useMemberPresets: map['useMemberPresets'] as bool? ?? false,
@@ -105,13 +126,32 @@ class GroupSettings {
         spectatorMode: map['spectatorMode'] as bool? ?? false,
         followUpDelaySeconds: switch (map['followUpDelaySeconds']) {
           final List l => l.map((e) => (e as num).toInt()).toList(),
-          _ => const [3, 10],
+          _ => const [4, 12],
         },
         followUpRounds: (map['followUpRounds'] as num?)?.toInt() ?? 2,
+        backgroundChatEnabled: map['backgroundChatEnabled'] as bool? ?? false,
       );
     } catch (_) {
       return const GroupSettings();
     }
+  }
+
+  /// 把早期版本写进库里的慢节奏区间换成当前的档位。
+  ///
+  /// 老版本建群时按「分钟」把 `[3, 8]`、`[30, 120]` 写进来，而调度器确实
+  /// 按分钟执行——于是群看起来「几乎不主动说话」。这里在解析阶段做一次性
+  /// 归并，让老群和新群跑同一个节奏，不用手动改每一个群。
+  ///
+  /// 空数组原样返回（显式清空是用户的选择，不能偷偷补默认值）。
+  static List<int> _normalizeAutonomousInterval(List<int> stored) {
+    if (stored.isEmpty) return const [];
+    if (stored.length < 2) return stored;
+    for (final entry in legacyAutonomousIntervalRemap.entries) {
+      if (entry.key.first == stored.first && entry.key.last == stored.last) {
+        return entry.value;
+      }
+    }
+    return stored;
   }
 
   /// 复制一份设置，只让 [rhythm] 里的节奏字段生效。
@@ -135,6 +175,7 @@ class GroupSettings {
             ? rhythm.followUpDelaySeconds
             : const [],
         followUpRounds: rhythm.followUpRounds,
+        backgroundChatEnabled: rhythm.backgroundChatEnabled,
       );
 
   /// 序列化为 groupSettingsJson；未写过的字段在下次 fromJson 时取默认值。
@@ -151,14 +192,29 @@ class GroupSettings {
         'spectatorMode': spectatorMode,
         'followUpDelaySeconds': followUpDelaySeconds,
         'followUpRounds': followUpRounds,
+        'backgroundChatEnabled': backgroundChatEnabled,
       };
 
-  /// 兼容旧群聊：早期创建的群把 `[3, 8]` 当成「分钟」写进库，
-  /// 在设置界面上它和一分钟级的 `[1, 3]` 表示的是同一档节奏。
+  /// 兼容旧群聊：早期创建的群把 `[3, 8]` 当成「分钟」写进库，在设置界面
+  /// 上它和现在的某一档表示的是同一档节奏。
+  ///
+  /// 这两个区间在 [prefix] 里只需要被识别出来，界面显示交给
+  /// [AutonomousInterval.match]，运行时归一化交给
+  /// [legacyAutonomousIntervalRemap]。
   static const legacyAutonomousIntervals = <List<int>>[
     [3, 8],
     [30, 120],
   ];
+
+  /// 旧区间 → 当前档位的运行时映射。
+  ///
+  /// 为什么必须映射：调度器直接读 `autonomousIntervalMinutes` 当分钟用，
+  /// 残留的 `[30, 120]` 就是「每 30~120 分钟才开口一次」，群里自然安静。
+  /// `[3, 8]` 是同一个问题的轻症版本。
+  static const legacyAutonomousIntervalRemap = <List<int>, List<int>>{
+    [3, 8]: [2, 8],
+    [30, 120]: [2, 8],
+  };
 
   /// 随机拟人延迟（replyDelaySeconds[0] ~ replyDelaySeconds[1] 秒）。
   Future<void> simulateHumanDelay(Random random) async {
@@ -177,31 +233,31 @@ class GroupSettings {
 /// 主动发起话题的间隔档位（分钟）。
 ///
 /// 群设置界面和建群默认值共用这一份，避免两处各写一个魔数区间。
+/// 「快速」档就是新群默认节奏：一个活着的群，十几分钟里总该有人开口。
 enum AutonomousInterval {
-  fast([1, 3]),
-  relaxed([5, 15]),
-  slow([15, 45]);
+  lively([2, 8]),
+  relaxed([8, 25]),
+  slow([20, 60]);
 
   const AutonomousInterval(this.minutes);
 
   /// 区间上下限（分钟）。
   final List<int> minutes;
 
-  /// 找出与已存配置对应的档位；早期建群写入的 `[3, 8]`、
-  /// `[30, 120]` 这类旧区间统一落到「最快」档。
+  /// 找出与已存配置对应的档位；早期建群写入的 `[3, 8]`、`[30, 120]`
+  /// 这类旧区间已经被 [GroupSettings._normalizeAutonomousInterval] 归并到
+  /// 当前档位，这里再退化一次兜底。
   static AutonomousInterval match(List<int> stored) {
-    if (stored.length > 1 &&
-        !GroupSettings.legacyAutonomousIntervals.any(
-          (legacy) => legacy.first == stored.first && legacy.last == stored.last,
-        )) {
+    if (stored.length > 1) {
+      final normalized = GroupSettings._normalizeAutonomousInterval(stored);
       for (final value in values) {
-        if (value.minutes.first == stored.first &&
-            value.minutes.last == stored.last) {
+        if (value.minutes.first == normalized.first &&
+            value.minutes.last == normalized.last) {
           return value;
         }
       }
     }
-    return fast;
+    return lively;
   }
 
   String get label => '${minutes.first}-${minutes.last} 分钟';
@@ -299,6 +355,58 @@ class GroupDirector {
   /// 每群的接话定时器：groupId → Timer。
   /// 一轮发言结束后的几秒内触发，让相关成员自然接话。
   final Map<String, Timer> _followUpTimers = {};
+
+  /// 后台仍要持续发言的群：groupId → 最近一次使用的执行选项。
+  ///
+  /// 只有用户在群设置里显式打开「后台持续发言」的群才会进这里。
+  /// 它让循环在离开聊天页后依然活着，不被页面 dispose 掐断。
+  final Map<String, ChatTurnExecutionOptions> _backgroundGroups = {};
+
+  /// 该群是否被允许在聊天页之外继续自主聊天。
+  bool isBackgroundChatEnabled(String groupId) =>
+      _backgroundGroups.containsKey(groupId);
+
+  /// 登记/撤销群的后台发言许可。
+  ///
+  /// 打开时如果循环没在跑，会按群设置重新启动一次；关闭时只是丢弃这份
+  /// 许可——真正的定时器仍归聊天页管，页面还在就照常跑。
+  void setBackgroundChat({
+    required Conversation groupConv,
+    required ChatTurnExecutionOptions executionOptions,
+    required bool enabled,
+  }) {
+    final groupId = groupConv.id;
+    if (!enabled) {
+      final removed = _backgroundGroups.remove(groupId) != null;
+      if (removed) {
+        AppLogger.info(_logTag, '关闭后台持续发言', metadata: {'groupId': groupId});
+      }
+      stopAutonomousLoop(groupId);
+      return;
+    }
+    _backgroundGroups[groupId] = executionOptions;
+    AppLogger.info(_logTag, '开启后台持续发言', metadata: {'groupId': groupId});
+    if (!_autonomousTimers.containsKey(groupId)) {
+      // 内部自管排期，这里不等第一轮跑完。
+      unawaited(
+        startAutonomousLoop(
+          groupConv: groupConv,
+          executionOptions: executionOptions,
+        ),
+      );
+    }
+  }
+
+  /// 聊天页离开时调用：有后台许可的群保留循环，其余停掉。
+  void releaseGroupOnPageExit(String groupId) {
+    if (isBackgroundChatEnabled(groupId)) {
+      AppLogger.info(_logTag, '聊天页已离开，但群仍保持后台发言',
+          metadata: {'groupId': groupId});
+      return;
+    }
+    stopAutonomousLoop(groupId);
+    _followUpTimers.remove(groupId)?.cancel();
+  }
 
   /// 模式 A：用户消息触发的群聊调度。
   ///
@@ -524,7 +632,9 @@ class GroupDirector {
   /// 3. 每轮上限 autoMaxRounds 个成员发言
   /// 4. 夜间免打扰时段内不触发，延后到 quiet hours 结束
   /// 5. 用户消息中断当前自主轮次（cancelGroup），但不停止循环
-  void startAutonomousLoop({
+  ///
+  /// 返回的 Future 只代表「首轮已执行完」，调用方无需等待即可返回。
+  Future<void> startAutonomousLoop({
     required Conversation groupConv,
     required ChatTurnExecutionOptions executionOptions,
   }) async {
@@ -577,6 +687,62 @@ class GroupDirector {
       timer.cancel();
     }
     _followUpTimers.clear();
+  }
+
+  /// 应用启动时恢复所有「该在后台持续发言」的群。
+  ///
+  /// 为什么必须有这个入口：自主循环原本只在 [ChatPage] 打开时由
+  /// `_startGroupAutonomousLoop` 拉起。用户重启应用后如果不主动点进群聊页，
+  /// 循环一次都不会启动——面板上「主动发起话题」「后台持续发言」全开，
+  /// 实际一条消息都不会产生，日志里连 `启动自主聊天循环` 都没有。
+  /// 只要群设置里 `backgroundChatEnabled` 为真，启动时就必须自己把循环接回来。
+  ///
+  /// 幂等：已在运行的群直接跳过，重复调用安全。
+  Future<void> restoreBackgroundAutonomousGroups() async {
+    final List<Conversation> conversations;
+    final AppSettings appSettings;
+    try {
+      conversations = await _ref.read(conversationsProvider.future);
+      appSettings = await _ref.read(appSettingsProvider.future);
+    } catch (error) {
+      AppLogger.warning(_logTag, '启动恢复自主聊天失败：读取会话列表出错',
+          metadata: {'error': error.toString()});
+      return;
+    }
+
+    var restored = 0;
+    for (final conv in conversations) {
+      if (!conv.isGroup) continue;
+      final settings = GroupSettings.fromJson(conv.groupSettingsJson);
+      if (!settings.autonomousEnabled || !settings.backgroundChatEnabled) {
+        continue;
+      }
+      if (_autonomousTimers.containsKey(conv.id)) continue;
+      final executionOptions = _ref
+          .read(chatActionsProvider)
+          .groupAutonomousExecutionOptions(
+            groupConv: conv,
+            settings: appSettings,
+          );
+      _backgroundGroups[conv.id] = executionOptions;
+      restored++;
+      AppLogger.info(_logTag, '启动恢复后台持续发言群', metadata: {
+        'groupId': conv.id,
+        'interval': '${settings.autonomousIntervalMinutes.isEmpty ? '?' : settings.autonomousIntervalMinutes.first}-'
+            '${settings.autonomousIntervalMinutes.isEmpty ? '?' : settings.autonomousIntervalMinutes.last}min',
+      });
+      // 内部自管排期，这里不等第一轮跑完。
+      unawaited(
+        startAutonomousLoop(
+          groupConv: conv,
+          executionOptions: executionOptions,
+        ),
+      );
+    }
+    AppLogger.info(_logTag, '启动恢复自主聊天完成', metadata: {
+      'groups': conversations.where((c) => c.isGroup).length,
+      'restored': restored,
+    });
   }
 
   /// 检查当前是否在群的自主聊天循环中。
@@ -677,6 +843,40 @@ class GroupDirector {
         }
       }
       if (candidates.length >= settings.autoMaxRounds) break;
+    }
+
+    // 保底发言：全员独立采样都没中时，按活动频率加权抽一位成员开口。
+    //
+    // 为什么需要：每个成员的 textRate 默认 0.5，3 人全员沉默的概率就有 12.5%，
+    // 10 轮里约 1 轮完全空转。对用户来说「明明开着自主聊天，却好几分钟没人说话」
+    // 就是节奏太慢的主要观感来源。与其空转一轮再等 2~8 分钟，不如让最活跃的
+    // 那批成员里随机挑一位说一句——真人群里也很少出现全员沉默。
+    if (candidates.isEmpty && members.isNotEmpty) {
+      final weighted = <GroupMember>[];
+      for (final member in members) {
+        final rates = await _resolveActivityRatesAsync(groupId, member);
+        // 用 textRate 当权重（至少 1 票，避免全 0 权重抽不出来）。
+        final weight = (rates.textRate * 10).round().clamp(1, 10);
+        weighted.addAll(List.filled(weight, member));
+      }
+      final fallback = weighted[_random.nextInt(weighted.length)];
+      candidates.add(GroupSpeechPlan(
+        member: fallback,
+        speakerContext: GroupSpeakerContext(
+          groupId: groupId,
+          speakerConversationId: fallback.characterId,
+          speakerDisplayName: displayNameMap[fallback.characterId] ??
+              fallback.groupNickname ??
+              fallback.characterId,
+        ),
+        reason: 'autonomous',
+        activityType: GroupActivityType.text,
+        explicitActivityType: true,
+      ));
+      AppLogger.info(_logTag, '本轮自主采样无人命中，启用保底发言', metadata: {
+        'groupId': groupId,
+        'speaker': candidates.first.speakerContext.speakerDisplayName,
+      });
     }
 
     if (candidates.isEmpty) {
@@ -905,32 +1105,52 @@ class GroupDirector {
   /// 清理成员的旧群聊记忆，只保留最近 [_memberGroupMemoryKeep] 条。
   ///
   /// 独立 try-catch：清理失败不影响记忆写入（下次写入会再试）。
+  ///
+  /// 注意：紧跟在 [ConversationRepository.saveContextSummary] 的裸写之后开事务，
+  /// drift 远程 isolate 偶尔会抛 `DriftRemoteException`（背靠背写读竞争）。
+  /// 这里做一次短暂退避重试，把这类瞬时竞争吃掉，避免日志里反复刷
+  /// 「清理群聊记忆失败」。
   Future<void> _trimMemberGroupMemories(String characterId) async {
-    try {
-      final store = asGroupMemoryStore(
-        _ref.read(contextSummaryStoreProvider),
-      );
-      if (store == null) return;
-      final removed = await store.trimGroupMemories(
-        characterId,
-        keep: _memberGroupMemoryKeep,
-      );
-      if (removed > 0) {
-        AppLogger.info(_logTag, '清理超额群聊记忆', metadata: {
-          'memberId': characterId,
-          'removed': removed,
-          'kept': _memberGroupMemoryKeep,
-        });
+    const maxAttempts = 3;
+    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        final store = asGroupMemoryStore(
+          _ref.read(contextSummaryStoreProvider),
+        );
+        if (store == null) return;
+        final removed = await store.trimGroupMemories(
+          characterId,
+          keep: _memberGroupMemoryKeep,
+        );
+        if (removed > 0) {
+          AppLogger.info(_logTag, '清理超额群聊记忆', metadata: {
+            'memberId': characterId,
+            'removed': removed,
+            'kept': _memberGroupMemoryKeep,
+          });
+        }
+        return;
+      } catch (error) {
+        // 跨 isolate 的 DB 异常（drift 的 DriftRemoteException）属于瞬时竞争，
+        // 无法通过导入稳定引用（不同 drift 版本导出位置不同），按类型名判断。
+        final isTransient =
+            error.runtimeType.toString() == 'DriftRemoteException';
+        if (isTransient && attempt < maxAttempts) {
+          // 瞬时竞争：退避后重试，不写日志。
+          await Future<void>.delayed(Duration(milliseconds: 120 * attempt));
+          continue;
+        }
+        AppLogger.warning(
+          _logTag,
+          '清理群聊记忆失败，下次写入时重试',
+          metadata: {
+            'memberId': characterId,
+            'errorType': error.runtimeType.toString(),
+            'attempt': attempt,
+          },
+        );
+        return;
       }
-    } catch (error) {
-      AppLogger.warning(
-        _logTag,
-        '清理群聊记忆失败，下次写入时重试',
-        metadata: {
-          'memberId': characterId,
-          'errorType': error.runtimeType.toString(),
-        },
-      );
     }
   }
 
@@ -1013,10 +1233,25 @@ class GroupDirector {
             speaker: plan.speakerContext,
           );
 
-          await _sendUseCase.executeTurn(
+          final turnResult = await _sendUseCase.executeTurn(
             command: command,
             options: executionOptions,
           );
+          // executeTurn 在「本次代次已失效」时会 **返回 null 而不抛异常**。
+          // 早期这里只看有没有异常，于是「API 调完了、消息没落库」被记成
+          // 一次成功的 completed——日志上是 completed:6，聊天界面一条都没有。
+          // 只有真的拿到结果才算这一条说完了。
+          if (turnResult == null) {
+            AppLogger.warning(_logTag, '成员发言未交付（代次失效），跳过',
+                metadata: {
+                  'groupId': groupId,
+                  'speaker': plan.speakerContext.speakerDisplayName,
+                  'reason': plan.reason,
+                });
+            skipped.add(plan);
+            round++;
+            continue;
+          }
           completed.add(plan);
           round++;
 
@@ -1128,11 +1363,13 @@ class GroupDirector {
           member,
           displayNameMap: displayNameMap,
         );
-        // 接话的门槛比「主动插话」低：话题还热，愿意接的人就该接上。
-        final p = relevance >= _kHighRelevance
-            ? 1.0
-            : member.talkativeness * relevance * 2;
-        if (relevance >= _kBaselineRelevance * 2 || _random.nextDouble() < p) {
+        // 接话统一走 [interjectionProbability]：它已经把 talkativeness 映射成
+        // 25%~75% 的保底意愿，并按相关度向必答插值。
+        // 早期这里另算了一套 `talkativeness * relevance * 2`，在基线相关度 0.2、
+        // 默认 talkativeness 0.5 时只有 20% 概率接话——刚有人说完话，一屋子人
+        // 80% 概率集体沉默，群聊节奏就断在这里。
+        final p = interjectionProbability(relevance, member.talkativeness);
+        if (_random.nextDouble() < p) {
           candidates.add(member);
         }
       }

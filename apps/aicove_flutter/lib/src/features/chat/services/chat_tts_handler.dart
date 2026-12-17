@@ -350,6 +350,7 @@ class ChatTtsHandler {
     required bool ttsEnabled,
     bool explicitTts = false,
     bool appendAfterStreamText = false,
+    bool countAsUnread = false,
     List<String>? streamTextMessageIds,
     List<Message>? streamPendingTtsMessages,
     bool streamTtsResolutionManaged = false,
@@ -370,6 +371,7 @@ class ChatTtsHandler {
           ttsEnabled: ttsEnabled,
           explicitTts: explicitTts,
           appendAfterStreamText: appendAfterStreamText,
+          countAsUnread: countAsUnread,
           streamTextMessageIds: streamTextMessageIds,
           streamPendingTtsMessages: streamPendingTtsMessages,
           streamTtsResolutionManaged: streamTtsResolutionManaged,
@@ -439,6 +441,7 @@ class ChatTtsHandler {
         shouldCommit: supplementGuard,
         sourceMessageId: sourceMessageId,
         senderId: senderId,
+        countAsUnread: countAsUnread,
         voiceRequest: ttsOwner,
         trace: trace,
       );
@@ -454,6 +457,7 @@ class ChatTtsHandler {
             userMsgId: userMsgId,
             buildResult: buildResult,
             trace: trace,
+            countAsUnread: countAsUnread,
             shouldCommit: shouldCommit,
           );
       return;
@@ -469,6 +473,7 @@ class ChatTtsHandler {
             projectedMessages: const <Message>[],
             lastMessagePreview: buildResult.lastMessageText,
             updateShortWindow: false,
+            countAsUnread: countAsUnread,
             shouldCommit: shouldCommit,
           );
     }
@@ -482,6 +487,7 @@ class ChatTtsHandler {
       canGenerateTts: canGenerateTts,
       sourceMessageId: sourceMessageId,
       senderId: senderId,
+      countAsUnread: countAsUnread,
       voiceRequest: ttsOwner,
       shouldCommit: supplementGuard,
       trace: trace,
@@ -510,6 +516,7 @@ class ChatTtsHandler {
     required bool streamTtsResolutionManaged,
     required String? sourceMessageId,
     String? senderId,
+    bool countAsUnread = false,
     /// 本轮语音的归属角色；群聊成员的分段语音要按成员自己的音色合成。
     VoiceRequest? voiceRequest,
     TraceLogger? trace,
@@ -1008,6 +1015,7 @@ class ChatTtsHandler {
     required bool canGenerateTts,
     required String? sourceMessageId,
     String? senderId,
+    bool countAsUnread = false,
     /// 语音归属：群聊成员发言时是成员自己的 VoiceRequest（发声角色 = 成员），
     /// 合成时按它取音色，而不是拿群会话去解析。
     VoiceRequest? voiceRequest,
@@ -1056,6 +1064,7 @@ class ChatTtsHandler {
               lastMessageText: fallbackMsg.displayText,
             ),
             trace: trace,
+            countAsUnread: countAsUnread,
             shouldCommit: shouldCommit,
           );
       return;
@@ -1145,6 +1154,7 @@ class ChatTtsHandler {
             convId: convId,
             message: textMsg,
             lastMessagePreview: isLast ? textMsg.displayText : null,
+            countAsUnread: countAsUnread,
           );
           lastTextAnchorMessageId = textMsg.id;
           AppLogger.info(
@@ -1165,6 +1175,7 @@ class ChatTtsHandler {
             convId: convId,
             message: stickerMsg,
             lastMessagePreview: isLast ? stickerMsg.displayText : null,
+            countAsUnread: countAsUnread,
           );
           AppLogger.info(
             'ChatTtsHandler',
@@ -1184,6 +1195,7 @@ class ChatTtsHandler {
             convId: convId,
             message: pendingMessage,
             lastMessagePreview: isLast ? pendingMessage.displayText : null,
+            countAsUnread: countAsUnread,
           );
           pendingTtsMessages.add(pendingMessage);
           AppLogger.info(
@@ -1212,6 +1224,7 @@ class ChatTtsHandler {
             shouldCommit: shouldCommit,
             convId: convId,
             message: pending,
+            countAsUnread: countAsUnread,
           );
           deferredImageJobs.add(
             DeferredImageJob(
@@ -1262,6 +1275,7 @@ class ChatTtsHandler {
     required String convId,
     required Message message,
     String? lastMessagePreview,
+    bool countAsUnread = false,
     FutureOr<bool> Function()? shouldCommit,
   }) async {
     await _ref
@@ -1271,6 +1285,7 @@ class ChatTtsHandler {
           conversationId: convId,
           message: message,
           lastMessagePreview: lastMessagePreview,
+          countAsUnread: countAsUnread,
         );
   }
 }

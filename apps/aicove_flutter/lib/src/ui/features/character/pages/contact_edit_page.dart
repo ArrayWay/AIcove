@@ -41,6 +41,7 @@ import '../widgets/role_prompt_section.dart';
 import 'role_extra_prompt_page.dart';
 import '../widgets/character_plugins_section.dart';
 import '../widgets/character_text_editor_sheet.dart';
+import '../widgets/single_chat_rhythm_section.dart';
 import '../widgets/tavern_greeting_picker_sheet.dart';
 import '../../../../features/plugins/mcp/mcp_connector.dart';
 import '../../../../features/plugins/packages/aicove_package.dart';
@@ -463,6 +464,28 @@ class _ContactEditPageState extends ConsumerState<ContactEditPage>
                 const SizedBox(height: 8),
                 Center(child: _buildGreetingPickerButton()),
               ],
+            ],
+
+            if (widget.editMode == EditMode.editConversation) ...[
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4, bottom: 8),
+                      child: Text(
+                        '聊天节奏',
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                    ),
+                    SingleChatRhythmSection(
+                      conversation: widget.conversation,
+                    ),
+                  ],
+                ),
+              ),
             ],
 
             if (widget.editMode == EditMode.editConversation) ...[

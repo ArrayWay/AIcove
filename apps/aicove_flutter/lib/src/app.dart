@@ -47,6 +47,8 @@ import 'ui/features/voice_call/widgets/incoming_call_host.dart';
 import 'ui/features/voice_call/window/voice_call_window_launcher.dart';
 import 'features/auto_reply/data/background_message_reprocessor.dart';
 import 'features/chat/providers2.dart';
+import 'features/chat/services/group_director.dart';
+import 'features/chat/services/single_chat_rhythm.dart';
 import 'features/chat/services/tts_fallback_notification.dart';
 import 'features/settings/app_settings.dart';
 import 'ui/theme/accent_color_provider.dart';
@@ -103,11 +105,46 @@ class _MyAppState extends ConsumerState<MyApp> with WidgetsBindingObserver {
       }
       _requestRecentConversationsWarmup();
       unawaited(_syncAndroidKeepAliveGuard());
+      // 群聊「后台持续发言」的群，重启后必须自己把自主循环接回来。
+      // 没有这一步，用户不点进群聊页就永远不会有人主动说话——面板全开也白搭。
+      unawaited(_restoreGroupAutonomousLoops());
+      // 单聊角色同理：开了「后台持续发言」的角色也要在启动时接回来。
+      unawaited(_restoreSingleChatAutonomousLoops());
       // 预热供应商 SVG 图标
       preheatProviderSvgIcons();
       // 清理过期日志（7天前的）
       _cleanExpiredLogs();
     });
+  }
+
+  /// 恢复所有开启了「后台持续发言」的群的自主聊天循环。
+  ///
+  /// 失败只记日志，不阻断启动；下次启动会再试。
+  Future<void> _restoreGroupAutonomousLoops() async {
+    try {
+      await ref.read(groupDirectorProvider).restoreBackgroundAutonomousGroups();
+    } catch (error) {
+      AppLogger.warning(
+        'GroupDirector',
+        '启动恢复群自主聊天循环失败',
+        metadata: {'error': error.toString()},
+      );
+    }
+  }
+
+  /// 恢复所有开启了「后台持续发言」的单聊角色的主动话题循环。
+  Future<void> _restoreSingleChatAutonomousLoops() async {
+    try {
+      await ref
+          .read(singleChatRhythmProvider)
+          .restoreBackgroundAutonomousConversations();
+    } catch (error) {
+      AppLogger.warning(
+        'SingleChatRhythm',
+        '启动恢复单聊主动话题失败',
+        metadata: {'error': error.toString()},
+      );
+    }
   }
 
   /// 旧记忆数据先备份再退役（ADR0038）；失败只记日志，下次启动重试。

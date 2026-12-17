@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/avatar_helper.dart';
+import '../../../../features/chat/chat_actions.dart' show chatActionsProvider;
 import '../../../../features/chat/domain/conversation.dart';
 import '../../../../features/chat/domain/group_activity.dart';
 import '../../../../features/chat/conversation_providers.dart';
@@ -14,6 +15,7 @@ import '../../../../features/chat/presentation/services/group_creation_service.d
 import '../../../../features/chat/presentation/widgets/composer_model_picker_sheet.dart';
 import '../../../../features/chat/services/group_director.dart';
 import '../../../../features/settings/app_settings.dart';
+import '../../../shared/widgets/sheets/rhythm_editors.dart';
 
 /// 群成员管理对话框：查看/添加/移除/编辑成员。
 class GroupMemberManagementDialog extends ConsumerStatefulWidget {
@@ -296,7 +298,7 @@ class _GroupMemberManagementDialogState
                         autonomousIntervalMinutes:
                             settings.autonomousIntervalMinutes,
                         followUpDelaySeconds: settings.followUpDelaySeconds,
-                        followUpRounds: v ? _kFollowUpRoundOptions.last : 0,
+                        followUpRounds: v ? 3 : 0,
                       ),
                     ),
           ),
@@ -335,35 +337,95 @@ class _GroupMemberManagementDialogState
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
+        const Divider(height: 24),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          value: settings.backgroundChatEnabled,
+          onChanged: _savingSettings
+              ? null
+              : (v) => _setBackgroundChat(groupConv, settings, v),
+          title: const Text('后台持续发言'),
+          subtitle: Text(
+            settings.backgroundChatEnabled
+                ? '离开聊天页后成员仍会自己聊天，会持续消耗 token'
+                : '关闭时只在打开这个群聊时才会主动发言',
+          ),
+        ),
       ],
     );
   }
 
-  /// 选择接话间隔与层数；取消返回 null。
+  /// 打开/关闭后台持续发言，并把许可同步给群导演。
+  Future<void> _setBackgroundChat(
+    Conversation groupConv,
+    GroupSettings settings,
+    bool enabled,
+  ) async {
+    if (_savingSettings) return;
+    final base = GroupSettings.fromJson(groupConv.groupSettingsJson);
+    final merged = base.copyWithRhythm(
+      GroupSettings(
+        autonomousEnabled: settings.autonomousEnabled,
+        autonomousIntervalMinutes: settings.autonomousIntervalMinutes,
+        followUpDelaySeconds: settings.followUpDelaySeconds,
+        followUpRounds: settings.followUpRounds,
+        backgroundChatEnabled: enabled,
+      ),
+    );
+    setState(() => _savingSettings = true);
+    try {
+      final next = groupConv.copyWith(
+        groupSettingsJson: jsonEncode(merged.toJson()),
+        updatedAt: DateTime.now(),
+      );
+      await ref
+          .read(conversationsProvider.notifier)
+          .updateOne(groupConv.id, (_) => next);
+      final appSettings = ref.read(appSettingsProvider).valueOrNull;
+      if (appSettings != null) {
+        ref.read(groupDirectorProvider).setBackgroundChat(
+              groupConv: next,
+              executionOptions: ref
+                  .read(chatActionsProvider)
+                  .groupAutonomousExecutionOptions(
+                    groupConv: next,
+                    settings: appSettings,
+                  ),
+              enabled: enabled,
+            );
+      }
+    } finally {
+      if (mounted) setState(() => _savingSettings = false);
+    }
+  }
+
+  /// 选择接话间隔与层数（合并弹窗，一屏同时设置）；取消返回 null。
   Future<void> _pickFollowUp(
     GroupSettings settings,
     Conversation groupConv,
   ) async {
-    final delay = await _pickOption<_FollowUpDelay>(
-      title: '接话间隔',
-      groupValue: _FollowUpDelay.match(settings.followUpDelaySeconds),
-      options: _FollowUpDelay.values,
+    final result = await RhythmFollowUpDialog.show(
+      context,
+      delayTitle: '接话间隔',
+      roundsTitle: '接话层数',
+      initialDelay: settings.followUpDelaySeconds,
+      initialRounds: settings.followUpRounds,
+      delayPresets: kFollowUpDelayPresets,
+      minAllowed: 1,
+      maxAllowed: 600,
+      suggestMin: 4,
+      suggestMax: 12,
+      unit: '秒',
     );
-    if (delay == null || !mounted) return;
-    final rounds = await _pickOption<int>(
-      title: '接话层数',
-      groupValue: settings.followUpRounds,
-      options: _kFollowUpRoundOptions,
-      label: (v) => '$v 层',
-    );
-    if (rounds == null || !mounted) return;
+    if (result == null || !mounted) return;
     await _saveSettings(
       groupConv,
       GroupSettings(
         autonomousEnabled: settings.autonomousEnabled,
         autonomousIntervalMinutes: settings.autonomousIntervalMinutes,
-        followUpDelaySeconds: delay.seconds,
-        followUpRounds: rounds,
+        followUpDelaySeconds: result.delaySeconds,
+        followUpRounds: result.rounds,
       ),
     );
   }
@@ -373,46 +435,25 @@ class _GroupMemberManagementDialogState
     GroupSettings settings,
     Conversation groupConv,
   ) async {
-    final interval = await _pickOption<AutonomousInterval>(
+    final interval = await RhythmRangeDialog.show(
+      context,
       title: '主动发起话题间隔',
-      groupValue:
-          AutonomousInterval.match(settings.autonomousIntervalMinutes),
-      options: AutonomousInterval.values,
+      unit: '分钟',
+      initial: settings.autonomousIntervalMinutes,
+      presets: kAutonomousIntervalPresets,
+      minAllowed: 1,
+      maxAllowed: 720,
+      suggestMin: 2,
+      suggestMax: 8,
     );
     if (interval == null || !mounted) return;
     await _saveSettings(
       groupConv,
       GroupSettings(
         autonomousEnabled: true,
-        autonomousIntervalMinutes: interval.minutes,
+        autonomousIntervalMinutes: interval,
         followUpDelaySeconds: settings.followUpDelaySeconds,
         followUpRounds: settings.followUpRounds,
-      ),
-    );
-  }
-
-  Future<T?> _pickOption<T>({
-    required String title,
-    required T? groupValue,
-    required List<T> options,
-    String Function(T)? label,
-  }) {
-    return showDialog<T>(
-      context: context,
-      builder: (dialogContext) => RadioGroup<T>(
-        groupValue: groupValue,
-        onChanged: (v) => Navigator.of(dialogContext).pop(v),
-        child: SimpleDialog(
-          title: Text(title),
-          children: [
-            for (final option in options)
-              RadioListTile<T>(
-                dense: true,
-                value: option,
-                title: Text(label?.call(option) ?? '$option'),
-              ),
-          ],
-        ),
       ),
     );
   }
@@ -517,36 +558,6 @@ class _GroupMemberManagementDialogState
     );
   }
 }
-
-/// 接话间隔档位（秒）。
-enum _FollowUpDelay {
-  instant([3, 8]),
-  quick([8, 25]),
-  leisurely([20, 60]);
-
-  const _FollowUpDelay(this.seconds);
-
-  /// 区间上下限（秒）。
-  final List<int> seconds;
-
-  /// 与已存配置对应的档位；认不出的区间落到默认档。
-  static _FollowUpDelay match(List<int> stored) {
-    for (final value in values) {
-      if (stored.length > 1 &&
-          value.seconds.first == stored.first &&
-          value.seconds.last == stored.last) {
-        return value;
-      }
-    }
-    return quick;
-  }
-
-  @override
-  String toString() => '${seconds.first}-${seconds.last} 秒';
-}
-
-/// 接话层数可选值；0 表示关闭接话。
-const List<int> _kFollowUpRoundOptions = [1, 2, 3];
 
 /// 多模态活动频率编辑对话框。
 ///

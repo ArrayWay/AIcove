@@ -230,6 +230,8 @@ extension ChatActionsStreamDelivery on ChatActions {
     required bool ttsEnabled,
     /// 群聊成员主动发声的回合：语音合成不看全局开关的降级。
     bool explicitTts = false,
+    /// 用户不在这个会话页时把新消息计入未读。
+    bool countAsUnread = false,
     TraceLogger? trace,
   }) async {
     if (!_isGenerationCurrent(convId, runId)) return;
@@ -315,6 +317,7 @@ extension ChatActionsStreamDelivery on ChatActions {
       lastMessagePreview: finalMessagePreview,
       updateShortWindow: false,
       shouldCommit: () => _isGenerationCurrent(convId, runId),
+      countAsUnread: countAsUnread,
     );
     if (!_isGenerationCurrent(convId, runId)) return;
     await streamDelivery.commitToMessages(finalMessages: finalTimelineMessages);
@@ -359,6 +362,7 @@ extension ChatActionsStreamDelivery on ChatActions {
       streamTextMessageIds: projectedTextMessageIds,
       streamPendingTtsMessages: pendingStreamTtsMessages,
       streamTtsResolutionManaged: streamDelivery.hasAudioPlaceholders,
+      countAsUnread: countAsUnread,
       trace: trace,
     );
   }
@@ -461,8 +465,17 @@ extension ChatActionsStreamDelivery on ChatActions {
     required _StreamPlaceholderDelivery? Function() streamDelivery,
     required void Function() onStreamCommitted,
     Future<void> Function()? beforeDelivery,
+    /// 用户不在这个会话页时仍把新消息计入未读。
+    ///
+    /// 普通回复默认不计未读（用户正看着），但「发出后立刻切走」这种情形
+    /// 回复是落库在后台的，界面得靠未读徽标告诉用户有新内容。
+    /// 传 null 表示按当前活跃会话自动判断。
+    bool? countAsUnread,
   }) {
     bool isCurrent() => _isGenerationCurrent(convId, runId);
+    // 用户此刻不在这个会话页 → 回复落库后要计未读，否则列表上看不到红点。
+    final shouldCountUnread =
+        countAsUnread ?? _ref.read(activeConversationIdProvider) != convId;
     return _executeTurnCommand(
       command: command,
       loadSettings: loadSettings,
@@ -495,6 +508,7 @@ extension ChatActionsStreamDelivery on ChatActions {
             pluginEvents: apiResult.pluginEvents,
             ttsEnabled: settings.ttsEnabled,
             trace: command.trace,
+            countAsUnread: shouldCountUnread,
           );
           onStreamCommitted();
           return;
@@ -510,6 +524,7 @@ extension ChatActionsStreamDelivery on ChatActions {
           ttsEnabled: settings.ttsEnabled,
           shouldCommit: isCurrent,
           trace: command.trace,
+          countAsUnread: shouldCountUnread,
         );
       },
       isCurrent: isCurrent,

@@ -71,15 +71,18 @@ void main() {
       }
     });
 
-    test('旧群写入的区间落到最快档', () {
+    test('旧群写入的区间落到 lively 档', () {
       for (final legacy in GroupSettings.legacyAutonomousIntervals) {
-        expect(AutonomousInterval.match(legacy), AutonomousInterval.fast);
+        expect(AutonomousInterval.match(legacy), AutonomousInterval.lively);
       }
     });
 
-    test('未知区间落到最快档', () {
-      expect(AutonomousInterval.match(const [99, 100]), AutonomousInterval.fast);
-      expect(AutonomousInterval.match(const []), AutonomousInterval.fast);
+    test('未知区间落到 lively 档', () {
+      expect(
+        AutonomousInterval.match(const [99, 100]),
+        AutonomousInterval.lively,
+      );
+      expect(AutonomousInterval.match(const []), AutonomousInterval.lively);
     });
   });
 
@@ -99,5 +102,6 @@ void main() {
     expect(restored.followUpDelaySeconds, [8, 25]);
     expect(restored.followUpRounds, 1);
     expect(restored.spectatorMode, isTrue);
+    expect(restored.backgroundChatEnabled, isFalse);
   });
 }

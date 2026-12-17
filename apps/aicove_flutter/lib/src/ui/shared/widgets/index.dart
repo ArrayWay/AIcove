@@ -41,6 +41,7 @@ export 'feedback/moe_empty_state.dart';
 // === 弹窗组件 ===
 export 'sheets/moe_action_sheet.dart';
 export 'sheets/moe_bottom_sheet.dart';
+export 'sheets/rhythm_editors.dart';
 
 // === 菜单组件 ===
 export 'menus/moe_popup_menu.dart';

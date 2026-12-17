@@ -212,13 +212,195 @@ extension ChatActionsTurnRunner on ChatActions {
         settings: settings,
       ),
       onToolExecuting: (toolName) {},
+      // 落库：自主轮次没有前台流式占位，也没有输入框里的用户消息，
+      // 但成员说的话必须真的写进群会话历史，否则用户看到的就是
+      // 「日志说这轮完成了 6 条，聊天界面一条都没有」。
+      //
+      // userMsgId 用本轮发言者自己的消息锚点（导演传进来的合成触发消息），
+      // 它只用于诊断归属与「发送成功」标记，不存在时退回空串。
       deliverResult: ({
         required settings,
         required apiResult,
         required buildResult,
-      }) async {},
+      }) async {
+        task?.toolProgress.formalRawId = buildResult.rawMessage?.id;
+        await _ttsHandler.deliverSegmentedMessages(
+          convId: convId,
+          userMsgId: buildResult.rawMessage?.sourceMessageId ??
+              buildResult.rawMessage?.id ??
+              '',
+          buildResult: buildResult,
+          replyText: apiResult.rawReplyText,
+          pluginEvents: apiResult.pluginEvents,
+          ttsEnabled: settings.ttsEnabled,
+          explicitTts: true,
+          // 自主发言是「用户没在看时自己冒出来的消息」，必须计未读，
+          // 否则群聊徽标永远停在 1。
+          countAsUnread: true,
+        );
+      },
       isCurrent: () => true,
     );
+  }
+
+  /// 单聊角色「自己开口」的执行选项。
+  ///
+  /// 与 [autonomousGroupExecutionOptions] 同构：没有前台用户消息、没有输入框，
+  /// 但模型调用、失败切换、结果落库都要照常走。区别只有两点：
+  /// 1. 发言者是单聊角色自己（不是群成员）；
+  /// 2. 落库时计未读——用户没在看时冒出来的消息才算未读。
+  ChatTurnExecutionOptions _singleChatSelfTalkOptions({
+    required Conversation conversation,
+    required AppSettings settings,
+  }) {
+    final convId = conversation.id;
+    final task = _activeGenerations[convId];
+    return ChatTurnExecutionOptions(
+      loadSettings: () async => settings,
+      onSpeakerResolved: (speaker) {
+        task?.toolProgress.senderId = speaker.speakerConversationId;
+      },
+      resolveSpeakerModelsToTry: (settings, speaker) {
+        final speakerConv = _ref.read(
+          resolvedConversationByIdProvider(speaker.speakerConversationId),
+        );
+        return _resolvePreferredChatModels(settings, speakerConv ?? conversation);
+      },
+      executeWithFailover: ({
+        required modelsToTry,
+        required buildConfig,
+        required execute,
+        required settings,
+      }) =>
+          _executeWithFailover(
+        convId: convId,
+        modelsToTry: modelsToTry,
+        buildConfig: buildConfig,
+        execute: execute,
+        settings: settings,
+      ),
+      onToolExecuting: (toolName) {},
+      deliverResult: ({
+        required settings,
+        required apiResult,
+        required buildResult,
+      }) async {
+        task?.toolProgress.formalRawId = buildResult.rawMessage?.id;
+        await _ttsHandler.deliverSegmentedMessages(
+          convId: convId,
+          userMsgId: buildResult.rawMessage?.sourceMessageId ??
+              buildResult.rawMessage?.id ??
+              '',
+          buildResult: buildResult,
+          replyText: apiResult.rawReplyText,
+          pluginEvents: apiResult.pluginEvents,
+          ttsEnabled: settings.ttsEnabled,
+          explicitTts: true,
+          countAsUnread: true,
+        );
+      },
+      isCurrent: () => true,
+    );
+  }
+
+  /// 单聊角色「连续追问」：说完一句后自己再补一句。
+  ///
+  /// 真人聊天经常是「一句 → 停一下 → 又想起什么再补一句」。这里不伪造用户
+  /// 消息，直接以角色身份再跑一轮，让上下文自然延续。
+  Future<void> sendFollowUpContinuation({
+    required Conversation conversation,
+    required int round,
+  }) async {
+    if (conversation.isGroup) return;
+    final settings = await _ref.read(appSettingsProvider.future);
+    final anchor = await _lastAssistantMessage(conversation.id);
+    final prompt = _followUpPrompt(round);
+    final command = ChatTurnCommand.streaming(
+      conversation: conversation,
+      userMessage: (anchor ??
+              _sendPort.createUserMessage(text: prompt, imagePath: null))
+          .copyWith(content: prompt),
+      sessionId: '${conversation.id}-followup-$round',
+      apiText: prompt,
+      traceContext: null,
+      speaker: GroupSpeakerContext(
+        groupId: conversation.id,
+        speakerConversationId: conversation.id,
+        speakerDisplayName: conversation.displayName,
+      ),
+    );
+    await _sendUseCase.executeTurn(
+      command: command,
+      options: _singleChatSelfTalkOptions(
+        conversation: conversation,
+        settings: settings,
+      ),
+    );
+  }
+
+  /// 单聊角色「主动发起话题」：用户很久没说话时自己找个话题开口。
+  Future<void> sendProactiveTopic({required Conversation conversation}) async {
+    if (conversation.isGroup) return;
+    final settings = await _ref.read(appSettingsProvider.future);
+    final anchor = await _lastAssistantMessage(conversation.id);
+    final prompt = _proactiveTopicPrompt();
+    final command = ChatTurnCommand.streaming(
+      conversation: conversation,
+      userMessage: (anchor ??
+              _sendPort.createUserMessage(text: prompt, imagePath: null))
+          .copyWith(content: prompt),
+      sessionId: '${conversation.id}-proactive-'
+          '${DateTime.now().millisecondsSinceEpoch}',
+      apiText: prompt,
+      traceContext: null,
+      speaker: GroupSpeakerContext(
+        groupId: conversation.id,
+        speakerConversationId: conversation.id,
+        speakerDisplayName: conversation.displayName,
+      ),
+    );
+    await _sendUseCase.executeTurn(
+      command: command,
+      options: _singleChatSelfTalkOptions(
+        conversation: conversation,
+        settings: settings,
+      ),
+    );
+  }
+
+  /// 取会话最后一条助手消息，作为「自己开口」的上下文锚点。
+  Future<Message?> _lastAssistantMessage(String conversationId) async {
+    try {
+      final messages = await _ref
+          .read(conversationTimelineCacheProvider)
+          .loadCachedMessages(conversationId);
+      for (final message in messages.reversed) {
+        if (message.role == 'assistant') return message;
+      }
+    } catch (error) {
+      AppLogger.warning('ChatActions', '读取上下文锚点失败',
+          metadata: {'convId': conversationId, 'error': error.toString()});
+    }
+    return null;
+  }
+
+  /// 连续追问的引导语。
+  ///
+  /// 不写「请再说一句」这种机械指令——那会让角色复读。给一个「想起什么
+  /// 再补一句」的自然动机，并明确禁止重复上一句。
+  String _followUpPrompt(int round) {
+    if (round <= 1) {
+      return '（你刚说完一句，忽然又想起点什么，想再补一句。'
+          '自然接着说，不要重复刚才说过的内容，也不要解释你在补话。）';
+    }
+    return '（你还想再说一句。保持自然，不要重复前面说过的内容。）';
+  }
+
+  /// 主动发起话题的引导语。
+  String _proactiveTopicPrompt() {
+    return '（对方有一阵没说话了。你想主动找个话题开口，'
+        '可以聊聊你最近在想的事、问问对方在做什么，或者分享一件小事。'
+        '自然一点，不要提「很久没说话」这件事。）';
   }
 
   Future<void> _notifyUserMessageActivity(
@@ -476,6 +658,15 @@ extension ChatActionsTurnRunner on ChatActions {
           );
           trace?.end(additionalMessage: '完成');
           _recordTurnTrace(traceContext, TraceStage.turnCompleted);
+
+          // 单聊「连续追问」：角色说完后按设置决定要不要自己再补一句。
+          // 群聊走导演的多成员接话，这里只处理单聊。
+          if (!conv.isGroup) {
+            _ref.read(singleChatRhythmProvider).scheduleFollowUp(
+                  conversation: conv,
+                  round: 1,
+                );
+          }
         },
       );
     } catch (e, stack) {

@@ -165,15 +165,17 @@ class GroupCreationService {
       'maxRoundsPerTrigger': 6,
       'maxSpeakersPerRound': 3,
       'autonomousEnabled': true,
-      'autonomousIntervalMinutes': [1, 3],
-      'followUpDelaySeconds': [8, 25],
-      'followUpRounds': 2,
+      'autonomousIntervalMinutes': [2, 8],
+      'followUpDelaySeconds': [4, 12],
+      'followUpRounds': 3,
       'autoMaxRounds': 10,
       'dailyTokenBudget': 200000,
       'useMemberPresets': false,
       'writeToMemberMemory': true,
       'replyDelaySeconds': [1, 4],
       'spectatorMode': false,
+      // 后台持续发言默认关闭：会持续烧 token，交给用户显式选择。
+      'backgroundChatEnabled': false,
     };
   }
 

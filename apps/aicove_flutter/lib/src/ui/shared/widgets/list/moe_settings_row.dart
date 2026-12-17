@@ -152,11 +152,16 @@ class _MoeSettingsRowState extends State<MoeSettingsRow> {
       (widget.onTap != null || widget.onSwitchChanged != null);
 
   void _handleTap() {
-    if (widget.trailingType == MoeSettingsRowTrailing.switchControl &&
-        widget.onSwitchChanged != null) {
-      widget.onSwitchChanged!(!(widget.switchValue ?? false));
-    } else if (widget.onTap != null) {
+    // 两者都有时：点开关只切开关，点其它区域进二级设置。
+    //
+    // 之前 switchControl 优先，导致「可点行」形同虚设——比如聊天节奏那几行
+    // 传了 onTap 想弹自定义输入框，结果整行只能切开关，数字永远改不了。
+    if (widget.onTap != null) {
       widget.onTap!();
+      return;
+    }
+    if (widget.onSwitchChanged != null) {
+      widget.onSwitchChanged!(!(widget.switchValue ?? false));
     }
   }
 
@@ -283,13 +288,23 @@ class _MoeSettingsRowState extends State<MoeSettingsRow> {
         return Icon(Icons.chevron_right, size: 20, color: colors.muted);
 
       case MoeSettingsRowTrailing.switchControl:
-        return IgnorePointer(
-          child: MoeSwitch(
-            value: widget.switchValue ?? false,
-            enabled: widget.enabled && widget.onSwitchChanged != null,
-            semanticLabel: widget.label,
-            onChanged: widget.onSwitchChanged,
-          ),
+        final switchWidget = MoeSwitch(
+          value: widget.switchValue ?? false,
+          enabled: widget.enabled && widget.onSwitchChanged != null,
+          semanticLabel: widget.label,
+          onChanged: widget.onSwitchChanged,
+        );
+        // 行本身有 onTap（进二级设置）时，开关要能独立切换，否则整行都变成
+        // 「打开设置」后就没法开关了。这里自己吞掉点击，不让它冒到整行。
+        if (widget.onTap == null) {
+          return IgnorePointer(child: switchWidget);
+        }
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.enabled && widget.onSwitchChanged != null
+              ? () => widget.onSwitchChanged!(!(widget.switchValue ?? false))
+              : null,
+          child: switchWidget,
         );
 
       case MoeSettingsRowTrailing.text:

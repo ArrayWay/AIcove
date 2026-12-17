@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:aicove_flutter/src/core/database/database.dart' show GroupMember;
@@ -17,10 +19,10 @@ import 'package:aicove_flutter/src/features/chat/services/group_director.dart';
 /// - GroupSpeechPlan reason='autonomous' 构造
 void main() {
   group('GroupSettings 自主聊天字段解析', () {
-    test('默认值：自主开启、间隔 1-3min、上限 10 轮、预算 200k、记忆写入开', () {
+    test('默认值：自主开启、间隔 2-8min、上限 10 轮、预算 200k、记忆写入开', () {
       final s = GroupSettings.fromJson(null);
       expect(s.autonomousEnabled, isTrue);
-      expect(s.autonomousIntervalMinutes, [1, 3]);
+      expect(s.autonomousIntervalMinutes, [2, 8]);
       expect(s.autoMaxRounds, 10);
       expect(s.dailyTokenBudget, 200000);
       expect(s.writeToMemberMemory, isTrue);
@@ -156,16 +158,106 @@ void main() {
   });
 
   group('autonomousIntervalMinutes 间隔范围', () {
-    test('默认 1-3 分钟', () {
+    test('默认 2-8 分钟', () {
       final s = GroupSettings.fromJson(null);
-      expect(s.autonomousIntervalMinutes.first, 1);
-      expect(s.autonomousIntervalMinutes.last, 3);
+      expect(s.autonomousIntervalMinutes.first, 2);
+      expect(s.autonomousIntervalMinutes.last, 8);
     });
 
-    test('空数组时回退默认值', () {
+    test('空数组时保持为空（不回退默认值）', () {
       final s = GroupSettings.fromJson('{"autonomousIntervalMinutes":[]}');
-      // _randomAutonomousDelay 中空数组回退 min=1 max=3
+      // 显式清空是用户的选择，归一化不能偷偷补默认值。
       expect(s.autonomousIntervalMinutes, isEmpty);
+    });
+
+    test('旧版 [30,120] 归一化为 2-8 分钟', () {
+      final s = GroupSettings.fromJson(
+        '{"autonomousIntervalMinutes":[30,120]}',
+      );
+      // 调度器按分钟执行；不归并的话成员半小时才开口一次。
+      expect(s.autonomousIntervalMinutes, [2, 8]);
+    });
+
+    test('旧版 [3,8] 归一化为 2-8 分钟', () {
+      final s = GroupSettings.fromJson(
+        '{"autonomousIntervalMinutes":[3,8]}',
+      );
+      expect(s.autonomousIntervalMinutes, [2, 8]);
+    });
+
+    test('非旧版区间原样保留', () {
+      final s = GroupSettings.fromJson(
+        '{"autonomousIntervalMinutes":[60,180]}',
+      );
+      expect(s.autonomousIntervalMinutes, [60, 180]);
+    });
+  });
+
+  group('后台持续发言开关', () {
+    test('默认关闭', () {
+      expect(GroupSettings.fromJson(null).backgroundChatEnabled, isFalse);
+    });
+
+    test('显式开启正确解析', () {
+      final s = GroupSettings.fromJson('{"backgroundChatEnabled":true}');
+      expect(s.backgroundChatEnabled, isTrue);
+    });
+
+    test('toJson/fromJson 往返保持一致', () {
+      const source = GroupSettings(backgroundChatEnabled: true);
+      final round = GroupSettings.fromJson(jsonEncode(source.toJson()));
+      expect(round.backgroundChatEnabled, isTrue);
+    });
+
+    test('旧版本 JSON 缺字段时回退为关闭', () {
+      final s = GroupSettings.fromJson('{"autonomousEnabled":true}');
+      expect(s.backgroundChatEnabled, isFalse);
+    });
+  });
+
+  group('AutonomousInterval 档位', () {
+    test('旧区间 [30,120] 认出 lively 档', () {
+      expect(
+        AutonomousInterval.match(const [30, 120]),
+        AutonomousInterval.lively,
+      );
+    });
+
+    test('各档位自身可被认出', () {
+      for (final value in AutonomousInterval.values) {
+        expect(AutonomousInterval.match(value.minutes), value);
+      }
+    });
+  });
+
+  group('接话节奏默认值', () {
+    test('接话 4-12 秒、最多 2 层', () {
+      final s = GroupSettings.fromJson(null);
+      expect(s.followUpDelaySeconds, [4, 12]);
+      expect(s.followUpRounds, 2);
+    });
+  });
+  group('插话概率保底（群聊不冷场）', () {
+    test('完全无关（relevance=基线）也有 25%~75% 概率接话', () {
+      // 旧公式 talkativeness * relevance * 2 = 0.5 * 0.2 * 2 = 0.2（80% 沉默）。
+      // 新公式保底 0.25 + 0.5 * talkativeness，默认 0.5 时为 0.5。
+      expect(interjectionProbability(0.2, 0.5), closeTo(0.5, 1e-9));
+      expect(interjectionProbability(0.2, 0.0), closeTo(0.25, 1e-9));
+      expect(interjectionProbability(0.2, 1.0), closeTo(0.75, 1e-9));
+    });
+
+    test('高相关度直接必答', () {
+      expect(interjectionProbability(0.75, 0.0), 1.0);
+      expect(interjectionProbability(1.0, 0.1), 1.0);
+    });
+
+    test('相关度越高接话概率单调不降', () {
+      var previous = -1.0;
+      for (final relevance in [0.0, 0.2, 0.4, 0.6, 0.75]) {
+        final p = interjectionProbability(relevance, 0.5);
+        expect(p, greaterThanOrEqualTo(previous));
+        previous = p;
+      }
     });
   });
 }

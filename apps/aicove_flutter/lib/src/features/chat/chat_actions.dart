@@ -51,6 +51,7 @@ import 'services/chat_types.dart'
         isProviderRefreshTimingError;
 import 'services/chat_tts_handler.dart';
 import 'services/group_director.dart';
+import 'services/single_chat_rhythm.dart';
 import 'domain/group_speaker_context.dart';
 import 'domain/message.dart';
 import 'domain/chat_display_policy.dart';

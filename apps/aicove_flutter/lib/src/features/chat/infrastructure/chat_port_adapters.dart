@@ -76,6 +76,7 @@ class ChatHistoryStoreAdapter implements ChatHistoryPort, ChatEditPort {
     required String lastMessagePreview,
     bool updateShortWindow = true,
     bool updateSummary = true,
+    bool countAsUnread = false,
     FutureOr<bool> Function()? shouldCommit,
   }) {
     return _historyStore.appendAssistantRawMessage(
@@ -86,6 +87,7 @@ class ChatHistoryStoreAdapter implements ChatHistoryPort, ChatEditPort {
       lastMessagePreview: lastMessagePreview,
       updateShortWindow: updateShortWindow,
       updateSummary: updateSummary,
+      countAsUnread: countAsUnread,
       shouldCommit: shouldCommit,
     );
   }

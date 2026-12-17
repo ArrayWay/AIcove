@@ -128,6 +128,8 @@ extension ChatActionsMediaSend on ChatActions {
               pluginEvents: apiResult.pluginEvents,
               ttsEnabled: settings.ttsEnabled,
               shouldCommit: () => _isGenerationCurrent(convId, runId),
+              countAsUnread:
+                  _ref.read(activeConversationIdProvider) != convId,
             ),
             isCurrent: () => _isGenerationCurrent(convId, runId),
           );
@@ -320,6 +322,8 @@ extension ChatActionsMediaSend on ChatActions {
               pluginEvents: apiResult.pluginEvents,
               ttsEnabled: settings.ttsEnabled,
               shouldCommit: () => _isGenerationCurrent(convId, runId),
+              countAsUnread:
+                  _ref.read(activeConversationIdProvider) != convId,
             ),
             isCurrent: () => _isGenerationCurrent(convId, runId),
           );

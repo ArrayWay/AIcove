@@ -713,6 +713,7 @@ class ChatHistoryStore {
     required String lastMessagePreview,
     bool updateShortWindow = true,
     bool updateSummary = true,
+    bool countAsUnread = false,
     FutureOr<bool> Function()? shouldCommit,
   }) async {
     rawMessage = markNewVoicesUnread([rawMessage]).single;
@@ -743,6 +744,9 @@ class ChatHistoryStore {
       // The generation lives in memory; a stop during the await above is not
       // serialized by this transaction.
       if (shouldCommit != null && !await shouldCommit()) return false;
+      // 自主发言/主动投递的原文可能被重复交付（重试、流式收尾再 deliver）。
+      // 只有真正新插入的原文才该计未读，否则徽标会被重复累加。
+      final alreadyStored = await msgRepo.getById(rawMessage.id) != null;
       await _upsertSingleMessage(
         conversationId,
         rawMessage.copyWith(
@@ -751,6 +755,13 @@ class ChatHistoryStore {
           ),
         ),
       );
+      if (countAsUnread && !alreadyStored) {
+        // 群聊一轮自主发言会一次落多条气泡，未读数必须按条数累加，
+        // 否则徽标永远停在 1（用户看到「好几条未读却只显示 1」）。
+        await _ref
+            .read(conversationRepositoryProvider)
+            .incrementUnread(conversationId);
+      }
       if (!updateSummary) return true;
       await _ref.read(conversationRepositoryProvider).updateSummary(
             conversationId,
@@ -823,6 +834,7 @@ class ChatHistoryStore {
     required String conversationId,
     required Message message,
     String? lastMessagePreview,
+    bool countAsUnread = false,
     FutureOr<bool> Function()? shouldCommit,
   }) async {
     message = markNewVoicesUnread([message]).single;
@@ -866,6 +878,7 @@ class ChatHistoryStore {
       messages: [message],
       previewText: lastMessagePreview ?? message.displayText,
       previewTime: message.createdAt,
+      countAsUnread: countAsUnread,
     );
   }
 
@@ -2030,6 +2043,7 @@ class ChatHistoryStore {
     required String previewText,
     required DateTime previewTime,
     bool updatePreview = true,
+    bool countAsUnread = false,
     FutureOr<bool> Function()? shouldCommit,
   }) async {
     if (messages.isEmpty) return;
@@ -2043,6 +2057,13 @@ class ChatHistoryStore {
       if (shouldCommit != null && !await shouldCommit()) return false;
       for (final message in messages) {
         await _upsertSingleMessage(conversationId, message);
+      }
+      if (countAsUnread) {
+        // 分段交付一次落多条气泡，未读数必须按条数累加，
+        // 否则徽标永远停在 1。
+        await _ref
+            .read(conversationRepositoryProvider)
+            .incrementUnread(conversationId, delta: messages.length);
       }
       if (!updatePreview) return true;
       await _ref.read(conversationRepositoryProvider).updateSummary(
