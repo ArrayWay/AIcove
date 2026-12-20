@@ -64,12 +64,46 @@ foreach ($line in Get-Content $vcvarsOut) {
 }
 Remove-Item $vcvarsOut -ErrorAction SilentlyContinue
 
+# --- sqlite3 offline fallback -------------------------------------------------
+# sqlite3_flutter_libs/windows/CMakeLists.txt pulls its source through
+# FetchContent from https://sqlite.org/.... CMake's bundled libcurl transfers at
+# roughly 10 KB/s here and prints nothing while doing it, so the build looks hung
+# forever at "Got dependencies!". Point FetchContent at a local copy instead.
+# Keep a pristine tree at $SqliteCache; never rely on build\windows\x64\_deps
+# alone, because deleting build\windows wipes it and re-arms the download.
+$SqliteVersion = 'sqlite-autoconf-3520000'
+$SqliteCache   = Get-Setting 'AICOVE_SQLITE3_SRC' (Join-Path 'F:\aicove-cache\sqlite3-src' $SqliteVersion)
+$SqliteDeps    = Join-Path (Split-Path -Parent $PSScriptRoot) "build\windows\x64\_deps\sqlite3-src"
+if (-not (Test-Path (Join-Path $SqliteCache 'sqlite3.c'))) {
+    Write-Host "note: $SqliteCache is missing sqlite3.c; CMake will fall back to downloading from sqlite.org (slow)." -ForegroundColor Yellow
+}
+else {
+    if (-not (Test-Path (Join-Path $SqliteDeps 'sqlite3.c'))) {
+        New-Item -ItemType Directory -Path $SqliteDeps -Force | Out-Null
+        Copy-Item (Join-Path $SqliteCache '*') $SqliteDeps -Recurse -Force
+        Write-Host "seeded sqlite3 source from cache: $SqliteCache"
+    }
+    # Belt and braces: tell FetchContent where the source already is.
+    $env:FETCHCONTENT_SOURCE_DIR_SQLITE3 = $SqliteCache
+}
+# -----------------------------------------------------------------------------
+
 $env:PUB_HOSTED_URL            = Get-Setting 'PUB_HOSTED_URL'            'https://pub.flutter-io.cn'
 $env:FLUTTER_STORAGE_BASE_URL  = Get-Setting 'FLUTTER_STORAGE_BASE_URL'  'https://storage.flutter-io.cn'
 $env:JAVA_HOME                 = $JavaHome
 $env:FLUTTER_CMAKE_PATH        = $CMakeExe
 $env:FLUTTER_CMAKE_GENERATOR   = 'Ninja'
-$env:FLUTTER_CMAKE_EXTRA_ARGS  = "-DCMAKE_TOOLCHAIN_FILE=$($Toolchain.Replace('\','/')) -DCMAKE_BUILD_TYPE=Release -DJAVA_HOME=$($JavaHome.Replace('\','/'))"
+
+$extraArgs = "-DCMAKE_TOOLCHAIN_FILE=$($Toolchain.Replace('\','/')) -DCMAKE_BUILD_TYPE=Release -DJAVA_HOME=$($JavaHome.Replace('\','/'))"
+$sqliteDir = $env:FETCHCONTENT_SOURCE_DIR_SQLITE3
+if ($sqliteDir -and (Test-Path (Join-Path $sqliteDir 'sqlite3.c'))) {
+    # FETCHCONTENT_SOURCE_DIR_<NAME> is a CMake cache variable, not an environment
+    # variable; it only takes effect when passed with -D. FetchContent then skips
+    # the download/populate step entirely.
+    $extraArgs = $extraArgs + " -DFETCHCONTENT_SOURCE_DIR_SQLITE3=$($sqliteDir.Replace('\','/'))"
+    Write-Host "sqlite3 source pinned to cache: $sqliteDir"
+}
+$env:FLUTTER_CMAKE_EXTRA_ARGS  = $extraArgs
 $env:CFLAGS                    = ''
 $env:CXXFLAGS                  = ''
 $env:PATH                      = (Join-Path $CMakeHome 'bin') + ';' + $NinjaHome + ';' + $env:PATH
