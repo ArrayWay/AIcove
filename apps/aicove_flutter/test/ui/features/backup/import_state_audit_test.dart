@@ -43,7 +43,7 @@ ImportPreview preview(
 void main() {
   for (final width in [360.0, 1000.0]) {
     testWidgets(
-      'U01 unsupported memory-only preview blocks import width=$width',
+      'U01 unsupported trash-only preview blocks import width=$width',
         (tester) async {
       await tester.binding.setSurfaceSize(Size(width, 800));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -55,7 +55,7 @@ void main() {
             child: MaterialApp(
               home: ImportPreviewPage(
                   file: File('/synthetic-not-opened.aicove'),
-                  preview: preview(scopes: [SyncScope.memory])))));
+                  preview: preview(scopes: [SyncScope.memoryTrash])))));
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(
           tester.element(find.byType(ImportPreviewPage)));

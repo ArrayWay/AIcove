@@ -16,7 +16,11 @@ import 'package:aicove_flutter/src/features/chat/services/chat_frontend_message_
 import 'package:aicove_flutter/src/features/backup/data/conversation_importer.dart';
 import 'package:aicove_flutter/src/features/backup/data/transfer_safety.dart';
 import 'package:aicove_flutter/src/features/backup/data/conversation_exporter.dart';
+import 'package:aicove_flutter/src/features/backup/data/plugin_data_transfer.dart';
 import 'package:aicove_flutter/src/features/backup/models/export_format.dart';
+import 'package:aicove_flutter/src/features/memory/data/sqlite_memory_store.dart';
+import 'package:aicove_flutter/src/features/memory/domain/memory_item.dart';
+import 'package:aicove_flutter/src/features/plugins/tts/tts_config.dart';
 
 const supported = [
   SyncScope.characterCards,
@@ -76,10 +80,12 @@ void main() {
   }
 
   Map<String, Object> msg(String id,
-          {Object created = 3, List<Object> blocks = const []}) =>
+          {Object created = 3,
+          List<Object> blocks = const [],
+          String conversationId = 'a'}) =>
       {
         'id': id,
-        'conversation_id': 'a',
+        'conversation_id': conversationId,
         'created_at': created,
         'content': 'imported',
         'blocks': blocks,
@@ -88,16 +94,17 @@ void main() {
       {List<dynamic>? messages,
       List<String> scopes = supported,
       Map<String, Object>? card,
+      String charId = 'a',
       List<Map<String, Object>>? cards,
       Map<String, Object?> manifestOverrides = const {},
       bool withMessages = true,
       List<ArchiveFile> files = const []}) async {
-    final actualMessages = messages ?? [msg('imported')];
+    final actualMessages = messages ?? [msg('imported', conversationId: charId)];
     final actualCards = cards ??
         [
           card ??
               {
-                'id': 'a',
+                'id': charId,
                 'display_name': 'A',
                 'persona_prompt': 'private persona',
                 'is_muted': true
@@ -134,11 +141,12 @@ void main() {
   Future<ImportResult> restore(File file,
           {List<String> scopes = supported,
           ImportConflictResolution? resolution,
+          List<String>? conversationIds,
           void Function(ImportProgress)? progress}) =>
       importer.import(
           file: file,
           selectedScopes: scopes,
-          selectedConversationIds: ['a'],
+          selectedConversationIds: conversationIds ?? ['a'],
           conflictResolutions: {if (resolution != null) 'a': resolution},
           onProgress: progress);
   Future<List<File>> importedFiles() async {
@@ -214,7 +222,8 @@ void main() {
         msgRepo: MessageRepository(db),
         blockRepo: MessageBlockRepository(db),
         temporaryDirectoryResolver: () => directory('temp'),
-        documentsDirectoryResolver: () => directory('docs'));
+        documentsDirectoryResolver: () => directory('docs'),
+        memoryStore: SqliteMemoryStore(db));
     exporter = ConversationExporter(
         convRepo: ConversationRepository(db),
         msgRepo: MessageRepository(db),
@@ -222,12 +231,14 @@ void main() {
         temporaryDirectoryResolver: () => directory('temp'),
         documentsDirectoryResolver: () => directory('docs'),
         outputDirectoryResolver: () => directory('output'),
-        appVersionResolver: () async => 'test');
+        appVersionResolver: () async => 'test',
+        memoryStore: SqliteMemoryStore(db));
   });
   tearDown(() async {
     await db.close();
     await root.delete(recursive: true);
   });
+
 
   for (final scope in supported) {
     test('scope $scope filters exported fields, messages and attachments',
@@ -265,22 +276,267 @@ void main() {
           scope == SyncScope.chatHistory ? 1 : 0);
     });
   }
-  test('unsupported memory export and import fail explicitly without writes',
-      () async {
+  test('memory survives an export and import round trip with layer, lock and '
+      'timestamps intact', () async {
+    await seed();
+    final store = SqliteMemoryStore(db);
+    final createdAt = DateTime(2026, 1, 2, 3, 4, 5);
+    final updatedAt = DateTime(2026, 1, 3, 4, 5, 6);
+    for (final item in [
+      MemoryItem(
+          id: 'mem-core',
+          ownerId: 'a',
+          layer: MemoryLayer.core,
+          title: '称呼',
+          content: '用户希望被叫作「队长」',
+          sourceIds: const ['local'],
+          locked: true,
+          createdAt: createdAt,
+          updatedAt: updatedAt),
+      MemoryItem(
+          id: 'mem-archive',
+          ownerId: 'a',
+          layer: MemoryLayer.archive,
+          title: '2026-01-02 约定',
+          content: '周三晚上一起看纪录片',
+          sourceIds: const [],
+          locked: false,
+          createdAt: createdAt,
+          updatedAt: updatedAt),
+    ]) {
+      await store.writeForTransfer(item);
+    }
+
+    final exported = await exporter.exportConversations(
+        conversationIds: ['a'],
+        options: const ExportOptions(
+            scopes: [SyncScope.characterCards, SyncScope.memory]));
+    final archive =
+        ZipDecoder().decodeBytes(await File(exported.filePath).readAsBytes());
+    final memoryFile = archive.findFile(kMemoryArchiveFileName);
+    expect(memoryFile, isNotNull, reason: '勾选记忆就必须真的写进备份包');
+    final payload =
+        jsonDecode(utf8.decode(memoryFile!.content as List<int>)) as Map;
+    expect(payload['version'], kPluginArchiveVersion);
+    expect((payload['memories'] as List).length, 2);
+
+    // 模拟换机：本机记忆清空后重新导入。
+    await db.customStatement('DELETE FROM memory_items');
+    expect(await store.list('a'), isEmpty);
+
+    // 本机已有同 ID 角色，必须给出冲突处置，否则导入会在写库前提前返回。
+    await restore(
+        await bundle(
+            scopes: [SyncScope.characterCards, SyncScope.memory],
+            manifestOverrides: {
+              'included_scopes': [
+                SyncScope.characterCards,
+                SyncScope.memory
+              ]
+            },
+            files: [
+              ArchiveFile(kMemoryArchiveFileName,
+                  (utf8.encode(jsonEncode(payload))).length,
+                  utf8.encode(jsonEncode(payload)))
+            ]),
+        resolution: ImportConflictResolution.replace,
+        scopes: [SyncScope.characterCards, SyncScope.memory]);
+
+    final restored = await store.list('a');
+    expect(restored.length, 2,
+        reason: '记忆必须真的落进本机库，否则用户换机后什么都没恢复');
+    final core = restored.firstWhere((i) => i.id == 'mem-core');
+    expect(core.layer, MemoryLayer.core);
+    expect(core.title, '称呼');
+    expect(core.content, '用户希望被叫作「队长」');
+    expect(core.locked, isTrue, reason: '锁定状态必须原样还原');
+    expect(core.sourceIds, ['local']);
+    expect(core.createdAt, createdAt);
+    expect(core.updatedAt, updatedAt);
+    final archiveItem = restored.firstWhere((i) => i.id == 'mem-archive');
+    expect(archiveItem.layer, MemoryLayer.archive);
+    expect(archiveItem.locked, isFalse);
+  });
+
+  test('declared memory without memory.json is rejected instead of silently '
+      'restoring nothing', () async {
     await seed();
     await expectLater(
-        exporter.exportConversations(
-            conversationIds: ['a'],
-            options: const ExportOptions(
-                scopes: [SyncScope.characterCards, SyncScope.memory])),
-        throwsFormatException);
-    await expectLater(
-        restore(await bundle(scopes: [SyncScope.memory]),
-            scopes: [SyncScope.memory]),
-        throwsFormatException);
+        restore(await bundle(scopes: [SyncScope.characterCards, SyncScope.memory]),
+            scopes: [SyncScope.characterCards, SyncScope.memory]),
+        throwsA(isA<ImportException>()));
     expect(
         (await MessageRepository(db).getById('local'))!.content, 'local chat');
-    expect(await importedFiles(), isEmpty);
+  });
+
+  test('memory owner follows the new id when the character is imported as a '
+      'copy', () async {
+    await seed();
+    final store = SqliteMemoryStore(db);
+    await store.writeForTransfer(MemoryItem(
+        id: 'mem-core',
+        ownerId: 'a',
+        layer: MemoryLayer.core,
+        title: '称呼',
+        content: '用户希望被叫作「队长」',
+        sourceIds: const [],
+        locked: true,
+        createdAt: DateTime(2026, 1, 2),
+        updatedAt: DateTime(2026, 1, 2)));
+    final payload = {
+      'version': kPluginArchiveVersion,
+      'memories': [
+        {
+          'id': 'mem-core',
+          'owner_id': 'a',
+          'layer': 'core',
+          'title': '称呼',
+          'content': '用户希望被叫作「队长」',
+          'source_ids': <String>[],
+          'locked': true,
+          'created_at': DateTime(2026, 1, 2).toIso8601String(),
+          'updated_at': DateTime(2026, 1, 2).toIso8601String(),
+        }
+      ],
+    };
+    final bytes = utf8.encode(jsonEncode(payload));
+    await db.customStatement('DELETE FROM memory_items');
+
+    final result = await restore(
+        await bundle(scopes: [SyncScope.characterCards, SyncScope.memory], files: [
+          ArchiveFile(kMemoryArchiveFileName, bytes.length, bytes)
+        ]),
+        scopes: [SyncScope.characterCards, SyncScope.memory],
+        resolution: ImportConflictResolution.createNew);
+
+    final newId = result.conversationIds.single;
+    expect(newId, isNot('a'));
+    expect(result.ownerIdMapping['a'], newId);
+    expect(await store.list('a'), isEmpty,
+        reason: '记忆不能留在旧角色 id 上');
+    final moved = await store.list(newId);
+    expect(moved.length, 1);
+    expect(moved.single.title, '称呼');
+  });
+
+  test('memory-only export needs no character selection', () async {
+    await seed();
+    final result = await exporter.exportConversations(
+        conversationIds: const [],
+        options: const ExportOptions(scopes: [SyncScope.memory]));
+    final archive =
+        ZipDecoder().decodeBytes(await File(result.filePath).readAsBytes());
+    expect(archive.findFile(kMemoryArchiveFileName), isNotNull);
+    expect(
+        (jsonDecode(utf8.decode(
+                archive.findFile('conversations.json')!.content as List<int>))
+            ['conversations'] as List),
+        isEmpty,
+        reason: '没选角色时清单必须为空，导入端据此不再要求角色');
+  });
+
+  test('voice presets and their audio round trip through the archive',
+      () async {
+    await seed();
+    final audio = File(p.join(root.path, 'prompt.mp3'));
+    await audio.writeAsBytes([1, 2, 3, 4, 5]);
+    final preset = VoicePreset(
+        id: 'vp-1',
+        name: '温柔女声',
+        sourceType: VoiceSourceType.local,
+        providerType: VoiceProviderType.custom,
+        localAudioPath: audio.path);
+    final voiceExporter = ConversationExporter(
+        convRepo: ConversationRepository(db),
+        msgRepo: MessageRepository(db),
+        blockRepo: MessageBlockRepository(db),
+        temporaryDirectoryResolver: () => directory('temp'),
+        documentsDirectoryResolver: () => directory('docs'),
+        outputDirectoryResolver: () => directory('output'),
+        appVersionResolver: () async => 'test',
+        ttsConfigResolver: () async =>
+            TtsConfig(voicePresets: [preset], selectedVoicePresetId: 'vp-1'));
+
+    final exported = await voiceExporter.exportConversations(
+        conversationIds: const [],
+        options: const ExportOptions(scopes: [SyncScope.voicePresets]));
+    final archive =
+        ZipDecoder().decodeBytes(await File(exported.filePath).readAsBytes());
+    expect(archive.findFile(kVoicePresetsArchiveFileName), isNotNull);
+    final staged = archive.files
+        .where((f) => f.name.startsWith(kVoiceAudioArchivePrefix))
+        .toList();
+    expect(staged.length, 1, reason: '参考音频必须一起打包');
+
+    // 恢复：音频落到本机目录，预设里的路径改指向新文件。
+    VoicePresetsTransferPayload? received;
+    final restoringImporter = ConversationImporter(
+        convRepo: ConversationRepository(db),
+        msgRepo: MessageRepository(db),
+        blockRepo: MessageBlockRepository(db),
+        temporaryDirectoryResolver: () => directory('temp'),
+        documentsDirectoryResolver: () => directory('docs'),
+        voicePresetsRestorer: (payload) async => received = payload);
+    await restoringImporter.import(
+        file: File(exported.filePath),
+        selectedScopes: const [SyncScope.voicePresets],
+        selectedConversationIds: const [],
+        conflictResolutions: const {});
+
+    final payload = received;
+    expect(payload, isNotNull);
+    expect(payload!.presets.length, 1);
+    expect(payload.selectedPresetId, 'vp-1');
+    final restoredPath = payload.presets.single['localAudioPath'] as String;
+    expect(restoredPath, isNot(audio.path), reason: '不能保留原机器路径');
+    final restoredFile = File(restoredPath);
+    expect(await restoredFile.exists(), isTrue);
+    expect(await restoredFile.readAsBytes(), [1, 2, 3, 4, 5]);
+  });
+
+  test('tavern presets round trip and never overwrite a local file', () async {
+    await seed();
+    final presets = await tavernPresetsDirectory(
+        rootResolver: () async => directory('docs'));
+    await presets.create(recursive: true);
+    const id = 'st_preset_0123456789abcdef01234567';
+    final source = File(p.join(presets.path, '$id.json'));
+    await source.writeAsString(jsonEncode({
+      'schemaVersion': 2,
+      'id': id,
+      'name': '默认酒馆预设',
+      'rawPreset': {'prompts': [], 'prompt_order': []},
+    }));
+    await File(p.join(presets.path, kTavernSettingsArchiveFileName))
+        .writeAsString(jsonEncode({'defaultPresetId': id}));
+
+    final exported = await exporter.exportConversations(
+        conversationIds: const [],
+        options: const ExportOptions(scopes: [SyncScope.tavernPresets]));
+    final archive =
+        ZipDecoder().decodeBytes(await File(exported.filePath).readAsBytes());
+    expect(
+        archive.files
+            .where((f) => f.name.startsWith('$kTavernArchiveDirectoryName/'))
+            .length,
+        2);
+
+    // 本机同名文件保留自己的版本。
+    await source.writeAsString(jsonEncode({'name': '本机版本'}));
+    final restoringImporter = ConversationImporter(
+        convRepo: ConversationRepository(db),
+        msgRepo: MessageRepository(db),
+        blockRepo: MessageBlockRepository(db),
+        temporaryDirectoryResolver: () => directory('temp'),
+        documentsDirectoryResolver: () => directory('docs'));
+    await restoringImporter.import(
+        file: File(exported.filePath),
+        selectedScopes: const [SyncScope.tavernPresets],
+        selectedConversationIds: const [],
+        conflictResolutions: const {});
+    expect(
+        jsonDecode(await source.readAsString())['name'], '本机版本',
+        reason: '同名预设不得被覆盖');
   });
   test('manifest excludes history even if legacy package contains messages',
       () async {

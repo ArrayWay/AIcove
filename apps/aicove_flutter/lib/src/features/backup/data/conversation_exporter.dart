@@ -15,11 +15,14 @@ import 'package:uuid/uuid.dart';
 import '../models/export_format.dart';
 import '../../../core/database/repositories/repositories.dart';
 import '../../../core/database/database.dart' show Message;
+import '../../memory/data/sqlite_memory_store.dart';
+import '../../plugins/tts/tts_config.dart';
 import '../../stickers/sticker_library.dart';
 import '../../chat/id_gen.dart';
 import '../../chat/services/chat_message_processor.dart';
 import '../../chat/services/chat_message_projection_codec.dart';
 import '../../chat/services/chat_types.dart' show ReplyRound;
+import 'plugin_data_transfer.dart';
 import 'provider_transfer.dart';
 import 'transfer_safety.dart';
 
@@ -53,6 +56,12 @@ class ConversationExporter {
   final Future<String> Function() _appVersionResolver;
   final Future<Directory> Function()? _outputDirectoryResolver;
 
+  /// 记忆存在 SQLite 的 `memory_items` 里，按角色隔离。
+  final SqliteMemoryStore? _memoryStore;
+
+  /// 音色预设存在 `aicove.plugins.tts.config` 里，属于全局插件配置。
+  final Future<TtsConfig> Function()? _ttsConfigResolver;
+
   ConversationExporter({
     Future<MediaStore> Function()? mediaStoreResolver,
     required ConversationRepository convRepo,
@@ -63,6 +72,8 @@ class ConversationExporter {
     Future<Directory?> Function()? externalStorageDirectoryResolver,
     Future<String> Function()? appVersionResolver,
     Future<Directory> Function()? outputDirectoryResolver,
+    SqliteMemoryStore? memoryStore,
+    Future<TtsConfig> Function()? ttsConfigResolver,
   })  : _mediaStoreResolver = mediaStoreResolver ?? (() => MediaStore.shared),
         _convRepo = convRepo,
         _msgRepo = msgRepo,
@@ -74,7 +85,69 @@ class ConversationExporter {
         _externalStorageDirectoryResolver =
             externalStorageDirectoryResolver ?? getExternalStorageDirectory,
         _appVersionResolver = appVersionResolver ?? _defaultAppVersionResolver,
-        _outputDirectoryResolver = outputDirectoryResolver;
+        _outputDirectoryResolver = outputDirectoryResolver,
+        _memoryStore = memoryStore,
+        _ttsConfigResolver = ttsConfigResolver;
+
+  /// 读取指定角色的记忆。
+  ///
+  /// 没注入记忆库时直接报错：静默写一份空的 `memory.json` 会让用户以为
+  /// 记忆已备份，恢复后却一片空白，这比导出失败更糟。
+  Future<List<MemoryTransferRecord>> _collectMemories(
+    List<String> conversationIds,
+  ) async {
+    final store = _memoryStore;
+    if (store == null) {
+      throw const FormatException('记忆导出未就绪，请重启 App 后重试');
+    }
+    return readMemories(store, conversationIds);
+  }
+
+  /// 收集音色预设本体，并把本地参考音频复制进 `files/voice/`。
+  ///
+  /// 预设全部带走（包括内置与远程音色），因为角色的 `voiceFile` 直接指向
+  /// 预设 id，只带一部分会让恢复后的角色绑定指向不存在的预设。
+  Future<VoicePresetsTransferPayload?> _collectVoicePresets(
+    Directory exportDir,
+    Directory filesDir,
+  ) async {
+    final resolver = _ttsConfigResolver;
+    if (resolver == null) return null;
+    final config = await resolver();
+    final presets = config.voicePresets;
+    final audio = await collectVoiceAudio(presets);
+    final audioRelative = <String, String>{};
+    for (final entry in audio.entries) {
+      final relative = await stageVoiceAudio(exportDir, entry.value, entry.key);
+      if (relative == null) {
+        // 音频读不到就把它从预设里摘掉，避免恢复后指向一台不存在的机器路径。
+        continue;
+      }
+      audioRelative[relative] = entry.value;
+    }
+    final presetJson = <Map<String, dynamic>>[];
+    for (final preset in presets) {
+      final json = preset.toJson();
+      final path = preset.localAudioPath;
+      if (path != null && path.trim().isNotEmpty) {
+        final matched = audioRelative.entries
+            .where((e) => e.value == path.trim())
+            .map((e) => e.key)
+            .firstOrNull;
+        if (matched == null) {
+          json['localAudioPath'] = null;
+        }
+      }
+      presetJson.add(json);
+    }
+    return VoicePresetsTransferPayload(
+      presets: presetJson,
+      selectedPresetId: config.selectedVoicePresetId,
+      defaultPresetId: config.defaultVoicePresetId,
+      audio: audioRelative,
+    );
+  }
+
 
   /// 导出多个会话
   Future<ExportResult> exportConversations({
@@ -88,9 +161,12 @@ class ConversationExporter {
     final scopes = normalizeTransferScopes(options.scopes);
     final includeProviders = scopes.contains(SyncScope.providersConfig);
     final includeProviderKeys = scopes.contains(SyncScope.providersKeys);
-    // 只备份模型配置时没有角色可迭，但仍必须是一份完整可导入的备份。
+    final includeMemory = scopes.contains(SyncScope.memory);
+    final includeVoicePresets = scopes.contains(SyncScope.voicePresets);
+    final includeTavernPresets = scopes.contains(SyncScope.tavernPresets);
+    // 记忆、音色、酒馆都不依附具体角色，只勾这些也能导出一份完整的备份。
     if (conversationIds.toSet().length != conversationIds.length ||
-        (!includeProviders && conversationIds.isEmpty)) {
+        (!transferScopesAllowEmptySelection(scopes) && conversationIds.isEmpty)) {
       throw const FormatException('请选择有效且不重复的角色');
     }
     final includeCards = scopes.contains(SyncScope.characterCards);
@@ -341,6 +417,33 @@ class ConversationExporter {
         message: '生成导出文件...',
       ));
 
+      // 记忆、音色、酒馆预设都不属于会话数据，单独收集后一并写入包内。
+      // 缺失的记忆库或插件配置不能当作「空数据」写进备份，否则用户会以为
+      // 已经备份成功，恢复时才发现什么都没有。
+      final memoryRecords = includeMemory
+          ? await _collectMemories(conversationIds)
+          : const <MemoryTransferRecord>[];
+      final voicePayload = includeVoicePresets
+          ? await _collectVoicePresets(exportDir, filesDir)
+          : null;
+      final tavernFiles =
+          includeTavernPresets
+              ? await collectTavernFiles(
+                  rootResolver: _documentsDirectoryResolver)
+              : const <String, File>{};
+      if (includeTavernPresets) {
+        for (final entry in tavernFiles.entries) {
+          final target =
+              File(p.join(exportDir.path, entry.key.replaceAll('/', p.separator)));
+          await target.parent.create(recursive: true);
+          await entry.value.copy(target.path);
+        }
+        totalFileCount += tavernFiles.length;
+      }
+      if (voicePayload != null) {
+        totalFileCount += voicePayload.audio.length;
+      }
+
       // 获取应用版本
       final appVersion = await _appVersionResolver();
 
@@ -379,6 +482,23 @@ class ConversationExporter {
         'version': 1,
         'messages': allMessages,
       }));
+
+      // memory.json：只在勾选角色记忆时写入，且必须能读到记忆库。
+      if (includeMemory) {
+        await File(p.join(exportDir.path, kMemoryArchiveFileName))
+            .writeAsString(const JsonEncoder.withIndent('  ').convert({
+          'version': kPluginArchiveVersion,
+          'memories': [
+            for (final record in memoryRecords) record.toJson(),
+          ],
+        }));
+      }
+
+      // voice_presets.json：音色预设本体；参考音频已经放进 files/voice/。
+      if (voicePayload != null) {
+        await File(p.join(exportDir.path, kVoicePresetsArchiveFileName))
+            .writeAsBytes(encodeVoicePresetsPayload(voicePayload));
+      }
 
       // (注释已丢失)
       report(const ExportProgress(
@@ -443,6 +563,9 @@ class ConversationExporter {
         missingItems: List.unmodifiable(missingItems),
         providerCount: providerSummary.providerCount,
         providerKeyCount: providerSummary.keyCount,
+        memoryCount: memoryRecords.length,
+        voicePresetCount: voicePayload?.presets.length ?? 0,
+        tavernPresetCount: tavernFiles.length,
       );
     } catch (e) {
       // 清理临时目录

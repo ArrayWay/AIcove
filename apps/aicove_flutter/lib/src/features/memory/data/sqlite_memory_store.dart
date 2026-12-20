@@ -109,6 +109,14 @@ class SqliteMemoryStore implements MemoryStorePort {
         [locked ? 1 : 0, ownerId, id],
       );
 
+  /// 备份还原专用写入：保留来源的 id、层级、锁定状态与时间戳。
+  ///
+  /// 不走 [saveByUser]——那条路径会强制 `locked = true`、改写 `updated_at`，
+  /// 还会触发常驻层 token 预算校验；还原要的是「原样搬回来」，
+  /// 预算由导出侧保证，否则一份超预算的旧备份会整体导入失败。
+  Future<void> writeForTransfer(MemoryItem item) =>
+      _writeTransaction(() => _write(item));
+
   @override
   Future<void> deleteByUser(String ownerId, String id) =>
       _writeTransaction(() => _delete(ownerId, id));

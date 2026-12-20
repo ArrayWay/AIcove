@@ -268,6 +268,42 @@ class TtsPluginConfigNotifier extends StateNotifier<TtsConfig> {
     ),
   );
 
+  /// 备份还原：把备份里的音色预设整批写回来。
+  ///
+  /// 与 [savePreset] 的区别是不做重名/绑定校验，也不改动本机已有的其它预设；
+  /// 只覆盖 [presets] 里出现的 id。已经指向本机新音频的 `localAudioPath`
+  /// 由导入侧改写，这里原样保留。
+  Future<void> restoreVoicePresets({
+    required List<Map<String, dynamic>> presets,
+    String? selectedPresetId,
+    String? defaultPresetId,
+  }) => _transact((current) {
+    if (presets.isEmpty) return current;
+    final incoming = <VoicePreset>[];
+    for (final raw in presets) {
+      try {
+        final preset = VoicePreset.fromJson(raw);
+        incoming.add(preset);
+      } catch (_) {
+        // 单条损坏不拖垮整份备份。
+      }
+    }
+    if (incoming.isEmpty) return current;
+    final incomingIds = incoming.map((p) => p.id).toSet();
+    final merged = <VoicePreset>[
+      for (final item in current.voicePresets)
+        if (!incomingIds.contains(item.id)) item,
+      ...incoming,
+    ];
+    final defaultId = defaultPresetId ?? current.defaultVoicePresetId;
+    return current.copyWith(
+      voicePresets: merged,
+      selectedVoicePresetId: selectedPresetId ?? current.selectedVoicePresetId,
+      defaultVoicePresetId:
+          merged.any((p) => p.id == defaultId) ? defaultId : null,
+    );
+  });
+
   static TtsConfig _defaultConfig() {
     return TtsConfig(
       enabled: true,

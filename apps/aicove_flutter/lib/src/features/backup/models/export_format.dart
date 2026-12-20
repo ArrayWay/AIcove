@@ -6,7 +6,8 @@ const int kExportFormatVersion = 1;
 
 /// First-release coverage, shared by export and restore entry points.
 const transferCoverageNotice =
-    '支持备份与恢复角色卡、聊天记录、基础设置和模型配置（渠道、模型列表、API Key）。';
+    '支持备份与恢复角色卡、聊天记录、基础设置、模型配置（渠道、模型列表、API Key）、'
+    '角色记忆、音色预设与酒馆预设。';
 
 /// 只勾选模型配置、不选任何角色时的允许场景说明。
 const transferProvidersOnlyNotice = '未选择角色：本次只备份或恢复模型配置。';
@@ -47,6 +48,12 @@ class SyncScope {
   static const String memory = 'memory';
   static const String memoryTrash = 'memory.trash';
 
+  /// 插件-语音设置里的音色预设（含本地参考音频）。
+  static const String voicePresets = 'plugins.voice_presets';
+
+  /// 插件-酒馆相关：预设、正则、世界书与默认预设选择。
+  static const String tavernPresets = 'plugins.tavern_presets';
+
   /// 所有可选范围
   static const List<String> allScopes = [
     chatHistory,
@@ -55,6 +62,8 @@ class SyncScope {
     providersConfig,
     providersKeys,
     memory,
+    voicePresets,
+    tavernPresets,
   ];
 
   /// 默认导出范围
@@ -78,6 +87,10 @@ class SyncScope {
         return '模型密钥';
       case memory:
         return '角色记忆';
+      case voicePresets:
+        return '音色预设';
+      case tavernPresets:
+        return '酒馆预设';
       default:
         return scope;
     }
@@ -98,6 +111,10 @@ class SyncScope {
         return 'API Key（敏感数据）';
       case memory:
         return 'AI 记住的内容';
+      case voicePresets:
+        return '语音插件里的音色与参考音频';
+      case tavernPresets:
+        return '酒馆预设、正则、世界书与默认预设';
       default:
         return '';
     }
@@ -226,6 +243,15 @@ class ExportResult {
   /// 备份中包含的模型密钥数量；0 表示未包含密钥或没有任何 Key。
   final int providerKeyCount;
 
+  /// 备份中包含的角色记忆条数；0 表示未包含记忆。
+  final int memoryCount;
+
+  /// 备份中包含的音色预设数量；0 表示未包含音色预设。
+  final int voicePresetCount;
+
+  /// 备份中包含的酒馆预设文件数量；0 表示未包含酒馆预设。
+  final int tavernPresetCount;
+
   const ExportResult({
     required this.filePath,
     required this.fileName,
@@ -236,11 +262,18 @@ class ExportResult {
     this.missingItems = const [],
     this.providerCount = 0,
     this.providerKeyCount = 0,
+    this.memoryCount = 0,
+    this.voicePresetCount = 0,
+    this.tavernPresetCount = 0,
   });
 
   bool get hasMissingItems => missingItems.isNotEmpty;
 
   bool get hasProviders => providerCount > 0;
+
+  /// 是否带了任何不依附角色的插件数据。
+  bool get hasPlugins =>
+      memoryCount > 0 || voicePresetCount > 0 || tavernPresetCount > 0;
 
   /// 按类别汇总，例如 `图片 ×2、语音 ×1`。
   String get missingSummary {
@@ -358,6 +391,12 @@ class ImportResult {
   /// 本次合并进来的模型渠道数量；0 表示未导入模型配置。
   final int providerCount;
 
+  /// 备份里原角色 ID -> 本机落库后的角色 ID。
+  ///
+  /// 冲突选择「新建副本」时两者不同；记忆这类按角色归属的数据必须跟着改，
+  /// 否则会挂到一个不存在的角色上。
+  final Map<String, String> ownerIdMapping;
+
   const ImportResult({
     required this.conversationIds,
     required this.messagesImported,
@@ -365,6 +404,7 @@ class ImportResult {
     this.skipped = 0,
     this.conflicts = const [],
     this.providerCount = 0,
+    this.ownerIdMapping = const {},
   });
 }
 

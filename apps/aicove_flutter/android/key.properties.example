@@ -1,0 +1,7 @@
+# 正式 release 签名配置模板。复制为同目录下的 key.properties 后填入真实值。
+# key.properties 已被 android/.gitignore 忽略，绝不要提交到仓库。
+# 密钥与口令必须另存到仓库外（本项目：F:\aicove-cache\signing 与 F:\aicove-signing-backup）。
+storePassword=<your-store-password>
+keyPassword=<your-key-password>
+keyAlias=aicove
+storeFile=F:/path/to/aicove-release.jks

@@ -1,4 +1,5 @@
 import java.security.MessageDigest
+import java.util.Properties
 import groovy.json.JsonOutput
 
 plugins {
@@ -6,6 +7,25 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// ── 正式 release 签名 ────────────────────────────────────────────────────────
+// 密钥与口令存放在仓库外，android/key.properties 已被 .gitignore 忽略。
+// 绝不再回退到 debug keystore：AGP 自动生成的 debug 密钥会随 ~/.android 漂移，
+// 一旦漂移，新包就无法覆盖安装旧包（2026-12-20 事故，旧密钥已永久丢失）。
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+}
+val isReleaseBuild = gradle.startParameter.taskNames.any {
+    it.contains("release", ignoreCase = true)
+}
+if (isReleaseBuild && !keystorePropertiesFile.exists()) {
+    throw GradleException(
+        "缺少 android/key.properties —— release 构建必须使用固定的正式签名密钥。" +
+            "请复制 android/key.properties.example 并填入真实路径与口令。"
+    )
 }
 
 // 每次 Android 构建自动记录实际源码输入指纹（包括未提交文件）。
@@ -76,11 +96,20 @@ android {
     // GitHub, so download size beats the small install-time cost of extracting .so files.
     packaging { jniLibs { useLegacyPackaging = true } }
 
+    signingConfigs {
+        create("release") {
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+            storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
+            storePassword = keystoreProperties.getProperty("storePassword")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // 固定使用正式签名密钥。缺失 key.properties 时上面的检查会直接让构建失败，
+            // 不再静默回退到 debug keystore。
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }

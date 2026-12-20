@@ -4,6 +4,26 @@ import 'data/conversation_exporter.dart';
 import 'data/conversation_importer.dart';
 import 'models/export_format.dart';
 import '../../core/database/database_provider.dart';
+import '../memory/data/sqlite_memory_store.dart';
+import '../plugins/plugin_providers.dart';
+import '../plugins/tts/tts_config.dart';
+
+/// 备份专用的记忆库实例。
+///
+/// `memoryStoreProvider` 对外暴露的是端口类型，而搬迁需要能原样写入锁定
+/// 状态与时间戳的专用方法，因此这里单独持有实现类。
+final backupMemoryStoreProvider = Provider<SqliteMemoryStore>(
+  (ref) => SqliteMemoryStore(ref.watch(databaseProvider)),
+);
+
+/// 读出当前语音插件配置（含音色预设），供备份打包。
+final backupTtsConfigProvider = Provider<Future<TtsConfig> Function()>((ref) {
+  return () async {
+    final notifier = ref.read(ttsPluginConfigProvider.notifier);
+    await notifier.ready;
+    return ref.read(ttsPluginConfigProvider);
+  };
+});
 
 /// 导出服务 Provider
 final conversationExporterProvider = Provider<ConversationExporter>((ref) {
@@ -11,6 +31,8 @@ final conversationExporterProvider = Provider<ConversationExporter>((ref) {
     convRepo: ref.watch(conversationRepositoryProvider),
     msgRepo: ref.watch(messageRepositoryProvider),
     blockRepo: ref.watch(messageBlockRepositoryProvider),
+    memoryStore: ref.watch(backupMemoryStoreProvider),
+    ttsConfigResolver: ref.watch(backupTtsConfigProvider),
   );
 });
 
@@ -20,6 +42,16 @@ final conversationImporterProvider = Provider<ConversationImporter>((ref) {
     convRepo: ref.watch(conversationRepositoryProvider),
     msgRepo: ref.watch(messageRepositoryProvider),
     blockRepo: ref.watch(messageBlockRepositoryProvider),
+    memoryStore: ref.watch(backupMemoryStoreProvider),
+    voicePresetsRestorer: (payload) async {
+      final notifier = ref.read(ttsPluginConfigProvider.notifier);
+      await notifier.ready;
+      await notifier.restoreVoicePresets(
+        presets: payload.presets,
+        selectedPresetId: payload.selectedPresetId,
+        defaultPresetId: payload.defaultPresetId,
+      );
+    },
   );
 });
 

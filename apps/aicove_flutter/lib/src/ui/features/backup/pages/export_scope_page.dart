@@ -139,6 +139,39 @@ class _ExportScopePageState extends ConsumerState<ExportScopePage> {
 
                   const SizedBox(height: 24),
 
+                  Text(
+                    '插件数据',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: MoeFontWeights.emphasis,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  MoeSettingsGroup(
+                    margin: EdgeInsets.zero,
+                    children: [
+                      _buildScopeItem(
+                        context,
+                        ref,
+                        scope: SyncScope.voicePresets,
+                        icon: LucideIcons.mic,
+                        isSelected: options.scopes.contains(
+                          SyncScope.voicePresets,
+                        ),
+                      ),
+                      _buildScopeItem(
+                        context,
+                        ref,
+                        scope: SyncScope.tavernPresets,
+                        icon: LucideIcons.bookOpen,
+                        isSelected: options.scopes.contains(
+                          SyncScope.tavernPresets,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 24),
+
                   // 媒体选项
                   Text(
                     '媒体文件',

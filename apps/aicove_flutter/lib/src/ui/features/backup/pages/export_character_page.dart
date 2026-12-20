@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../features/backup/data/transfer_safety.dart';
 import '../../../../features/backup/models/export_format.dart';
 import '../../../../features/backup/backup_providers.dart';
 import '../../../../features/chat/conversation_providers.dart';
@@ -253,20 +254,26 @@ class _ExportCharacterPageState extends ConsumerState<ExportCharacterPage> {
 
   Widget _buildExportButton(BuildContext context, Set<String> selectedIds) {
     final options = ref.watch(exportOptionsProvider);
-    // 勾了模型配置就可以不选角色：这类备份只带走渠道与密钥。
-    final providersOnly = selectedIds.isEmpty &&
-        options.scopes.contains(SyncScope.providersConfig);
-    final canExport = selectedIds.isNotEmpty || providersOnly;
+    // 勾了模型配置、记忆、音色或酒馆预设就可以不选角色：这些数据不挂角色。
+    final withoutCharacters = selectedIds.isEmpty &&
+        transferScopesAllowEmptySelection(options.scopes);
+    final canExport = selectedIds.isNotEmpty || withoutCharacters;
+    final extraLabels = <String>[
+      if (options.scopes.contains(SyncScope.providersConfig)) '模型配置',
+      if (options.scopes.contains(SyncScope.memory)) '记忆',
+      if (options.scopes.contains(SyncScope.voicePresets)) '音色预设',
+      if (options.scopes.contains(SyncScope.tavernPresets)) '酒馆预设',
+    ];
+    final suffix = extraLabels.isEmpty ? '' : ' + ${extraLabels.join(' + ')}';
 
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: MoePrimaryButton(
           onPressed: canExport ? _startExport : null,
-          label: providersOnly
-              ? '仅导出模型配置'
-              : '导出 ${selectedIds.length} 个角色'
-                  '${options.scopes.contains(SyncScope.providersConfig) ? ' + 模型配置' : ''}',
+          label: selectedIds.isEmpty
+              ? '仅导出${extraLabels.isEmpty ? '插件数据' : extraLabels.join(' + ')}'
+              : '导出 ${selectedIds.length} 个角色$suffix',
         ),
       ),
     );
@@ -276,10 +283,9 @@ class _ExportCharacterPageState extends ConsumerState<ExportCharacterPage> {
     if (!mounted || _isExporting) return;
     final selectedIds = ref.read(selectedConversationsProvider);
     final options = ref.read(exportOptionsProvider);
-    final providersOnly = selectedIds.isEmpty &&
-        (options.scopes.contains(SyncScope.providersConfig) ||
-            options.scopes.contains(SyncScope.providersKeys));
-    if (selectedIds.isEmpty && !providersOnly) return;
+    final withoutCharacters = selectedIds.isEmpty &&
+        transferScopesAllowEmptySelection(options.scopes);
+    if (selectedIds.isEmpty && !withoutCharacters) return;
 
     setState(() => _isExporting = true);
 
@@ -346,6 +352,11 @@ Future<void> showExportSuccessDialog(
               '${result.providerKeyCount > 0 ? '，含 ${result.providerKeyCount} 个 API Key' : ''}'),
         if (result.conversationCount > 0)
           Text('消息数：${result.messageCount}'),
+        if (result.memoryCount > 0) Text('角色记忆：${result.memoryCount} 条'),
+        if (result.voicePresetCount > 0)
+          Text('音色预设：${result.voicePresetCount} 个'),
+        if (result.tavernPresetCount > 0)
+          Text('酒馆预设：${result.tavernPresetCount} 个文件'),
         Text('文件大小：${_formatSize(result.sizeBytes)}'),
         Text(encrypted ? '已用密码加密' : '未加密'),
         if (result.hasMissingItems) ...[

@@ -30,7 +30,9 @@ void main() {
                         formatVersion: 1,
                         appVersion: 'audit',
                         exportTime: DateTime(2026, 10, 2),
-                        includedScopes: const [SyncScope.memory],
+                        // 记忆本身已支持恢复，这里改用确实未支持的回收站范围，
+                        // 继续守住「整份备份都没有可恢复内容」这条提示。
+                        includedScopes: const [SyncScope.memoryTrash],
                         conversations: const [
                           ConversationPreview(
                             id: 'a',

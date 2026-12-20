@@ -2,13 +2,16 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:archive/archive_io.dart' show InputFileStream;
 import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 
+import 'plugin_data_transfer.dart';
 import 'provider_transfer.dart';
 import 'transfer_safety.dart';
 import '../../../core/database/converters/database_converters.dart';
 import '../../context/domain/context_summary.dart';
+import '../../memory/data/sqlite_memory_store.dart';
 import '../models/export_format.dart';
 import '../../../core/database/database.dart';
 import '../../../core/database/repositories/repositories.dart';
@@ -25,19 +28,31 @@ class ConversationImporter {
   final Future<Directory> Function() _temporaryDirectoryResolver;
   final Future<Directory> Function() _documentsDirectoryResolver;
 
+  /// 记忆跟会话一起落在 SQLite 里，但写入入口必须能保留锁定状态与时间戳。
+  final SqliteMemoryStore? _memoryStore;
+
+  /// 音色预设所在的 `aicove.plugins.tts.config` 无法回滚，
+  /// 因此不在导入器内部直接写，而是交给调用方在事务提交后执行。
+  final Future<void> Function(VoicePresetsTransferPayload payload)?
+      _voicePresetsRestorer;
+
   ConversationImporter({
     required ConversationRepository convRepo,
     required MessageRepository msgRepo,
     required MessageBlockRepository blockRepo,
     Future<Directory> Function()? temporaryDirectoryResolver,
     Future<Directory> Function()? documentsDirectoryResolver,
+    SqliteMemoryStore? memoryStore,
+    Future<void> Function(VoicePresetsTransferPayload payload)? voicePresetsRestorer,
   })  : _convRepo = convRepo,
         _msgRepo = msgRepo,
         _blockRepo = blockRepo,
         _temporaryDirectoryResolver =
             temporaryDirectoryResolver ?? getTemporaryDirectory,
         _documentsDirectoryResolver =
-            documentsDirectoryResolver ?? appDataDirectory;
+            documentsDirectoryResolver ?? appDataDirectory,
+        _memoryStore = memoryStore,
+        _voicePresetsRestorer = voicePresetsRestorer;
 
   /// (注释已丢失)
   Future<ImportPreview> preview(File file, {String? password}) async {
@@ -165,10 +180,9 @@ class ConversationImporter {
     conflictResolutions = Map.unmodifiable(conflictResolutions);
     validateTransferScopes(selectedScopes);
     final normalizedSelection = normalizeTransferScopes(selectedScopes);
-    final wantsProviders =
-        normalizedSelection.contains(SyncScope.providersConfig);
-    // 只恢复模型配置时不需要角色；选角色仍然要求有效且不重复。
-    if ((!wantsProviders && selectedConversationIds.isEmpty) ||
+    // 记忆、音色、酒馆与模型配置不依附角色；只恢复它们时不必选角色。
+    if ((!transferScopesAllowEmptySelection(normalizedSelection) &&
+            selectedConversationIds.isEmpty) ||
         selectedConversationIds.toSet().length !=
             selectedConversationIds.length) {
       throw ImportException('请选择有效且不重复的角色');
@@ -213,16 +227,27 @@ class ConversationImporter {
       final includeHistory = scopes.contains(SyncScope.chatHistory);
       final includeProviders = scopes.contains(SyncScope.providersConfig);
       final includeProviderKeys = scopes.contains(SyncScope.providersKeys);
+      final includeMemory = scopes.contains(SyncScope.memory);
+      final includeVoicePresets = scopes.contains(SyncScope.voicePresets);
+      final includeTavernPresets = scopes.contains(SyncScope.tavernPresets);
       final providerData =
           includeProviders ? await _readProviderData(importDir, manifest) : null;
       if (includeProviders && providerData == null) {
         throw ImportException('备份声明包含模型配置，但包内缺少 providers.json');
       }
+      // 声明了就必须有：否则用户会以为记忆/音色/酒馆已经恢复。
+      final memoryRecords =
+          includeMemory ? await _readMemoryRecords(importDir) : const <MemoryTransferRecord>[];
+      final voicePayload = includeVoicePresets
+          ? await _readVoicePresets(importDir)
+          : null;
 
-      final convList =
-          await _readRecords(importDir, 'conversations.json', 'conversations');
+      final convList = await _readRecords(
+          importDir, 'conversations.json', 'conversations',
+          required: selectedConversationIds.isNotEmpty);
       final msgList = includeHistory
-          ? await _readRecords(importDir, 'messages.json', 'messages')
+          ? await _readRecords(importDir, 'messages.json', 'messages',
+              required: selectedConversationIds.isNotEmpty)
           : <dynamic>[];
       _validateArchiveIndex(
           manifestJson, convList, includeHistory ? msgList : null);
@@ -307,6 +332,9 @@ class ConversationImporter {
         int messagesImported = 0;
         int filesImported = 0;
         int skipped = 0;
+        // 备份里的原角色 ID -> 本机落库后的角色 ID。
+        // 冲突时角色会换新 ID，记忆必须跟着改归属，否则挂到不存在的角色上。
+        final ownerIdMapping = <String, String>{};
 
         for (var i = 0; i < selectedConvs.length; i++) {
           final conv = selectedConvs[i];
@@ -414,6 +442,7 @@ class ConversationImporter {
                 merge: resolution == ImportConflictResolution.merge);
           }
           importedConvIds.add(newConvId);
+          if (newConvId != originalId) ownerIdMapping[originalId] = newConvId;
 
           // 导入消息
           final convMessages =
@@ -578,6 +607,7 @@ class ConversationImporter {
           filesImported: filesImported,
           skipped: skipped,
           conflicts: [],
+          ownerIdMapping: ownerIdMapping,
         );
       });
       committed = result.conflicts.isEmpty;
@@ -591,6 +621,45 @@ class ConversationImporter {
             includeKeys: includeProviderKeys,
           );
         }
+        // 记忆在 SQLite 里，但同样是「事务之外不能回滚的补充写入」：
+        // 只有会话和附件都提交成功后才落库，避免半提交。
+        if (includeMemory && memoryRecords.isNotEmpty) {
+          final store = _memoryStore;
+          if (store != null) {
+            // 冲突时角色会拿到新 ID，记忆必须跟着改归属，
+            // 否则记忆会挂在一个已经不存在的角色上，界面上永远看不到。
+            final ownerMap = result.ownerIdMapping;
+            await restoreMemories(
+              store,
+              memoryRecords.map((record) {
+                final mappedOwner = ownerMap[record.ownerId];
+                if (mappedOwner == null || mappedOwner == record.ownerId) {
+                  return record;
+                }
+                return record.renamedOwner(mappedOwner);
+              }),
+            );
+          }
+        }
+        // 音色预设与参考音频同理：SharedPreferences + 文件系统无法回滚。
+        // 音频先落到本机目录，再把指向「新路径」的预设交给回调写配置，
+        // 这样回调不需要知道导入目录在哪。
+        if (includeVoicePresets && voicePayload != null) {
+          final restorer = _voicePresetsRestorer;
+          if (restorer != null) {
+            final restoredAudio = await restoreVoiceAudio(
+              voicePayload.audio,
+              importDir,
+              rootResolver: _documentsDirectoryResolver,
+            );
+            await restorer(voicePayload.withRestoredAudio(restoredAudio));
+          }
+        }
+        // 酒馆预设是纯文件，最后写入；同名文件保留本机版本。
+        if (includeTavernPresets) {
+          await restoreTavernFiles(importDir,
+              rootResolver: _documentsDirectoryResolver);
+        }
         report(const ImportProgress(ImportPhase.done, 1.0, message: '导入完成'));
         return ImportResult(
           conversationIds: result.conversationIds,
@@ -599,6 +668,7 @@ class ConversationImporter {
           skipped: result.skipped,
           conflicts: const [],
           providerCount: providerCount,
+          ownerIdMapping: result.ownerIdMapping,
         );
       }
       return result;
@@ -609,81 +679,88 @@ class ConversationImporter {
     }
   }
 
-  /// (注释已丢失)
+  /// 把备份包解压到临时目录。
+  ///
+  /// 全程流式：只把中央目录读进内存，条目内容按需从文件随机读取并逐个落盘，
+  /// 峰值内存约等于「单个最大条目」，与备份包总大小无关。
+  /// 早期实现用 `readAsBytes()` 整包读入再 `decodeBytes(verify: true)` 全量解压，
+  /// 数百 MB 的备份在手机上必然 OOM（表现为「备份文件超过 256 MiB」）。
   Future<Directory> _extractToTempDir(File file, String? password) async {
-    const maxArchiveBytes = 256 * 1024 * 1024;
-    const maxExpandedBytes = 512 * 1024 * 1024;
-    if (await file.length() > maxArchiveBytes) {
-      throw ImportException('备份文件超过 256 MiB，请拆分后导入');
-    }
-    final bytes = await file.readAsBytes();
-    if (bytes.length > maxArchiveBytes) throw ImportException('备份文件过大');
-    // 先读目录和本地文件头，禁止在大小/路径预检之前启用 CRC 解压校验。
-    final zipDirectory = ZipDirectory.read(InputStream(bytes));
-    if (zipDirectory.fileHeaders.length > 10000) {
-      throw ImportException('备份文件数量超过 10000');
-    }
-    final encrypted =
-        zipDirectory.fileHeaders.any((h) => (h.file!.flags & 0x1) != 0);
-    if (encrypted && (password == null || password.isEmpty)) {
-      throw BackupPasswordRequiredException('该备份已加密，请输入密码');
-    }
-    final tempDir = await _temporaryDirectoryResolver();
-    final importDir = await tempDir.createTemp('import_');
+    // 只限制解压后的总量，压缩包本身大小不再设上限。
+    const maxExpandedBytes = 2 * 1024 * 1024 * 1024;
+    const maxEntries = 10000;
+    final archiveLength = await file.length();
+    if (archiveLength == 0) throw ImportException('备份文件为空');
+    final input = InputFileStream(file.path);
     try {
-      final paths = <String>{};
-      var expanded = 0;
-      // 使用原始目录而非 Archive（会合并同名条目），才能发现重复名称。
-      for (final header in zipDirectory.fileHeaders) {
-        final local = header.file!;
-        final path = safeArchivePath(importDir, header.filename);
-        final size = local.uncompressedSize ?? -1;
-        if (header.filename != local.filename ||
-            ((header.externalFileAttributes ?? 0) >> 16 & 0xF000) == 0xA000 ||
-            !paths.add(path.toLowerCase())) {
-          throw ImportException('备份含链接、重复路径或不一致的文件头');
-        }
-        expanded += size;
-        if (size < 0 ||
-            size != header.uncompressedSize ||
-            expanded > maxExpandedBytes) {
-          throw ImportException('备份解压大小不一致或超过 512 MiB，请拆分后导入');
-        }
+      // 先读目录和本地文件头，禁止在大小/路径预检之前启用 CRC 解压校验。
+      // 密码必须在这里就传进去：ZipFile 构造时才会初始化 AES/ZipCrypto 密钥，
+      // 之后再补 password 无效，读 content 会直接解密失败。
+      final zipDirectory = ZipDirectory.read(input, password: password);
+      if (zipDirectory.fileHeaders.length > maxEntries) {
+        throw ImportException('备份文件数量超过 $maxEntries');
       }
-      final Archive archive;
+      final encrypted =
+          zipDirectory.fileHeaders.any((h) => (h.file!.flags & 0x1) != 0);
+      if (encrypted && (password == null || password.isEmpty)) {
+        throw BackupPasswordRequiredException('该备份已加密，请输入密码');
+      }
+      final tempDir = await _temporaryDirectoryResolver();
+      final importDir = await tempDir.createTemp('import_');
       try {
-        archive = ZipDecoder().decodeBytes(
-          bytes,
-          verify: true,
-          password: encrypted ? password : null,
-        );
-      } on ArchiveException {
-        rethrow;
-      } catch (_) {
-        // archive 对 AES 密码校验失败只抛普通 Exception。
-        if (!encrypted) rethrow;
-        throw BackupPasswordRequiredException('密码错误，请重新输入');
-      }
-      var written = 0;
-      for (final item in archive) {
-        final path = safeArchivePath(importDir, item.name);
-        if (item.isFile) {
-          final content = item.content as List<int>;
-          written += content.length;
-          if (written > maxExpandedBytes || content.length != item.size) {
-            throw ImportException('备份文件大小不一致或超限');
+        final paths = <String>{};
+        var expanded = 0;
+        // 使用原始目录而非 Archive（会合并同名条目），才能发现重复名称。
+        for (final header in zipDirectory.fileHeaders) {
+          final local = header.file!;
+          final path = safeArchivePath(importDir, header.filename);
+          final size = local.uncompressedSize ?? -1;
+          if (header.filename != local.filename ||
+              ((header.externalFileAttributes ?? 0) >> 16 & 0xF000) == 0xA000 ||
+              !paths.add(path.toLowerCase())) {
+            throw ImportException('备份含链接、重复路径或不一致的文件头');
           }
-          final output = File(path);
-          await output.create(recursive: true);
-          await output.writeAsBytes(content);
-        } else {
-          await Directory(path).create(recursive: true);
+          expanded += size;
+          if (size < 0 ||
+              size != header.uncompressedSize ||
+              expanded > maxExpandedBytes) {
+            throw ImportException('备份解压后超过 2 GiB，请拆分后导入');
+          }
         }
+        var written = 0;
+        for (final header in zipDirectory.fileHeaders) {
+          final path = safeArchivePath(importDir, header.filename);
+          final local = header.file!;
+          if (!header.filename.endsWith('/')) {
+            final List<int> content;
+            try {
+              content = local.content;
+            } on ArchiveException {
+              rethrow;
+            } catch (_) {
+              // archive 对 AES 密码校验失败只抛普通 Exception。
+              if (!encrypted) rethrow;
+              throw BackupPasswordRequiredException('密码错误，请重新输入');
+            }
+            written += content.length;
+            if (written > maxExpandedBytes ||
+                content.length != local.uncompressedSize) {
+              throw ImportException('备份文件大小不一致或超限');
+            }
+            final output = File(path);
+            await output.create(recursive: true);
+            await output.writeAsBytes(content, flush: false);
+          } else {
+            await Directory(path).create(recursive: true);
+          }
+        }
+        return importDir;
+      } catch (_) {
+        await _cleanupDirectory(importDir);
+        rethrow;
       }
-      return importDir;
-    } catch (_) {
-      await _cleanupDirectory(importDir);
-      rethrow;
+    } finally {
+      input.close();
     }
   }
 
@@ -701,6 +778,61 @@ class ConversationImporter {
       }
     }
     return conv;
+  }
+
+  /// 读取包内的记忆。
+  ///
+  /// 声明了「角色记忆」却没有 `memory.json` 属于坏包，必须拒绝：
+  /// 空导入会让用户以为记忆已经回来，实际上是零条。
+  Future<List<MemoryTransferRecord>> _readMemoryRecords(
+    Directory importDir,
+  ) async {
+    final file = File(p.join(importDir.path, kMemoryArchiveFileName));
+    if (!await file.exists()) {
+      throw ImportException('备份声明包含角色记忆，但包内缺少 memory.json');
+    }
+    dynamic decoded;
+    try {
+      decoded = jsonDecode(await file.readAsString());
+    } on FormatException {
+      throw ImportException('备份中的角色记忆格式损坏');
+    }
+    if (decoded is! Map) throw ImportException('备份中的角色记忆结构无效');
+    final version = decoded['version'];
+    if (version is! int || version < 1 || version > kPluginArchiveVersion) {
+      throw ImportException('备份中的角色记忆版本不受支持');
+    }
+    final list = decoded['memories'];
+    if (list is! List) throw ImportException('备份中的角色记忆缺少条目列表');
+    final records = <MemoryTransferRecord>[];
+    for (final raw in list) {
+      final record = MemoryTransferRecord.fromJson(raw);
+      // 单条坏数据跳过而不是整包失败：记忆是逐条独立的。
+      if (record == null) continue;
+      records.add(record);
+    }
+    return records;
+  }
+
+  /// 读取包内的音色预设。
+  Future<VoicePresetsTransferPayload?> _readVoicePresets(
+    Directory importDir,
+  ) async {
+    final file = File(p.join(importDir.path, kVoicePresetsArchiveFileName));
+    if (!await file.exists()) {
+      throw ImportException('备份声明包含音色预设，但包内缺少 voice_presets.json');
+    }
+    dynamic decoded;
+    try {
+      decoded = jsonDecode(await file.readAsString());
+    } on FormatException {
+      throw ImportException('备份中的音色预设格式损坏');
+    }
+    final payload = VoicePresetsTransferPayload.fromJson(decoded);
+    if (payload == null) {
+      throw ImportException('备份中的音色预设版本不受支持');
+    }
+    return payload;
   }
 
   /// 读取包内的模型配置。
@@ -775,10 +907,14 @@ class ConversationImporter {
     }
   }
 
-  Future<List<dynamic>> _readRecords(
-      Directory directory, String name, String key) async {
+  Future<List<dynamic>> _readRecords(Directory directory, String name,
+      String key, {bool required = true}) async {
     final file = File(p.join(directory.path, name));
-    if (!await file.exists()) throw ImportException('无效备份：缺少 $name');
+    if (!await file.exists()) {
+      // 只导插件数据的备份没有角色清单，不该因此判为坏包。
+      if (!required) return const <dynamic>[];
+      throw ImportException('无效备份：缺少 $name');
+    }
     dynamic decoded;
     try {
       decoded = jsonDecode(await file.readAsString());

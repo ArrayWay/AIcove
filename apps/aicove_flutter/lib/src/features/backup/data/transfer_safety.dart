@@ -7,13 +7,32 @@ import '../../../core/utils/data_image.dart';
 import '../models/export_format.dart';
 
 /// v1 中真正实现的内容。不能用 manifest 宣称不存在的记忆/供应商备份。
+///
+/// 记忆、音色预设、酒馆预设原先不在名单里：界面能勾选「角色记忆」，
+/// 一导出就被 [validateTransferScopes] 拒收；音色与酒馆更是连入口都没有。
+/// 现在三者各有独立的打包与还原实现，才允许出现在 manifest 里。
 const supportedTransferScopes = {
   SyncScope.characterCards,
   SyncScope.characterSettings,
   SyncScope.chatHistory,
   SyncScope.providersConfig,
   SyncScope.providersKeys,
+  SyncScope.memory,
+  SyncScope.voicePresets,
+  SyncScope.tavernPresets,
 };
+
+/// 这些范围不依附任何角色：一份只有它们的备份也是完整的。
+const _roleIndependentScopes = {
+  SyncScope.providersConfig,
+  SyncScope.memory,
+  SyncScope.voicePresets,
+  SyncScope.tavernPresets,
+};
+
+/// 只勾了不依附角色的范围时，可以不选任何角色。
+bool transferScopesAllowEmptySelection(Iterable<String> scopes) =>
+    scopes.any(_roleIndependentScopes.contains);
 
 /// 只选「模型密钥」而不选「模型配置」没有意义：没有渠道也就没有 Key 落点。
 /// 校验时会自动补上模型配置，而不是让用户面对一个空导入。

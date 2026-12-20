@@ -287,6 +287,27 @@ class _ImportPreviewPageState extends ConsumerState<ImportPreviewPage> {
             LucideIcons.settings,
             selectedScopes.contains(SyncScope.characterSettings),
           ),
+        if (availableScopes.contains(SyncScope.memory))
+          _buildScopeItem(
+            context,
+            SyncScope.memory,
+            LucideIcons.brain,
+            selectedScopes.contains(SyncScope.memory),
+          ),
+        if (availableScopes.contains(SyncScope.voicePresets))
+          _buildScopeItem(
+            context,
+            SyncScope.voicePresets,
+            LucideIcons.mic,
+            selectedScopes.contains(SyncScope.voicePresets),
+          ),
+        if (availableScopes.contains(SyncScope.tavernPresets))
+          _buildScopeItem(
+            context,
+            SyncScope.tavernPresets,
+            LucideIcons.bookOpen,
+            selectedScopes.contains(SyncScope.tavernPresets),
+          ),
         if (availableScopes.contains(SyncScope.providersConfig))
           _buildScopeItem(
             context,
